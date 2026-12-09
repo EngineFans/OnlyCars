@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>OnlyCars – Ihre Werkstatt in Zürich</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+  <header class="site-header">
+    <a class="brand" href="./index.html" aria-label="OnlyCars Startseite">
+      <img src="./img/onlycars-mark.svg" width="38" height="38" alt="">
+      <span>OnlyCars</span>
+    </a>
+    <nav class="main-nav" aria-label="Hauptnavigation">
+      <a href="./pages/termin.html">Termin buchen</a>
+      <a href="./pages/termine.html#customer">Meine Termine</a>
+      <a href="./index.html#kontakt">Kontakt</a>
+    </nav>
+    <a class="button button-small" href="./pages/termin.html">Termin buchen</a>
+  </header>
+
+  <main id="main">
+    <section class="hero section-wrap">
+      <div class="hero-copy">
+        <p class="eyebrow">Ihre Garage in Zürich</p>
+        <h1>Damit Sie<br>weiterkommen.</h1>
+        <p class="lead">Gute Arbeit, klare Preise und ein Termin, der in Ihren Alltag passt. Wir kümmern uns um Ihr Auto – persönlich und unkompliziert.</p>
+        <div class="button-row">
+          <a class="button" href="./pages/termin.html">Termin vereinbaren <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="tel:+41441234567">044 123 45 67</a>
+        </div>
+        <p class="microcopy">Werkstrasse 12 · 8005 Zürich</p>
+      </div>
+      <div class="hero-art">
+        <img src="./img/car-illustration.svg" alt="Illustration eines blauen Autos vor einer Werkstatt">
+        <div class="floating-note"><span class="status-dot" aria-hidden="true"></span><span><strong>Persönlich für Sie da</strong><small>Mo–Fr, 08:00–18:00 Uhr</small></span></div>
+      </div>
+    </section>
+
+    <section class="section-wrap section-block" aria-labelledby="services-title">
+      <div class="section-heading">
+        <p class="eyebrow">Für Ihren Alltag</p>
+        <h2 id="services-title">Alles rund ums Auto.</h2>
+        <p>Von der regelmässigen Wartung bis zur Reparatur – wir erklären, was nötig ist, bevor wir loslegen.</p>
+      </div>
+      <div class="service-grid">
+        <article class="card service-card"><span class="service-icon" aria-hidden="true">◉</span><h3>Ölwechsel</h3><p>Damit Ihr Motor rund läuft.</p><span class="price">ab CHF 89.– · ca. 45 Min.</span></article>
+        <article class="card service-card"><span class="service-icon" aria-hidden="true">◌</span><h3>Reifenwechsel</h3><p>Sicher unterwegs zu jeder Jahreszeit.</p><span class="price">ab CHF 60.– · ca. 30 Min.</span></article>
+        <article class="card service-card"><span class="service-icon" aria-hidden="true">⌁</span><h3>Reparatur</h3><p>Wir prüfen Ihr Anliegen sorgfältig.</p><span class="price">nach Aufwand</span></article>
+      </div>
+    </section>
+
+    <section class="callout section-wrap" aria-label="So einfach geht es">
+      <div><p class="eyebrow">Einfach planen</p><h2>In wenigen Schritten zum Wunschtermin.</h2><p>Service wählen, Zeit aussuchen und Ihre Angaben senden. Ein Kundenkonto ist nicht nötig.</p></div>
+      <a class="button" href="./pages/termin.html">Jetzt Termin finden <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section id="kontakt" class="section-wrap contact-section section-block">
+      <div><p class="eyebrow">Wir sind gerne für Sie da</p><h2>Fragen? Rufen Sie uns an.</h2><p>Sie möchten lieber persönlich sprechen? Unser Team hilft Ihnen gerne weiter.</p></div>
+      <div class="card contact-card"><a class="contact-phone" href="tel:+41441234567">044 123 45 67</a><a href="mailto:info@onlycars.ch">info@onlycars.ch</a><p>Werkstrasse 12<br>8005 Zürich</p><p class="muted">Montag–Freitag · 08:00–18:00 Uhr</p></div>
+    </section>
+
+    <section class="section-wrap legal-block" aria-label="Informationen">
+      <details id="agb"><summary>AGB</summary><p>Eine Terminanfrage ist erst bestätigt, wenn OnlyCars den Termin rückmeldet. Sie können bis 24 Stunden vor dem Termin kostenlos umbuchen oder absagen. Zusatzarbeiten werden vor der Ausführung mit Ihnen besprochen.</p></details>
+      <details id="impressum"><summary>Impressum</summary><p>OnlyCars · Werkstrasse 12 · 8005 Zürich<br>Telefon <a href="tel:+41441234567">044 123 45 67</a> · <a href="mailto:info@onlycars.ch">info@onlycars.ch</a><br>Konzept und Gestaltung: studio EngineFans · Modul 322</p></details>
+      <details id="datenschutz"><summary>Datenschutz</summary><p>Diese Demo speichert Buchungs- und Profildaten ausschliesslich lokal in Ihrem Browser. Es werden keine Daten an einen Server übertragen. Sie können die lokalen Browserdaten jederzeit löschen.</p></details>
+      <details id="barrierefreiheit"><summary>Barrierefreiheit</summary><p>Wir möchten, dass alle Menschen OnlyCars gut nutzen können. Tastaturbedienung, sichtbare Fokusmarkierungen und gut lesbare Kontraste unterstützen die Nutzung.</p></details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand brand-footer" href="./index.html"><img src="./img/onlycars-mark.svg" width="30" height="30" alt=""><span>OnlyCars</span></a>
+    <p>Werkstrasse 12 · 8005 Zürich · <a href="tel:+41441234567">044 123 45 67</a></p>
+    <nav aria-label="Rechtliches"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a><a href="#barrierefreiheit">Barrierefreiheit</a><a href="./pages/login.html?role=staff">Werkstatt-Login</a></nav>
+  </footer>
+</body>
+</html>

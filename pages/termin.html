@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>Termin buchen – OnlyCars</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../app.js" defer></script>
+</head>
+<body data-page="booking">
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+  <header class="site-header">
+    <a class="brand" href="../index.html"><img src="../img/onlycars-mark.svg" width="38" height="38" alt=""><span>OnlyCars</span></a>
+    <nav class="main-nav" aria-label="Hauptnavigation"><a href="../index.html">Startseite</a><a href="./termine.html#customer">Meine Termine</a></nav>
+    <a class="button button-small button-secondary" href="./login.html">Anmelden</a>
+  </header>
+  <main id="main" class="section-wrap booking-page">
+    <div class="page-heading">
+      <p class="eyebrow">Termin vereinbaren</p>
+      <h1>Wir finden die passende Zeit.</h1>
+      <p>Wählen Sie Ihren Service und Wunschtermin. Ein Kundenkonto ist nicht erforderlich.</p>
+    </div>
+    <div class="variant-bar card">
+      <div><strong>Ansicht wählen</strong><small>Vergleichen Sie drei Wege zur Buchung.</small></div>
+      <div class="variant-switch" role="group" aria-label="Buchungsvariante wählen">
+        <button type="button" class="variant-button is-active" data-variant="1" aria-pressed="true">Variante 1 <span>Schritt für Schritt</span></button>
+        <button type="button" class="variant-button" data-variant="2" aria-pressed="false">Variante 2 <span>Alles auf einer Seite</span></button>
+        <button type="button" class="variant-button" data-variant="3" aria-pressed="false">Variante 3 <span>Schnellbuchung</span></button>
+      </div>
+    </div>
+
+    <form id="booking-form" novalidate>
+      <input type="hidden" name="booking-date" value="">
+      <input type="hidden" name="booking-time" value="">
+      <section class="booking-variant is-visible" data-variant-panel="1" aria-label="Variante 1: Geführter Buchungsassistent">
+        <div class="stepper card" aria-label="Buchungsfortschritt">
+          <div class="stepper-track"><span class="stepper-progress" id="step-progress"></span></div>
+          <ol class="step-list">
+            <li class="is-current" data-step-label="0"><span>1</span> Leistung</li>
+            <li data-step-label="1"><span>2</span> Datum &amp; Zeit</li>
+            <li data-step-label="2"><span>3</span> Fahrzeug &amp; Daten</li>
+            <li data-step-label="3"><span>4</span> Bestätigung</li>
+          </ol>
+        </div>
+        <div class="wizard-step is-visible" data-wizard-step="0">
+          <div class="section-heading"><p class="eyebrow">Schritt 1 von 4</p><h2>Was dürfen wir für Sie tun?</h2><p>Wählen Sie den passenden Service.</p></div>
+          <div class="service-grid service-select-grid">
+            <label class="service-choice card"><input type="radio" name="service" value="Ölwechsel"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">◉</span><strong>Ölwechsel</strong><span>ab CHF 89.– · ca. 45 Min.</span></label>
+            <label class="service-choice card"><input type="radio" name="service" value="Reifenwechsel"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">◌</span><strong>Reifenwechsel</strong><span>ab CHF 60.– · ca. 30 Min.</span></label>
+            <label class="service-choice card"><input type="radio" name="service" value="Reparatur"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">⌁</span><strong>Reparatur</strong><span>nach Aufwand</span></label>
+          </div>
+        </div>
+        <div class="wizard-step" data-wizard-step="1">
+          <div class="section-heading"><p class="eyebrow">Schritt 2 von 4</p><h2>Wann passt es Ihnen?</h2><p>Sonntage und vergangene Tage sind nicht buchbar.</p></div>
+          <div class="calendar card" data-calendar="wizard"></div>
+          <div class="slot-area"><h3>Verfügbare Zeiten</h3><div class="slots" data-slots="wizard"></div></div>
+        </div>
+        <div class="wizard-step" data-wizard-step="2">
+          <div class="section-heading"><p class="eyebrow">Schritt 3 von 4</p><h2>Fahrzeug und Kontakt</h2><p>Ihre Angaben helfen uns, den Termin vorzubereiten.</p></div>
+          <div class="card form-card"><div class="form-grid">
+            <label class="field">Marke und Modell <span aria-hidden="true">*</span><input name="vehicle" autocomplete="off" placeholder="z. B. Audi A6"><small class="field-error" data-error="vehicle"></small></label>
+            <label class="field">Kontrollschild <span aria-hidden="true">*</span><input name="plate" autocomplete="off" placeholder="ZH 123 456"><small class="field-error" data-error="plate"></small></label>
+            <label class="field">Kilometerstand <small>(optional)</small><input name="mileage" inputmode="numeric" placeholder="z. B. 85 000"><small class="field-error" data-error="mileage"></small></label>
+            <label class="field">Versicherung / Policennummer <small>(optional)</small><input name="insurance" autocomplete="off"></label>
+            <label class="field">Vorname <span aria-hidden="true">*</span><input name="firstName" autocomplete="given-name"><small class="field-error" data-error="firstName"></small></label>
+            <label class="field">Nachname <span aria-hidden="true">*</span><input name="lastName" autocomplete="family-name"><small class="field-error" data-error="lastName"></small></label>
+            <label class="field">E-Mail <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" placeholder="name@beispiel.ch"><small class="field-error" data-error="email"></small></label>
+            <label class="field">Telefon <span aria-hidden="true">*</span><input name="phone" type="tel" autocomplete="tel" placeholder="079 123 45 67"><small class="field-error" data-error="phone"></small></label>
+            <label class="field field-wide">Bemerkung <small>(optional, max. 500 Zeichen)</small><textarea name="note" rows="3" maxlength="501"></textarea><small class="field-error" data-error="note"></small></label>
+            <label class="field field-wide">Foto oder Dokument <small>(optional, JPG, PNG oder PDF bis 10 MB)</small><input name="file" type="file" accept=".jpg,.jpeg,.png,.pdf"><small class="field-error" data-error="file"></small></label>
+            <label class="checkbox-field field-wide"><input name="terms" type="checkbox"><span>Ich akzeptiere die <a href="../index.html#agb">AGB</a> und <a href="../index.html#datenschutz">Datenschutzerklärung</a>. <span aria-hidden="true">*</span></span><small class="field-error" data-error="terms"></small></label>
+          </div></div>
+        </div>
+        <div class="wizard-step" data-wizard-step="3">
+          <div class="section-heading"><p class="eyebrow">Schritt 4 von 4</p><h2>Bitte prüfen Sie Ihre Angaben.</h2><p>Ihre Buchung wird verbindlich übermittelt. Wir bestätigen den Eingang hier im Browser.</p></div>
+          <div class="card review-card" data-summary="wizard"></div>
+          <div class="info-card"><strong>Gut zu wissen</strong><p>Sie können bis 24 Stunden vor dem Termin kostenlos umbuchen oder absagen. Fragen? <a href="tel:+41441234567">044 123 45 67</a></p></div>
+        </div>
+        <div class="wizard-controls"><button type="button" class="button button-secondary" id="wizard-back">‹ Zurück</button><button type="button" class="button" id="wizard-next">Weiter ›</button><button type="submit" class="button is-hidden" id="wizard-submit">Verbindlich buchen</button></div>
+      </section>
+
+      <section class="booking-variant" data-variant-panel="2" aria-label="Variante 2: Buchung auf einer Seite">
+        <div class="split-booking">
+          <div class="split-main">
+            <section class="booking-section"><div class="section-heading"><p class="eyebrow">1 · Leistung</p><h2>Service auswählen</h2></div>
+              <div class="service-grid service-select-grid">
+                <label class="service-choice card"><input type="radio" name="service" value="Ölwechsel"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">◉</span><strong>Ölwechsel</strong><span>ab CHF 89.– · ca. 45 Min.</span></label>
+                <label class="service-choice card"><input type="radio" name="service" value="Reifenwechsel"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">◌</span><strong>Reifenwechsel</strong><span>ab CHF 60.– · ca. 30 Min.</span></label>
+                <label class="service-choice card"><input type="radio" name="service" value="Reparatur"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">⌁</span><strong>Reparatur</strong><span>nach Aufwand</span></label>
+              </div>
+            </section>
+            <section class="booking-section"><div class="section-heading"><p class="eyebrow">2 · Datum &amp; Zeit</p><h2>Wunschtermin wählen</h2></div><div class="calendar card" data-calendar="split"></div><div class="slot-area"><h3>Verfügbare Zeiten</h3><div class="slots" data-slots="split"></div></div></section>
+            <section class="booking-section"><div class="section-heading"><p class="eyebrow">3 · Fahrzeug &amp; Kontakt</p><h2>Ihre Angaben</h2></div>
+              <div class="card form-card"><div class="form-grid">
+                <label class="field">Marke und Modell <span aria-hidden="true">*</span><input name="vehicle" placeholder="z. B. Audi A6"><small class="field-error" data-error="vehicle"></small></label>
+                <label class="field">Kontrollschild <span aria-hidden="true">*</span><input name="plate" placeholder="ZH 123 456"><small class="field-error" data-error="plate"></small></label>
+                <label class="field">Kilometerstand <small>(optional)</small><input name="mileage" inputmode="numeric"><small class="field-error" data-error="mileage"></small></label>
+                <label class="field">Versicherung / Policennummer <small>(optional)</small><input name="insurance" autocomplete="off"></label>
+                <label class="field">Vorname <span aria-hidden="true">*</span><input name="firstName" autocomplete="given-name"><small class="field-error" data-error="firstName"></small></label>
+                <label class="field">Nachname <span aria-hidden="true">*</span><input name="lastName" autocomplete="family-name"><small class="field-error" data-error="lastName"></small></label>
+                <label class="field">E-Mail <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email"><small class="field-error" data-error="email"></small></label>
+                <label class="field">Telefon <span aria-hidden="true">*</span><input name="phone" type="tel" autocomplete="tel"><small class="field-error" data-error="phone"></small></label>
+                <label class="field field-wide">Bemerkung <small>(optional, max. 500 Zeichen)</small><textarea name="note" rows="3" maxlength="501"></textarea><small class="field-error" data-error="note"></small></label>
+                <label class="field field-wide">Foto oder Dokument <small>(optional, max. 10 MB)</small><input name="file" type="file" accept=".jpg,.jpeg,.png,.pdf"><small class="field-error" data-error="file"></small></label>
+                <label class="checkbox-field field-wide"><input name="terms" type="checkbox"><span>Ich akzeptiere die <a href="../index.html#agb">AGB</a> und <a href="../index.html#datenschutz">Datenschutzerklärung</a>. <span aria-hidden="true">*</span></span><small class="field-error" data-error="terms"></small></label>
+              </div></div>
+            </section>
+          </div>
+          <aside class="card live-summary"><p class="eyebrow">Ihr Überblick</p><h2>Zusammenfassung</h2><div data-summary="split"></div><p class="muted">Kostenlos umbuchen oder absagen bis 24 Stunden vorher.</p><button class="button button-full" type="submit">Jetzt verbindlich buchen</button><a class="summary-phone" href="tel:+41441234567">Lieber anrufen? 044 123 45 67</a></aside>
+        </div>
+      </section>
+
+      <section class="booking-variant" data-variant-panel="3" aria-label="Variante 3: Schnellbuchung">
+        <div class="quick-layout">
+          <section class="card quick-lookup"><p class="eyebrow">Schnellbuchung</p><h2>Willkommen zurück?</h2><p>Geben Sie Ihr Kontrollschild ein. Wir füllen bekannte Fahrzeugdaten aus diesem Browser beispielhaft aus.</p><label class="field">Kontrollschild<input name="plate" placeholder="z. B. ZH 123 456"><small class="field-error" data-error="plate"></small></label><button type="button" class="button button-secondary" id="lookup-plate">Fahrzeug suchen</button><p class="microcopy">Demo-Funktion: keine Abfrage bei einem echten Fahrzeugregister.</p></section>
+          <button type="button" class="next-slot-banner" id="next-slot"><span><strong>Nächster freier Termin</strong><small data-next-slot>Wird gesucht …</small></span><span class="button button-inverse">Diesen Termin wählen →</span></button>
+          <section class="booking-section"><div class="section-heading"><p class="eyebrow">1 · Service</p><h2>Was braucht Ihr Auto?</h2></div><div class="service-grid service-select-grid">
+            <label class="service-choice card"><input type="radio" name="service" value="Ölwechsel"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">◉</span><strong>Ölwechsel</strong><span>ab CHF 89.–</span></label>
+            <label class="service-choice card"><input type="radio" name="service" value="Reifenwechsel"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">◌</span><strong>Reifenwechsel</strong><span>ab CHF 60.–</span></label>
+            <label class="service-choice card"><input type="radio" name="service" value="Reparatur"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">⌁</span><strong>Reparatur</strong><span>nach Aufwand</span></label>
+          </div></section>
+          <section class="booking-section"><div class="section-heading"><p class="eyebrow">2 · Zeit</p><h2>Oder wählen Sie selbst.</h2></div><div class="calendar card" data-calendar="quick"></div><div class="slots" data-slots="quick"></div></section>
+          <section class="booking-section"><div class="section-heading"><p class="eyebrow">3 · Kontakt</p><h2>Wie erreichen wir Sie?</h2></div><div class="card form-card"><div class="form-grid">
+            <label class="field">Marke und Modell <span aria-hidden="true">*</span><input name="vehicle" placeholder="z. B. VW Golf"><small class="field-error" data-error="vehicle"></small></label>
+            <label class="field">Versicherung / Policennummer <small>(optional)</small><input name="insurance" autocomplete="off"></label>
+            <label class="field">Vorname <span aria-hidden="true">*</span><input name="firstName" autocomplete="given-name"><small class="field-error" data-error="firstName"></small></label>
+            <label class="field">Nachname <span aria-hidden="true">*</span><input name="lastName" autocomplete="family-name"><small class="field-error" data-error="lastName"></small></label>
+            <label class="field">E-Mail <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email"><small class="field-error" data-error="email"></small></label>
+            <label class="field">Telefon <span aria-hidden="true">*</span><input name="phone" type="tel" autocomplete="tel"><small class="field-error" data-error="phone"></small></label>
+            <label class="checkbox-field field-wide"><input name="terms" type="checkbox"><span>Ich akzeptiere die <a href="../index.html#agb">AGB</a> und <a href="../index.html#datenschutz">Datenschutzerklärung</a>. <span aria-hidden="true">*</span></span><small class="field-error" data-error="terms"></small></label>
+          </div></div></section>
+          <div class="quick-submit"><div data-summary="quick"></div><button type="submit" class="button">Termin verbindlich buchen →</button></div>
+        </div>
+      </section>
+    </form>
+    <div class="info-card booking-info"><strong>Gut zu wissen</strong><p>Bis 24 Stunden vor Ihrem Termin können Sie kostenlos umbuchen oder absagen. Wir helfen Ihnen gerne unter <a href="tel:+41441234567">044 123 45 67</a>.</p></div>
+  </main>
+  <footer class="site-footer"><a class="brand brand-footer" href="../index.html"><img src="../img/onlycars-mark.svg" width="30" height="30" alt=""><span>OnlyCars</span></a><p>Werkstrasse 12 · 8005 Zürich · <a href="tel:+41441234567">044 123 45 67</a></p><nav aria-label="Rechtliches"><a href="../index.html#impressum">Impressum</a><a href="../index.html#datenschutz">Datenschutz</a><a href="../index.html#barrierefreiheit">Barrierefreiheit</a></nav></footer>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+  <dialog id="confirmation-modal" class="modal" aria-labelledby="confirmation-title"><div class="modal-content"><button type="button" class="modal-close" data-close-modal aria-label="Schliessen">×</button><span class="modal-success" aria-hidden="true">✓</span><p class="eyebrow">Buchung eingegangen</p><h2 id="confirmation-title">Danke für Ihr Vertrauen.</h2><p data-confirmation-message></p><div data-confirmation-summary></div><button type="button" class="button" data-close-modal>Fertig</button></div></dialog>
+</body>
+</html>

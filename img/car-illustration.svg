@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 390" role="img" aria-labelledby="title desc">
+  <title id="title">Auto in der Werkstatt</title>
+  <desc id="desc">Ein blaues Auto steht vor einer hellen Werkstatt mit Werkzeugen.</desc>
+  <rect x="28" y="20" width="564" height="340" rx="36" fill="#e8f1fc"/>
+  <circle cx="498" cy="85" r="44" fill="#fff" opacity=".8"/>
+  <path d="M76 274h470v19H76z" fill="#d2d2d7"/>
+  <path d="m142 227 24-63c5-14 17-22 33-22h147c18 0 31 8 40 22l39 63 47 15c12 4 20 15 20 28v29H111v-39c0-15 11-27 31-33z" fill="#0071e3"/>
+  <path d="m188 163-19 53h97v-63h-67c-5 0-9 3-11 10zm91-10v63h121l-32-53c-4-7-10-10-19-10z" fill="#b9dcff"/>
+  <path d="M159 226h258v10H159z" fill="#0062c4"/>
+  <circle cx="190" cy="290" r="34" fill="#1d1d1f"/><circle cx="190" cy="290" r="15" fill="#f5f5f7"/>
+  <circle cx="426" cy="290" r="34" fill="#1d1d1f"/><circle cx="426" cy="290" r="15" fill="#f5f5f7"/>
+  <path d="M113 261h43v22h-43zm316 0h38v22h-38z" fill="#fff"/>
+  <path d="M451 119v47m-19-24h38m-32 19 26-31" fill="none" stroke="#6e6e73" stroke-width="8" stroke-linecap="round"/>
+</svg>
