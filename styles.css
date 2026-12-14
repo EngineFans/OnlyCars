@@ -508,3 +508,7 @@ h3 { margin-bottom: 8px; font-size: 1.2rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Löschen-Button (Termin endgültig entfernen) */
+.button.button-danger { background: var(--red, #c4302b); border-color: var(--red, #c4302b); color: #fff; }
+.button.button-danger:hover { background: #a3271f; border-color: #a3271f; }

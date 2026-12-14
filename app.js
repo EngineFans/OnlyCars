@@ -1305,7 +1305,7 @@
       container.innerHTML = '<div class="empty-state"><h3>Noch keine kommenden Termine</h3><p>Ihre gebuchten Termine erscheinen hier. Sie können auch ohne Kundenkonto buchen.</p><a class="button" href="./termin.html">Termin buchen</a></div>';
       return;
     }
-    container.innerHTML = `<div class="appointment-list">${list.map(item => `<article class="appointment-card card"><div><div class="appointment-date">${escapeHtml(formatDate(item.date, { weekday: "short", day: "numeric", month: "short" }))}</div><strong>${escapeHtml(item.time)} Uhr</strong></div><div><h3>${escapeHtml(item.service)}</h3><p>${escapeHtml(item.vehicle)} · ${escapeHtml(item.plate)}</p><p>${escapeHtml(item.status || "Offen")}${item.replacementCar ? " · Ersatzfahrzeug angefragt" : ""}</p></div><div class="appointment-actions">${statusPill(item.status || "Offen")}<button class="small-button" type="button" data-customer-detail="${escapeHtml(item.id)}">Details</button>${!["Abgeschlossen", "Abgelehnt"].includes(item.status) ? `<button class="small-button" type="button" data-customer-reschedule="${escapeHtml(item.id)}">Verschieben</button><button class="small-button danger" type="button" data-customer-cancel="${escapeHtml(item.id)}">Absagen</button>` : ""}</div></article>`).join("")}</div>`;
+    container.innerHTML = `<div class="appointment-list">${list.map(item => `<article class="appointment-card card"><div><div class="appointment-date">${escapeHtml(formatDate(item.date, { weekday: "short", day: "numeric", month: "short" }))}</div><strong>${escapeHtml(item.time)} Uhr</strong></div><div><h3>${escapeHtml(item.service)}</h3><p>${escapeHtml(item.vehicle)} · ${escapeHtml(item.plate)}</p><p>${escapeHtml(item.status || "Offen")}${item.replacementCar ? " · Ersatzfahrzeug angefragt" : ""}</p></div><div class="appointment-actions">${statusPill(item.status || "Offen")}<button class="small-button" type="button" data-customer-detail="${escapeHtml(item.id)}">Details</button>${!["Abgeschlossen", "Abgelehnt"].includes(item.status) ? `<button class="small-button" type="button" data-customer-reschedule="${escapeHtml(item.id)}">Verschieben</button><button class="small-button danger" type="button" data-customer-cancel="${escapeHtml(item.id)}">Absagen</button>` : `<button class="small-button danger" type="button" data-customer-delete="${escapeHtml(item.id)}" aria-label="Termin ${escapeHtml(item.service)} vom ${escapeHtml(formatDate(item.date, { day: "numeric", month: "long" }))} löschen">Löschen</button>`}</div></article>`).join("")}</div>`;
   }
 
   function renderCustomerVehicles() {
@@ -1410,7 +1410,7 @@
 
   function bookingTable(list) {
     if (!list.length) return '<div class="empty-state"><h3>Keine Termine gefunden</h3><p>Ändern Sie den Filter oder erfassen Sie eine neue Anfrage.</p></div>';
-    return `<div class="staff-table-wrap"><table class="staff-table"><thead><tr><th>Termin</th><th>Kunde</th><th>Leistung</th><th>Fahrzeug</th><th>Status</th><th>Aktionen</th></tr></thead><tbody>${list.map(item => `<tr><td>${escapeHtml(formatDate(item.date, { day: "numeric", month: "short", year: "numeric" }))}<br>${escapeHtml(item.time)} Uhr</td><td>${escapeHtml(item.firstName)} ${escapeHtml(item.lastName)}<br>${escapeHtml(item.phone)}</td><td>${escapeHtml(item.service)}</td><td>${escapeHtml(item.vehicle)}<br>${escapeHtml(item.plate)}</td><td>${statusPill(item.status || "Offen")}</td><td><div class="staff-actions"><button class="small-button" data-staff-action="detail" data-id="${escapeHtml(item.id)}">Öffnen</button>${item.status === "Offen" ? `<button class="small-button" data-staff-action="confirm" data-id="${escapeHtml(item.id)}">Bestätigen</button>` : ""}${item.status !== "Abgeschlossen" && item.status !== "Abgelehnt" ? `<button class="small-button" data-staff-action="complete" data-id="${escapeHtml(item.id)}">Abschliessen</button>` : ""}${item.status === "Offen" ? `<button class="small-button danger" data-staff-action="reject" data-id="${escapeHtml(item.id)}">Ablehnen</button>` : ""}</div></td></tr>`).join("")}</tbody></table></div>`;
+    return `<div class="staff-table-wrap"><table class="staff-table"><thead><tr><th>Termin</th><th>Kunde</th><th>Leistung</th><th>Fahrzeug</th><th>Status</th><th>Aktionen</th></tr></thead><tbody>${list.map(item => `<tr><td>${escapeHtml(formatDate(item.date, { day: "numeric", month: "short", year: "numeric" }))}<br>${escapeHtml(item.time)} Uhr</td><td>${escapeHtml(item.firstName)} ${escapeHtml(item.lastName)}<br>${escapeHtml(item.phone)}</td><td>${escapeHtml(item.service)}</td><td>${escapeHtml(item.vehicle)}<br>${escapeHtml(item.plate)}</td><td>${statusPill(item.status || "Offen")}</td><td><div class="staff-actions"><button class="small-button" data-staff-action="detail" data-id="${escapeHtml(item.id)}">Öffnen</button>${item.status === "Offen" ? `<button class="small-button" data-staff-action="confirm" data-id="${escapeHtml(item.id)}">Bestätigen</button>` : ""}${item.status !== "Abgeschlossen" && item.status !== "Abgelehnt" ? `<button class="small-button" data-staff-action="complete" data-id="${escapeHtml(item.id)}">Abschliessen</button>` : ""}${item.status === "Offen" ? `<button class="small-button danger" data-staff-action="reject" data-id="${escapeHtml(item.id)}">Ablehnen</button>` : ""}${canDelete(item) ? `<button class="small-button danger" data-staff-action="delete" data-id="${escapeHtml(item.id)}">Löschen</button>` : ""}</div></td></tr>`).join("")}</tbody></table></div>`;
   }
 
   function renderStaffView(view, options = {}) {
@@ -1433,7 +1433,7 @@
     } else if (view === "detail") {
       const item = data.bookings.find(record => record.id === options.id);
       if (!item) return renderStaffView("appointments");
-      target.innerHTML = `<p class="eyebrow">W03 · Termindetails</p><div class="panel-heading"><div><h2>${escapeHtml(item.service)}</h2><p>${escapeHtml(formatDate(item.date))} · ${escapeHtml(item.time)} Uhr ${statusPill(item.status || "Offen")}</p></div><button class="small-button" data-staff-view-link="appointments">← Zurück zu Terminen</button></div><div class="detail-grid"><div class="detail-item"><span>Kunde</span><strong>${escapeHtml(item.firstName)} ${escapeHtml(item.lastName)}</strong></div><div class="detail-item"><span>Kontakt</span><strong><a href="tel:${escapeHtml(item.phone)}">${escapeHtml(item.phone)}</a><br><a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></strong></div><div class="detail-item"><span>Fahrzeug</span><strong>${escapeHtml(item.vehicle)} · ${escapeHtml(item.plate)}</strong></div><div class="detail-item"><span>Kilometerstand</span><strong>${escapeHtml(item.mileage || "Nicht angegeben")}</strong></div><div class="detail-item"><span>Versicherung / Policennummer</span><strong>${escapeHtml(item.insurance || "Nicht angegeben")}</strong></div><div class="detail-item"><span>Ersatzfahrzeug</span><strong>${item.replacementCar ? "Ja, angefragt" : "Nein"}</strong></div>${item.symptoms?.length ? `<div class="detail-item"><span>Symptome</span><strong>${escapeHtml(item.symptoms.join(", "))}</strong></div>` : ""}<div class="detail-item"><span>Bemerkung</span><strong>${escapeHtml(item.note || "Keine Bemerkung")}</strong></div><div class="detail-item"><span>Datei</span><strong>${escapeHtml(item.fileName || "Keine Datei")}</strong></div></div><div class="detail-actions">${item.status === "Offen" ? `<button class="button" data-staff-action="confirm" data-id="${escapeHtml(item.id)}">Bestätigen (W04)</button>` : ""}<button class="button button-secondary" data-staff-action="edit" data-id="${escapeHtml(item.id)}">Bearbeiten (W04)</button>${item.status === "Offen" ? `<button class="button button-secondary" data-staff-action="reject" data-id="${escapeHtml(item.id)}">Ablehnen (W12)</button>` : ""}${item.status !== "Abgeschlossen" && item.status !== "Abgelehnt" ? `<button class="button" data-staff-action="complete" data-id="${escapeHtml(item.id)}">Abschliessen (W13)</button>` : ""}</div>`;
+      target.innerHTML = `<p class="eyebrow">W03 · Termindetails</p><div class="panel-heading"><div><h2>${escapeHtml(item.service)}</h2><p>${escapeHtml(formatDate(item.date))} · ${escapeHtml(item.time)} Uhr ${statusPill(item.status || "Offen")}</p></div><button class="small-button" data-staff-view-link="appointments">← Zurück zu Terminen</button></div><div class="detail-grid"><div class="detail-item"><span>Kunde</span><strong>${escapeHtml(item.firstName)} ${escapeHtml(item.lastName)}</strong></div><div class="detail-item"><span>Kontakt</span><strong><a href="tel:${escapeHtml(item.phone)}">${escapeHtml(item.phone)}</a><br><a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></strong></div><div class="detail-item"><span>Fahrzeug</span><strong>${escapeHtml(item.vehicle)} · ${escapeHtml(item.plate)}</strong></div><div class="detail-item"><span>Kilometerstand</span><strong>${escapeHtml(item.mileage || "Nicht angegeben")}</strong></div><div class="detail-item"><span>Versicherung / Policennummer</span><strong>${escapeHtml(item.insurance || "Nicht angegeben")}</strong></div><div class="detail-item"><span>Ersatzfahrzeug</span><strong>${item.replacementCar ? "Ja, angefragt" : "Nein"}</strong></div>${item.symptoms?.length ? `<div class="detail-item"><span>Symptome</span><strong>${escapeHtml(item.symptoms.join(", "))}</strong></div>` : ""}<div class="detail-item"><span>Bemerkung</span><strong>${escapeHtml(item.note || "Keine Bemerkung")}</strong></div><div class="detail-item"><span>Datei</span><strong>${escapeHtml(item.fileName || "Keine Datei")}</strong></div></div><div class="detail-actions">${item.status === "Offen" ? `<button class="button" data-staff-action="confirm" data-id="${escapeHtml(item.id)}">Bestätigen (W04)</button>` : ""}<button class="button button-secondary" data-staff-action="edit" data-id="${escapeHtml(item.id)}">Bearbeiten (W04)</button>${item.status === "Offen" ? `<button class="button button-secondary" data-staff-action="reject" data-id="${escapeHtml(item.id)}">Ablehnen (W12)</button>` : ""}${item.status !== "Abgeschlossen" && item.status !== "Abgelehnt" ? `<button class="button" data-staff-action="complete" data-id="${escapeHtml(item.id)}">Abschliessen (W13)</button>` : ""}${canDelete(item) ? `<button class="button button-danger" data-staff-action="delete" data-id="${escapeHtml(item.id)}">Termin löschen</button>` : ""}</div>`;
     } else if (view === "edit") {
       const item = data.bookings.find(record => record.id === options.id);
       if (!item) return renderStaffView("appointments");
@@ -1510,6 +1510,7 @@
       }
       if (action.dataset.staffAction === "reject" && item) return confirmReject(item);
       if (action.dataset.staffAction === "complete" && item) return confirmComplete(item);
+      if (action.dataset.staffAction === "delete" && item && canDelete(item)) return confirmDelete(item, "staff");
       if (action.dataset.staffAction === "read-notification") {
         const notification = data.notifications.find(record => record.id === action.dataset.id);
         if (notification) notification.read = true;
@@ -1534,11 +1535,23 @@
       if (item) confirmCustomerCancel(item);
       return;
     }
+    const deleteButton = event.target.closest("[data-customer-delete]");
+    if (deleteButton) {
+      const item = findBooking(deleteButton.dataset.customerDelete);
+      if (item && canDelete(item)) confirmDelete(item, "customer");
+      return;
+    }
     const rescheduleButton = event.target.closest("[data-customer-reschedule]");
     if (rescheduleButton) {
       const item = findBooking(rescheduleButton.dataset.customerReschedule);
       if (item) openCustomerReschedule(item);
     }
+  }
+
+  const canDelete = item => ["Abgeschlossen", "Abgelehnt"].includes(item.status);
+
+  function confirmDelete(item, role) {
+    setModal(`<p class="eyebrow">Termin löschen</p><h2>Termin endgültig löschen?</h2><p>${escapeHtml(item.service)} am ${escapeHtml(formatDate(item.date))} um ${escapeHtml(item.time)} Uhr${role === "staff" ? ` von ${escapeHtml(item.firstName)} ${escapeHtml(item.lastName)}` : ""} wird aus der Liste entfernt. Das kann nicht rückgängig gemacht werden.</p><div class="detail-actions"><button type="button" class="button button-secondary" data-close-modal>Abbrechen</button><button type="button" class="button button-danger" data-confirm-delete="${escapeHtml(item.id)}" data-delete-role="${role}">Endgültig löschen</button></div>`);
   }
 
   function confirmReject(item) {
@@ -1560,7 +1573,7 @@
   function showCustomerDetail(item) {
     const panel = $("[data-customer-panel='appointment-detail']");
     if (!panel) return;
-    $("[data-appointment-detail]", panel).innerHTML = `<p class="eyebrow">K08 · Termindetails</p><button class="small-button" type="button" data-customer-view="appointments">← Zurück zu Terminen</button><h2>${escapeHtml(item.service)}</h2><div class="detail-grid"><div class="detail-item"><span>Termin</span><strong>${escapeHtml(formatDate(item.date))} · ${escapeHtml(item.time)} Uhr</strong></div><div class="detail-item"><span>Status</span><strong>${statusPill(item.status || "Offen")}</strong></div><div class="detail-item"><span>Fahrzeug</span><strong>${escapeHtml(item.vehicle)} · ${escapeHtml(item.plate)}</strong></div><div class="detail-item"><span>Kontakt</span><strong>${escapeHtml(item.email)} · ${escapeHtml(item.phone)}</strong></div><div class="detail-item"><span>Ersatzfahrzeug</span><strong>${item.replacementCar ? "Ja, angefragt" : "Nein"}</strong></div>${item.symptoms?.length ? `<div class="detail-item"><span>Symptome</span><strong>${escapeHtml(item.symptoms.join(", "))}</strong></div>` : ""}<div class="detail-item"><span>Bemerkung</span><strong>${escapeHtml(item.note || "Keine Bemerkung")}</strong></div></div>${!["Abgeschlossen", "Abgelehnt"].includes(item.status) ? `<div class="detail-actions"><button class="button button-secondary" type="button" data-customer-reschedule="${escapeHtml(item.id)}">Termin verschieben</button><button class="small-button danger" type="button" data-customer-cancel="${escapeHtml(item.id)}">Termin absagen</button></div>` : ""}`;
+    $("[data-appointment-detail]", panel).innerHTML = `<p class="eyebrow">K08 · Termindetails</p><button class="small-button" type="button" data-customer-view="appointments">← Zurück zu Terminen</button><h2>${escapeHtml(item.service)}</h2><div class="detail-grid"><div class="detail-item"><span>Termin</span><strong>${escapeHtml(formatDate(item.date))} · ${escapeHtml(item.time)} Uhr</strong></div><div class="detail-item"><span>Status</span><strong>${statusPill(item.status || "Offen")}</strong></div><div class="detail-item"><span>Fahrzeug</span><strong>${escapeHtml(item.vehicle)} · ${escapeHtml(item.plate)}</strong></div><div class="detail-item"><span>Kontakt</span><strong>${escapeHtml(item.email)} · ${escapeHtml(item.phone)}</strong></div><div class="detail-item"><span>Ersatzfahrzeug</span><strong>${item.replacementCar ? "Ja, angefragt" : "Nein"}</strong></div>${item.symptoms?.length ? `<div class="detail-item"><span>Symptome</span><strong>${escapeHtml(item.symptoms.join(", "))}</strong></div>` : ""}<div class="detail-item"><span>Bemerkung</span><strong>${escapeHtml(item.note || "Keine Bemerkung")}</strong></div></div>${!["Abgeschlossen", "Abgelehnt"].includes(item.status) ? `<div class="detail-actions"><button class="button button-secondary" type="button" data-customer-reschedule="${escapeHtml(item.id)}">Termin verschieben</button><button class="small-button danger" type="button" data-customer-cancel="${escapeHtml(item.id)}">Termin absagen</button></div>` : `<div class="detail-actions"><button class="small-button danger" type="button" data-customer-delete="${escapeHtml(item.id)}">Termin löschen</button></div>`}`;
     $$("[data-customer-panel]").forEach(itemPanel => itemPanel.classList.toggle("is-visible", itemPanel === panel));
   }
 
@@ -1775,6 +1788,24 @@
       closeModal(complete);
       showToast("Termin wurde abgeschlossen.");
       renderStaffView("detail", { id: item.id });
+      return;
+    }
+    const remove = event.target.closest("[data-confirm-delete]");
+    if (remove) {
+      const item = findBooking(remove.dataset.confirmDelete);
+      if (!item || !canDelete(item)) return;
+      data.bookings = data.bookings.filter(record => record.id !== item.id);
+      data.notifications = data.notifications.filter(record => record.bookingId !== item.id);
+      saveData();
+      closeModal(remove);
+      showToast("Termin wurde gelöscht.");
+      if (remove.dataset.deleteRole === "staff") {
+        renderStaffView("appointments");
+      } else {
+        renderCustomerAppointments();
+        renderCustomerVehicles();
+        if (typeof showCustomerView === "function") showCustomerView("appointments");
+      }
       return;
     }
     const cancel = event.target.closest("[data-confirm-cancel]");
