@@ -92,6 +92,11 @@ h3 { margin-bottom: 8px; font-size: 1.2rem; }
 .button.is-loading::after, .small-button.is-loading::after { position: absolute; width: 17px; height: 17px; border: 2px solid rgb(255 255 255 / 55%); border-top-color: #fff; border-radius: 50%; content: ""; animation: spin .7s linear infinite; }
 .small-button.is-loading::after { border-color: rgb(29 29 31 / 25%); border-top-color: var(--ink); }
 .staff-feedback { margin: 0 0 16px; }
+.service-card-link { display: block; color: inherit; text-decoration: none; transition: border-color .16s ease, transform .16s ease; }
+.service-card-link:hover { border-color: var(--blue); transform: translateY(-2px); color: inherit; }
+.stat-link { width: 100%; text-align: left; cursor: pointer; transition: border-color .16s ease, background .16s ease; }
+.stat-link:hover { border-color: var(--blue); background: var(--blue-tint); }
+.hours-row input:disabled { opacity: .48; cursor: not-allowed; background: var(--soft); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .button-row { display: flex; flex-wrap: wrap; gap: 12px; }
 .card { border: 1px solid rgb(210 210 215 / 75%); border-radius: var(--radius); background: var(--surface); box-shadow: 0 5px 20px rgb(29 29 31 / 3%); }
