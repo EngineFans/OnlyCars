@@ -1106,7 +1106,7 @@
     form.addEventListener("input", event => {
       const input = event.target;
       const name = input.dataset.stateName || input.name;
-      if (!name || !(name in booking) || input.type === "file") return;
+      if (!name || !(name in booking) || input.type === "file" || name === "symptoms") return;
       if (name === "plate" && input.value !== input.value.toUpperCase()) {
         const caret = input.selectionStart;
         input.value = input.value.toUpperCase();
