@@ -238,14 +238,19 @@
   // ---------------------------------------------------------------------------
 
   // Simulierter Ladezustand für Buttons in beiden Flows (Kunde & Werkstatt)
-  function withSimulatedLoad(button, task, delay = 350) {
-    if (button?.disabled) return;
+  // Simulierter Ladezustand für Aktionen ohne Server (Spinner, aria-busy, gesperrt).
+  // M4: optionale Ansage pro Aktion; Abbrechen & Co. im selben Dialog/Formular sind während des Ladens gesperrt.
+  function withSimulatedLoad(button, task, delay = 350, message = "Aktion wird ausgeführt. Bitte warten.") {
+    if (button?.disabled || button?.getAttribute("aria-busy") === "true") return;
+    const scope = button?.closest("dialog, form");
+    const others = scope ? $$("button", scope).filter(node => node !== button && !node.disabled) : [];
     if (button) {
       button.disabled = true;
       button.classList.add("is-loading");
       button.setAttribute("aria-busy", "true");
     }
-    announce("Aktion wird ausgeführt. Bitte warten.");
+    others.forEach(node => { node.disabled = true; });
+    announce(message);
     window.setTimeout(() => {
       try { task(); }
       finally {
@@ -254,6 +259,7 @@
           button.classList.remove("is-loading");
           button.removeAttribute("aria-busy");
         }
+        others.forEach(node => { if (node.isConnected) node.disabled = false; });
       }
     }, delay);
   }
@@ -419,10 +425,15 @@
           $("[aria-invalid='true']", cbForm)?.focus();
           return;
         }
-        addNotification(`Rückruf gewünscht: ${nameVal} · Tel. ${phoneVal}`);
-        saveData();
-        cbForm.reset();
-        setFormStatus(cbForm, `Danke, ${nameVal}! Ihre Rückrufanfrage ist eingegangen. Wir melden uns während der Öffnungszeiten (Mo–Fr, 08:00–18:00 Uhr) unter ${phoneVal}. (Demo)`);
+        $("[data-form-status]", cbForm)?.remove();
+        const cbSubmit = event.submitter || $("button[type='submit']", cbForm);
+        withSimulatedLoad(cbSubmit, () => {
+          addNotification(`Rückruf gewünscht: ${nameVal} · Tel. ${phoneVal}`);
+          saveData();
+          cbForm.reset();
+          $$(".is-valid", cbForm).forEach(node => node.classList.remove("is-valid"));
+          setFormStatus(cbForm, `Danke, ${nameVal}! Ihre Rückrufanfrage ist eingegangen. Wir melden uns während der Öffnungszeiten (Mo–Fr, 08:00–18:00 Uhr) unter ${phoneVal}. (Demo)`);
+        }, undefined, "Ihre Rückrufanfrage wird gesendet. Bitte warten.");
       });
     }
   }
@@ -1309,6 +1320,7 @@
       form.reset();
       $$(".field-error", form).forEach(node => { node.textContent = ""; });
       $$("[aria-invalid]", form).forEach(node => node.removeAttribute("aria-invalid"));
+      $$(".is-valid", form).forEach(node => node.classList.remove("is-valid"));
       $$("input[type='text'][name*='assword']", form).forEach(node => { node.type = "password"; });
       $$(".password-toggle", form).forEach(node => { node.textContent = "Anzeigen"; node.setAttribute("aria-pressed", "false"); node.setAttribute("aria-label", "Passwort anzeigen"); });
       if (document.body.dataset.page === "login") document.title = `${title?.textContent || "Anmelden"} – OnlyCars`;
@@ -1362,6 +1374,24 @@
       });
     });
     $("[data-reset-password]")?.addEventListener("click", () => setMode("reset"));
+    // M4: Felder werden schon beim Verlassen geprüft (nicht erst beim Absenden)
+    function loginFieldMessage(name) {
+      const value = $(`[name="${name}"]`, form)?.value || "";
+      if (name === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim()) ? "" : "Bitte geben Sie eine gültige E-Mail-Adresse ein (z. B. name@beispiel.ch).";
+      if (name === "password") return value.length >= 8 ? "" : `Das Passwort muss mindestens 8 Zeichen lang sein (bisher ${value.length}).`;
+      if (name === "confirmPassword") return value === $("[name='password']", form).value ? "" : "Die Passwörter stimmen nicht überein. Bitte geben Sie dasselbe Passwort erneut ein.";
+      return "";
+    }
+    form.addEventListener("focusout", event => {
+      const input = event.target;
+      if (!["email", "password", "confirmPassword"].includes(input.name) || !input.value) return;
+      // Klick auf «Anzeigen» oder einen Tab soll ein halb getipptes Feld nicht als Fehler markieren
+      if (event.relatedTarget?.classList?.contains("password-toggle") || event.relatedTarget?.dataset?.loginMode) return;
+      if (mode === "reset" && input.name !== "email") return;
+      const message = loginFieldMessage(input.name);
+      setFieldError(form, input.name, message);
+      if (!message) input.classList.add("is-valid");
+    });
     $("[data-demo-fill]")?.addEventListener("click", () => {
       const emailInput = $("[name='email']", form);
       const passInput = $("[name='password']", form);
@@ -1383,38 +1413,41 @@
       const password = $("[name='password']", form).value;
       const confirm = $("[name='confirmPassword']", form).value;
       const feedback = $("[data-login-feedback]");
+      const submit = $("[data-login-submit]") || event.submitter;
+      if (submit?.getAttribute("aria-busy") === "true") return;
       feedback.textContent = "";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return loginError("email", "Bitte geben Sie eine gültige E-Mail-Adresse ein.");
+      feedback.classList.remove("is-success");
+      if (loginFieldMessage("email")) return loginError("email", loginFieldMessage("email"));
       if (mode === "reset") {
-        feedback.textContent = "Zurücksetzen ist in der Demo simuliert. Es wurde keine E-Mail versendet.";
-        feedback.classList.add("is-success");
+        withSimulatedLoad(submit, () => {
+          feedback.textContent = "Zurücksetzen ist in der Demo simuliert. Es wurde keine E-Mail versendet.";
+          feedback.classList.add("is-success");
+        }, undefined, "Anfrage wird gesendet. Bitte warten.");
         return;
       }
-      if (password.length < 8) return loginError("password", "Das Passwort muss mindestens 8 Zeichen lang sein.");
-      const submitBtn = $("[data-login-submit]", form);
-      withSimulatedLoad(submitBtn, () => {
+      if (password.length < 8) return loginError("password", loginFieldMessage("password"));
+      if (mode === "register") {
+        if (password !== confirm) return loginError("confirmPassword", loginFieldMessage("confirmPassword"));
+        const existing = data.users.find(user => user.email === email);
+        if (existing) return loginError("email", "Für diese E-Mail-Adresse besteht bereits ein Konto. Bitte melden Sie sich an.");
+      } else if (mode === "login" && !data.users.find(item => item.email === email)) {
+        feedback.textContent = "E-Mail-Adresse oder Passwort ist nicht korrekt. Sie können auch ohne Konto buchen.";
+        return;
+      }
+      const busyMessage = mode === "staff" ? "Werkstattbereich wird geöffnet. Bitte warten." : mode === "register" ? "Konto wird erstellt. Bitte warten." : "Anmeldung läuft. Bitte warten.";
+      withSimulatedLoad(submit, () => {
         if (mode === "register") {
-          if (password !== confirm) return loginError("confirmPassword", "Die Passwörter stimmen nicht überein.");
-          const existing = data.users.find(user => user.email === email);
-          if (existing) return loginError("email", "Für diese E-Mail-Adresse besteht bereits ein Konto.");
           data.users.push({ email });
           data.profile = { ...(data.profile || {}), email, notifications: true };
           data.session = { role: "customer", email };
-        } else if (mode === "staff") {
-          data.session = { role: "staff", email };
         } else {
-          const user = data.users.find(item => item.email === email);
-          if (!user) {
-            feedback.textContent = "E-Mail-Adresse oder Passwort ist nicht korrekt. Sie können auch ohne Konto buchen.";
-            feedback.classList.remove("is-success");
-            return;
-          }
-          data.session = { role: "customer", email };
+          data.session = { role: mode === "staff" ? "staff" : "customer", email };
         }
         saveData();
-        const target = data.session.role === "staff" ? "./termine.html#workshop" : "./termine.html#customer";
-        location.href = target;
-      }, 400);
+        feedback.textContent = mode === "register" ? "Konto erstellt. Sie werden weitergeleitet …" : "Anmeldung erfolgreich. Sie werden weitergeleitet …";
+        feedback.classList.add("is-success");
+        location.href = data.session.role === "staff" ? "./termine.html#workshop" : "./termine.html#customer";
+      }, undefined, busyMessage);
     });
     setMode(mode);
   }
@@ -1456,7 +1489,7 @@
     const container = $("[data-customer-profile]");
     if (!container) return;
     const profile = data.profile || {};
-    container.innerHTML = `<form class="profile-card card" data-profile-form novalidate><div class="form-grid"><label class="field">Vorname<input name="firstName" value="${escapeHtml(profile.firstName || "")}" autocomplete="given-name"></label><label class="field">Nachname<input name="lastName" value="${escapeHtml(profile.lastName || "")}" autocomplete="family-name"></label><label class="field">E-Mail<input name="email" type="email" value="${escapeHtml(profile.email || data.session?.email || "")}" autocomplete="email"></label><label class="field">Telefon<input name="phone" type="tel" value="${escapeHtml(profile.phone || "")}" autocomplete="tel"></label><label class="field field-wide">Neues Passwort <small>(optional, mindestens 8 Zeichen)</small><input name="password" type="password" autocomplete="new-password"><small class="field-error" data-error="password"></small></label></div><label class="preference-row"><input type="checkbox" name="notifications" ${profile.notifications === false ? "" : "checked"}><span>Termin- und Serviceinformationen im Kundenbereich anzeigen</span></label><button class="button" type="submit">Änderungen speichern</button></form>`;
+    container.innerHTML = `<form class="profile-card card" data-profile-form novalidate><p class="form-legend">Mit <strong>*</strong> markierte Felder sind Pflichtfelder. Alle weiteren Angaben sind freiwillig.</p><div class="form-grid"><label class="field">Vorname<input name="firstName" value="${escapeHtml(profile.firstName || "")}" autocomplete="given-name" placeholder="z. B. Anna"><small class="field-error" data-error="firstName"></small></label><label class="field">Nachname<input name="lastName" value="${escapeHtml(profile.lastName || "")}" autocomplete="family-name" placeholder="z. B. Muster"><small class="field-error" data-error="lastName"></small></label><label class="field">E-Mail <span aria-hidden="true">*</span><input name="email" type="email" value="${escapeHtml(profile.email || data.session?.email || "")}" autocomplete="email" placeholder="name@beispiel.ch" required><small class="field-hint">Wird auch für die Anmeldung verwendet</small><small class="field-error" data-error="email"></small></label><label class="field">Telefon<input name="phone" type="tel" value="${escapeHtml(profile.phone || "")}" autocomplete="tel" placeholder="z. B. 079 123 45 67"><small class="field-hint">Schweizer Nummer mit Vorwahl</small><small class="field-error" data-error="phone"></small></label><label class="field field-wide">Neues Passwort <small>(optional, mindestens 8 Zeichen)</small><input name="password" type="password" autocomplete="new-password" placeholder="Leer lassen, um es nicht zu ändern"><small class="field-error" data-error="password"></small></label></div><label class="preference-row"><input type="checkbox" name="notifications" ${profile.notifications === false ? "" : "checked"}><span>Termin- und Serviceinformationen im Kundenbereich anzeigen</span></label><button class="button" type="submit">Änderungen speichern</button></form>`;
   }
 
   function showCustomerView(name, moveFocus = false) {
@@ -1523,6 +1556,7 @@
     });
     document.addEventListener("click", handlePortalClick);
     document.addEventListener("submit", handlePortalSubmit);
+    document.addEventListener("focusout", handlePortalFocusOut);
     document.addEventListener("input", event => {
       const form = event.target.closest?.("form");
       if (form && event.target.name) setFieldError(form, event.target.name, "");
@@ -1631,7 +1665,7 @@
       });
       target.innerHTML = `<p class="eyebrow">Fahrzeugdaten</p><h2>Gespeicherte Kundenfahrzeuge</h2><p class="staff-note">Dies sind gespeicherte Kundenfahrzeugdaten zur Vorbereitung von Terminen – keine Live-Belegungsübersicht physischer Werkstattplätze.</p>${records.size ? `<div class="staff-table-wrap"><table class="staff-table"><thead><tr><th>Marke &amp; Modell</th><th>Kontrollschild</th><th>Kunde</th><th>Kilometerstand</th><th>Nächster Termin</th></tr></thead><tbody>${[...records.values()].map(record => { const vehicle = record.vehicle; return `<tr><td>${escapeHtml(vehicle.vehicle)}</td><td>${escapeHtml(vehicle.plate)}</td><td>${escapeHtml(vehicle.firstName)} ${escapeHtml(vehicle.lastName)}</td><td>${escapeHtml(vehicle.mileage || "Nicht angegeben")}</td><td>${record.nextDate ? escapeHtml(formatDate(record.nextDate, { day: "numeric", month: "short", year: "numeric" })) : "Kein Termin geplant"}</td></tr>`; }).join("")}</tbody></table></div>` : '<div class="empty-state"><h3>Keine gespeicherten Kundenfahrzeuge</h3><p>Nach der ersten Terminanfrage werden Fahrzeugdaten hier für die Vorbereitung angezeigt.</p></div>'}`;
     } else if (view === "services") {
-      target.innerHTML = `<p class="eyebrow">Angebot</p><h2>Leistungen verwalten</h2><p class="muted">Die Änderungen werden in diesem Browser gespeichert.</p><form class="data-list" data-services-form>${data.services.map((service, index) => `<div class="data-row"><label class="field">Leistung<input name="name-${index}" value="${escapeHtml(service.name)}"></label><label class="field">Preis<input name="price-${index}" value="${escapeHtml(service.price)}"></label><label class="field">Dauer<input name="duration-${index}" value="${escapeHtml(service.duration)}"></label>${data.services.length > 1 ? `<button type="button" class="small-button danger" data-staff-action="delete-service" data-index="${index}">Entfernen</button>` : ""}</div>`).join("")}<div class="data-row"><label class="field">Neue Leistung<input name="newName" placeholder="z. B. Klimaservice"></label><label class="field">Preis<input name="newPrice" placeholder="ab CHF 99.–"></label><label class="field">Dauer<input name="newDuration" placeholder="ca. 60 Min."></label></div><button class="button" type="submit">Leistungen speichern</button></form>`;
+      target.innerHTML = `<p class="eyebrow">Angebot</p><h2>Leistungen verwalten</h2><p class="muted">Die Änderungen werden in diesem Browser gespeichert.</p><form class="data-list" data-services-form novalidate><p class="form-legend">Bei bestehenden Leistungen sind Name, Preis und Dauer Pflichtangaben. Für eine neue Leistung füllen Sie alle drei Felder der letzten Zeile aus.</p>${data.services.map((service, index) => `<div class="data-row"><label class="field">Leistung<input name="name-${index}" value="${escapeHtml(service.name)}"></label><label class="field">Preis<input name="price-${index}" value="${escapeHtml(service.price)}"></label><label class="field">Dauer<input name="duration-${index}" value="${escapeHtml(service.duration)}"></label>${data.services.length > 1 ? `<button type="button" class="small-button danger" data-staff-action="delete-service" data-index="${index}">Entfernen</button>` : ""}</div>`).join("")}<div class="data-row"><label class="field">Neue Leistung<input name="newName" placeholder="z. B. Klimaservice"></label><label class="field">Preis<input name="newPrice" placeholder="ab CHF 99.–"></label><label class="field">Dauer<input name="newDuration" placeholder="ca. 60 Min."></label></div><button class="button" type="submit">Leistungen speichern</button></form>`;
     } else if (view === "hours") {
       target.innerHTML = `<p class="eyebrow">Betriebszeiten</p><h2>Öffnungszeiten</h2><p class="muted">Zeiten müssen gültig sein; das Ende muss nach dem Beginn liegen. Geschlossene Tage sind im Buchungskalender sofort gesperrt.</p><form class="hours-form" data-hours-form>${data.hours.map((item, index) => `<div class="hours-row"><strong>${escapeHtml(item.day)}</strong><input type="time" name="start-${index}" value="${escapeHtml(item.start)}" aria-label="${escapeHtml(item.day)} Beginn" ${item.closed ? "disabled" : ""}><input type="time" name="end-${index}" value="${escapeHtml(item.end)}" aria-label="${escapeHtml(item.day)} Ende" ${item.closed ? "disabled" : ""}><label><input type="checkbox" name="closed-${index}" ${item.closed ? "checked" : ""}> Geschlossen</label></div><small class="field-error" data-error="hours-${index}"></small>`).join("")}<button class="button" type="submit">Öffnungszeiten speichern</button></form>`;
     } else if (view === "notifications") {
@@ -1786,7 +1820,55 @@
   }
 
   function showNewAppointmentModal() {
-    setModal(`<p class="eyebrow">Neuer Termin</p><h2>Termin erfassen</h2><form class="staff-form" data-new-booking novalidate><label class="field">Vorname<input name="firstName" required></label><label class="field">Nachname<input name="lastName" required></label><label class="field">E-Mail<input name="email" type="email" required></label><label class="field">Telefon<input name="phone" type="tel"></label><label class="field">Leistung<select name="service">${data.services.map(service => `<option>${escapeHtml(service.name)}</option>`).join("")}</select></label><label class="field">Fahrzeug<input name="vehicle" placeholder="VW Golf"></label><label class="field">Kontrollschild<input name="plate" placeholder="ZH 123 456"></label><label class="field">Datum<input name="date" type="date" value="${localDateString(new Date())}"><small class="field-error" data-error="date"></small></label><label class="field">Startzeit<input name="startTime" type="time" value="09:00"><small class="field-error" data-error="startTime"></small></label><label class="field">Endzeit<input name="endTime" type="time" value="10:00"><small class="field-error" data-error="endTime"></small></label><div class="field-wide detail-actions"><button class="button button-secondary" type="button" data-close-modal>Abbrechen</button><button class="button" type="submit">Termin speichern</button></div></form>`);
+    // M4: W11 auf dem Niveau des Buchungsformulars (Legende, *, Beispiele, Formathinweise, Prüfung beim Verlassen)
+    const req = '<span aria-hidden="true">*</span>';
+    setModal(`<p class="eyebrow">Neuer Termin</p><h2>Termin erfassen</h2><form class="staff-form" data-new-booking novalidate><p class="form-legend field-wide">Mit <strong>*</strong> markierte Felder sind Pflichtfelder. Alle weiteren Angaben sind freiwillig.</p><label class="field">Vorname ${req}<input name="firstName" autocomplete="off" placeholder="z. B. Anna" required><small class="field-error" data-error="firstName"></small></label><label class="field">Nachname ${req}<input name="lastName" autocomplete="off" placeholder="z. B. Muster" required><small class="field-error" data-error="lastName"></small></label><label class="field">E-Mail ${req}<input name="email" type="email" autocomplete="off" placeholder="name@beispiel.ch" required><small class="field-hint">Für die Terminbestätigung an den Kunden</small><small class="field-error" data-error="email"></small></label><label class="field">Telefon<input name="phone" type="tel" autocomplete="off" placeholder="z. B. 079 123 45 67"><small class="field-hint">Schweizer Nummer mit Vorwahl, für Rückfragen</small><small class="field-error" data-error="phone"></small></label><label class="field">Leistung ${req}<select name="service" required>${data.services.map(service => `<option>${escapeHtml(service.name)}</option>`).join("")}</select><small class="field-hint">Dauer gemäss Leistungsliste (W07)</small></label><label class="field">Fahrzeug<input name="vehicle" placeholder="z. B. VW Golf"><small class="field-hint">Marke und Modell</small><small class="field-error" data-error="vehicle"></small></label><label class="field">Kontrollschild<input name="plate" placeholder="z. B. ZH 123 456"><small class="field-hint">Kantonskürzel und Nummer</small><small class="field-error" data-error="plate"></small></label><label class="field">Datum ${req}<input name="date" type="date" min="${localDateString(new Date())}" value="${localDateString(new Date())}" required><small class="field-hint">Heute oder später</small><small class="field-error" data-error="date"></small></label><label class="field">Startzeit ${req}<input name="startTime" type="time" value="09:00" required><small class="field-hint">Format HH:MM, z. B. 09:00</small><small class="field-error" data-error="startTime"></small></label><label class="field">Endzeit ${req}<input name="endTime" type="time" value="10:00" required><small class="field-hint">Muss nach der Startzeit liegen</small><small class="field-error" data-error="endTime"></small></label><div class="field-wide detail-actions"><button class="button button-secondary" type="button" data-close-modal>Abbrechen</button><button class="button" type="submit">Termin speichern</button></div></form>`);
+  }
+
+  // M4: Feldprüfung für Werkstatt- und Profilformulare (beim Verlassen des Feldes und beim Speichern)
+  function workshopFieldMessage(form, name) {
+    const value = String($(`[name="${name}"]`, form)?.value || "").trim();
+    const optionalName = form.matches("[data-profile-form]");
+    if (name === "firstName") return (optionalName && !value) || /^[\p{L}][\p{L}\s'-]+$/u.test(value) ? "" : "Bitte geben Sie den Vornamen ein (mind. 2 Buchstaben, z. B. Anna).";
+    if (name === "lastName") return (optionalName && !value) || /^[\p{L}][\p{L}\s'-]+$/u.test(value) ? "" : "Bitte geben Sie den Nachnamen ein (mind. 2 Buchstaben, z. B. Muster).";
+    if (name === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) ? "" : "Bitte geben Sie eine gültige E-Mail-Adresse ein (z. B. name@beispiel.ch).";
+    if (name === "phone") return !value || (value.match(/\d/g) || []).length >= 10 ? "" : "Bitte geben Sie eine Telefonnummer mit Vorwahl ein (mind. 10 Ziffern, z. B. 079 123 45 67).";
+    if (name === "vehicle") return !value || value.length >= 2 ? "" : "Bitte geben Sie Marke und Modell ein (z. B. VW Golf).";
+    if (name === "plate") return !value || /^[A-Z]{2}\d{1,6}$/i.test(value.replace(/\s/g, "")) ? "" : "Bitte geben Sie das Kontrollschild mit Kantonskürzel ein (z. B. ZH 123 456).";
+    if (name === "password") return !value || value.length >= 8 ? "" : `Das neue Passwort muss mindestens 8 Zeichen lang sein (bisher ${value.length}).`;
+    return "";
+  }
+
+  function serviceFieldMessage(form, name) {
+    const value = String($(`[name="${name}"]`, form)?.value || "").trim();
+    const examples = { name: "Name der Leistung (z. B. Ölwechsel)", price: "Preis (z. B. ab CHF 99.–)", duration: "Dauer (z. B. ca. 60 Min.)" };
+    const existing = name.match(/^(name|price|duration)-\d+$/);
+    if (existing) return value ? "" : `Bitte geben Sie ${existing[1] === "name" ? "den" : existing[1] === "price" ? "einen" : "die"} ${examples[existing[1]]} ein.`;
+    const fresh = name.match(/^new(Name|Price|Duration)$/);
+    if (!fresh) return "";
+    const anyFilled = ["newName", "newPrice", "newDuration"].some(field => String($(`[name="${field}"]`, form)?.value || "").trim());
+    return !anyFilled || value ? "" : `Für die neue Leistung fehlt noch: ${examples[fresh[1].toLowerCase()]}.`;
+  }
+
+  function handlePortalFocusOut(event) {
+    const input = event.target;
+    const form = input.closest?.("form");
+    if (!form || !input.name || input.type === "checkbox") return;
+    if (event.relatedTarget?.matches?.("[data-close-modal]")) return;
+    let message = null;
+    if (["date", "startTime", "endTime"].includes(input.name) && form.matches("[data-new-booking], [data-edit-booking]")) {
+      validateWorkshopSchedule(form);
+      return;
+    }
+    if (form.matches("[data-new-booking], [data-profile-form]")) {
+      if (!input.value.trim()) return;
+      message = workshopFieldMessage(form, input.name);
+    } else if (form.matches("[data-services-form]")) {
+      if (/^new/.test(input.name)) return;
+      message = serviceFieldMessage(form, input.name);
+    } else return;
+    setFieldError(form, input.name, message);
+    if (!message && input.value.trim() && input.tagName === "INPUT" && input.type !== "password") input.classList.add("is-valid");
   }
 
   function validateWorkshopSchedule(form) {
@@ -1811,6 +1893,11 @@
 
   function handlePortalSubmit(event) {
     const form = event.target;
+    const submitter = event.submitter || $("button[type='submit']", form);
+    if (submitter?.getAttribute("aria-busy") === "true") {
+      event.preventDefault();
+      return;
+    }
     if (form.matches("[data-filter-form]")) {
       event.preventDefault();
       renderStaffView("appointments", { text: $("[name='query']", form).value, status: $("[name='status']", form).value });
@@ -1822,38 +1909,44 @@
       }
       const item = findBooking(form.dataset.editBooking);
       if (!item) return;
-      item.service = $("[name='service']", form)?.value || item.service;
-      item.date = $("[name='date']", form).value;
-      item.time = $("[name='startTime']", form).value;
-      item.startTime = item.time;
-      item.endTime = $("[name='endTime']", form).value;
-      item.status = $("[name='status']", form).value;
-      item.note = $("[name='note']", form)?.value.trim() ?? item.note;
-      saveData();
-      showToast("Termin wurde aktualisiert.");
-      renderStaffView("detail", { id: item.id, feedback: "Änderungen am Termin wurden gespeichert." });
+      withSimulatedLoad(submitter, () => {
+        item.service = $("[name='service']", form)?.value || item.service;
+        item.date = $("[name='date']", form).value;
+        item.time = $("[name='startTime']", form).value;
+        item.startTime = item.time;
+        item.endTime = $("[name='endTime']", form).value;
+        item.status = $("[name='status']", form).value;
+        item.note = $("[name='note']", form)?.value.trim() ?? item.note;
+        saveData();
+        showToast("Termin wurde aktualisiert.");
+        renderStaffView("detail", { id: item.id, feedback: "Änderungen am Termin wurden gespeichert." });
+      }, undefined, "Änderungen werden gespeichert. Bitte warten.");
     } else if (form.matches("[data-new-booking]")) {
       event.preventDefault();
-      let valid = validateWorkshopSchedule(form);
-      const values = Object.fromEntries(new FormData(form).entries());
-      if (setFieldError(form, "firstName", String(values.firstName || "").trim().length >= 2 ? "" : "Bitte geben Sie den Vornamen ein.")) valid = false;
-      if (setFieldError(form, "lastName", String(values.lastName || "").trim().length >= 2 ? "" : "Bitte geben Sie den Nachnamen ein.")) valid = false;
-      if (setFieldError(form, "email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(values.email || "").trim()) ? "" : "Bitte geben Sie eine gültige E-Mail-Adresse ein.")) valid = false;
+      let valid = true;
+      ["firstName", "lastName", "email", "phone", "vehicle", "plate"].forEach(name => {
+        if (setFieldError(form, name, workshopFieldMessage(form, name))) valid = false;
+      });
+      if (!validateWorkshopSchedule(form)) valid = false;
       if (!valid) {
         $("[aria-invalid='true']", form)?.focus();
         return;
       }
-      const item = {
-        id: id(), ...values, plate: String(values.plate || "").trim().toUpperCase(),
-        mileage: "", note: "", fileName: "", symptoms: [], replacementCar: false,
-        status: "Offen", createdAt: new Date().toISOString(), time: values.startTime
-      };
-      data.bookings.unshift(item);
-      addNotification(`Neuer Werkstatttermin erfasst: ${item.firstName} ${item.lastName}`, item.id);
-      saveData();
-      closeModal(form);
-      showToast("Neuer Termin wurde gespeichert.");
-      renderStaffView("appointments", { feedback: `Neuer Termin für ${item.firstName} ${item.lastName} gespeichert.` });
+      const values = Object.fromEntries(new FormData(form).entries());
+      Object.keys(values).forEach(key => { values[key] = String(values[key]).trim(); });
+      withSimulatedLoad(submitter, () => {
+        const item = {
+          id: id(), ...values, plate: values.plate.toUpperCase(), email: values.email.toLowerCase(),
+          mileage: "", note: "", fileName: "", symptoms: [], replacementCar: false,
+          status: "Offen", createdAt: new Date().toISOString(), time: values.startTime
+        };
+        data.bookings.unshift(item);
+        addNotification(`Neuer Werkstatttermin erfasst: ${item.firstName} ${item.lastName}`, item.id);
+        saveData();
+        closeModal(form);
+        showToast("Neuer Termin wurde gespeichert.");
+        renderStaffView("appointments", { feedback: `Neuer Termin für ${item.firstName} ${item.lastName} gespeichert.` });
+      }, undefined, "Neuer Termin wird gespeichert. Bitte warten.");
     } else if (form.matches("[data-hours-form]")) {
       event.preventDefault();
       let valid = true;
@@ -1878,29 +1971,40 @@
         $("[aria-invalid='true']", form)?.focus();
         return;
       }
-      saveData();
-      setFormStatus(form, "Öffnungszeiten wurden gespeichert.");
-      showToast("Öffnungszeiten wurden gespeichert.");
+      $("[data-form-status]", form)?.remove();
+      withSimulatedLoad(submitter, () => {
+        saveData();
+        setFormStatus(form, "Öffnungszeiten wurden gespeichert.");
+        showToast("Öffnungszeiten wurden gespeichert.");
+      }, undefined, "Öffnungszeiten werden gespeichert. Bitte warten.");
     } else if (form.matches("[data-services-form]")) {
       event.preventDefault();
+      // M4: Fehler direkt beim betroffenen Feld statt nur als Toast
+      let invalid = 0;
+      $$("input[name]", form).forEach(input => {
+        if (setFieldError(form, input.name, serviceFieldMessage(form, input.name))) invalid += 1;
+      });
+      if (invalid) {
+        $("[aria-invalid='true']", form)?.focus();
+        showToast(invalid === 1 ? "Bitte korrigieren Sie das markierte Feld." : `Bitte korrigieren Sie die ${invalid} markierten Felder.`, "error");
+        return;
+      }
       const formData = new FormData(form);
       const services = data.services.map((service, index) => ({
         name: String(formData.get(`name-${index}`)).trim(),
         price: String(formData.get(`price-${index}`)).trim(),
         duration: String(formData.get(`duration-${index}`)).trim()
       }));
-      if (services.some(service => !service.name || !service.price || !service.duration)) return showToast("Bitte füllen Sie alle Angaben zu den Leistungen aus.", "error");
       const newName = String(formData.get("newName") || "").trim();
       const newPrice = String(formData.get("newPrice") || "").trim();
       const newDuration = String(formData.get("newDuration") || "").trim();
-      if (newName || newPrice || newDuration) {
-        if (!newName || !newPrice || !newDuration) return showToast("Bitte ergänzen Sie Name, Preis und Dauer der neuen Leistung.", "error");
-        services.push({ name: newName, price: newPrice, duration: newDuration });
-      }
-      data.services = services;
-      saveData();
-      showToast("Leistungen wurden gespeichert.");
-      renderStaffView("services");
+      if (newName) services.push({ name: newName, price: newPrice, duration: newDuration });
+      withSimulatedLoad(submitter, () => {
+        data.services = services;
+        saveData();
+        showToast("Leistungen wurden gespeichert.");
+        renderStaffView("services");
+      }, undefined, "Leistungen werden gespeichert. Bitte warten.");
     } else if (form.matches("[data-staff-account]")) {
       event.preventDefault();
       const email = $("[name='email']", form).value.trim();
@@ -1908,11 +2012,14 @@
         $("[name='email']", form)?.focus();
         return;
       }
-      data.staff = { name: $("[name='name']", form).value.trim(), email };
-      saveData();
-      showToast("Werkstattkonto wurde gespeichert.");
-      renderStaffView("account");
-      setFormStatus($("[data-staff-account]"), "Werkstattkonto wurde gespeichert.");
+      const name = $("[name='name']", form).value.trim();
+      withSimulatedLoad(submitter, () => {
+        data.staff = { name, email };
+        saveData();
+        showToast("Werkstattkonto wurde gespeichert.");
+        renderStaffView("account");
+        setFormStatus($("[data-staff-account]"), "Werkstattkonto wurde gespeichert.");
+      }, undefined, "Werkstattkonto wird gespeichert. Bitte warten.");
     } else if (form.matches("[data-reschedule-booking]")) {
       event.preventDefault();
       const item = findBooking(form.dataset.rescheduleBooking);
@@ -1959,12 +2066,17 @@
       const previousEmail = data.session?.email || data.profile?.email || email;
       const duplicate = data.users.some(user => user.email === email && user.email !== previousEmail);
       let valid = true;
-      if (setFieldError(form, "email", !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? "Bitte geben Sie eine gültige E-Mail-Adresse ein (z. B. name@beispiel.ch)." : duplicate ? "Für diese E-Mail-Adresse besteht bereits ein Konto." : "")) valid = false;
-      if (setFieldError(form, "password", password && password.length < 8 ? "Das Passwort muss mindestens 8 Zeichen lang sein." : "")) valid = false;
+      ["firstName", "lastName", "phone"].forEach(name => {
+        if (setFieldError(form, name, workshopFieldMessage(form, name))) valid = false;
+      });
+      if (setFieldError(form, "email", workshopFieldMessage(form, "email") || (duplicate ? "Für diese E-Mail-Adresse besteht bereits ein Konto. Bitte wählen Sie eine andere." : ""))) valid = false;
+      if (setFieldError(form, "password", workshopFieldMessage(form, "password"))) valid = false;
       if (!valid) {
         $("[aria-invalid='true']", form)?.focus();
         return;
       }
+      $("[data-form-status]", form)?.remove();
+      withSimulatedLoad(submitter, () => {
       data.profile = {
         ...data.profile,
         firstName: String(formData.get("firstName") || "").trim(),
@@ -1982,6 +2094,7 @@
       const statusMsg = password ? "Profil gespeichert. Die Passwortänderung wurde in der Demo vorgemerkt." : "Ihr Profil wurde gespeichert.";
       setFormStatus(form, statusMsg);
       showToast(statusMsg);
+      }, undefined, "Profil wird gespeichert. Bitte warten.");
     }
   }
 
