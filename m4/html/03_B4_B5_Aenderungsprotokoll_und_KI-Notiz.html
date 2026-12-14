@@ -100,7 +100,7 @@ tr:nth-child(even) td { background: #fafbfc; }
 </tr>
 <tr>
 <td><strong>Portal &amp; Werkstatt (<code>pages/termine.html</code>, <code>app.js</code>)</strong></td>
-<td>Einheitliche Inline-Feldfehler (<code>setFieldError</code>) auch in <strong>Profil &amp; Einstellungen (<code>K14</code>)</strong>, <strong>Werkstattkonto (<code>W14</code>)</strong>, <strong>Neuer Termin (<code>W11</code>)</strong> und <strong>Öffnungszeiten (<code>W08</code>)</strong> ergänzt.</td>
+<td>Einheitliche Inline-Feldfehler (<code>setFieldError</code>) auch in <strong>Profil &amp; Einstellungen (<code>K14</code>)</strong>, <strong>Werkstattkonto (<code>W14</code>)</strong>, <strong>Leistungen (<code>W07</code> inkl. neuer Leistung)</strong>, <strong>Neuer Termin (<code>W11</code>)</strong> und <strong>Öffnungszeiten (<code>W08</code>)</strong> ergänzt; <code>&lt;small class=&quot;field-error&quot;&gt;</code> nutzt durchgängig <code>aria-live=&quot;polite&quot;</code>, während die Error Summary als primäres <code>role=&quot;alert&quot;</code> dient.</td>
 </tr>
 </tbody>
 </table>
@@ -115,7 +115,7 @@ tr:nth-child(even) td { background: #fafbfc; }
 <tbody>
 <tr>
 <td><strong>Verwaltungs-Flow (<code>pages/termine.html#workshop</code>, <code>app.js</code>)</strong></td>
-<td>Tabelle &amp; Detailansicht (<code>W01–W03</code>) mit <strong>Bestätigen</strong>, <strong>Absagen/Ablehnen</strong> (mit Rückfrage-Modal), <strong>Abschliessen</strong> (mit Rückfrage-Modal) und <strong>Löschen</strong> (mit Rückfrage-Modal); simulierter Ladezustand (<code>withSimulatedLoad</code>, 350 ms Spinner) auf allen Aktionen; sichtbares <strong>Feedback-Banner</strong> (<code>.staff-feedback</code>, <code>role=&quot;status&quot;</code>) oberhalb der Ansicht + Toast; Empty-State-CTAs (<em>«Filter zurücksetzen»</em> bzw. <em>«+ Neuer Termin»</em> &amp; <em>«Demo-Daten laden»</em>).</td>
+<td>Tabelle &amp; Detailansicht mit <strong>Bestätigen</strong>, <strong>Absagen/Ablehnen</strong> (Rückfrage-Modal), <strong>Abschliessen</strong> (Rückfrage-Modal) und <strong>Löschen</strong> (Rückfrage-Modal); simulierter Ladezustand (<code>withSimulatedLoad</code>, 350 ms Spinner); sichtbares <strong>Feedback-Banner</strong> (<code>.staff-feedback</code>, <code>role=&quot;status&quot;</code>) + Toast + <code>announce()</code> auch bei Benachrichtigungen (<em>Gelesen</em> / <em>Alle gelesen</em>) und <em>Demo zurücksetzen</em>; <code>saveData()</code> mit <code>try/catch</code> und Fehler-Toast abgesichert; Empty-State-CTAs; alle internen <code>W</code>/<code>K</code>-Codes aus der UI entfernt; responsive Detail- &amp; Tabellen-Darstellung (≤ 900 px / ≤ 680 px).</td>
 </tr>
 <tr>
 <td><strong>Toasts (<code>app.js</code>: <code>showToast</code>, <code>styles.css</code>)</strong></td>

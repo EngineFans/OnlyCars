@@ -28,9 +28,9 @@
       </div>
       <form data-login-form class="login-form" novalidate>
         <p class="form-legend">Mit <strong>*</strong> markierte Felder sind Pflichtfelder.</p>
-        <label class="field">E-Mail-Adresse <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" required placeholder="name@beispiel.ch"><small class="field-hint">Format: name@beispiel.ch</small><small class="field-error" data-error="email" role="alert"></small></label>
-        <label class="field" data-password-field>Passwort <span aria-hidden="true">*</span><input name="password" type="password" autocomplete="current-password" required placeholder="Mindestens 8 Zeichen"><small class="field-hint">Mindestens 8 Zeichen</small><small class="field-error" data-error="password" role="alert"></small></label>
-        <label class="field is-hidden" data-confirm-password-field>Passwort wiederholen <span aria-hidden="true">*</span><input name="confirmPassword" type="password" autocomplete="new-password" placeholder="Passwort erneut eingeben"><small class="field-error" data-error="confirmPassword" role="alert"></small></label>
+        <label class="field">E-Mail-Adresse <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" required placeholder="name@beispiel.ch"><small class="field-hint">Format: name@beispiel.ch</small><small class="field-error" data-error="email" aria-live="polite"></small></label>
+        <label class="field" data-password-field>Passwort <span aria-hidden="true">*</span><input name="password" type="password" autocomplete="current-password" required placeholder="Mindestens 8 Zeichen"><small class="field-hint">Mindestens 8 Zeichen</small><small class="field-error" data-error="password" aria-live="polite"></small></label>
+        <label class="field is-hidden" data-confirm-password-field>Passwort wiederholen <span aria-hidden="true">*</span><input name="confirmPassword" type="password" autocomplete="new-password" placeholder="Passwort erneut eingeben"><small class="field-error" data-error="confirmPassword" aria-live="polite"></small></label>
         <div class="login-feedback" data-login-feedback aria-live="polite"></div>
         <button type="submit" class="button button-full" data-login-submit>Anmelden</button>
       </form>

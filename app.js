@@ -139,7 +139,14 @@
   }
 
   function saveData() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      return true;
+    } catch (error) {
+      console.error("OnlyCars could not save data to localStorage.", error);
+      showToast("Daten konnten in diesem Browser nicht gespeichert werden. Bitte prüfen Sie den verfügbaren Speicher.", "error");
+      return false;
+    }
   }
 
   function escapeHtml(value = "") {
@@ -603,7 +610,7 @@
     variant: 1,
     step: 0,
     submitting: false,
-    month: new Date(2026, 11, 1)
+    month: (() => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1); })()
   };
 
   function getActiveBookingPanel() {
@@ -1033,14 +1040,10 @@
         if (data.session?.role === "customer" && data.session.email === bookingRecord.email) {
           data.profile = { ...(data.profile || {}), firstName: bookingRecord.firstName, lastName: bookingRecord.lastName, email: bookingRecord.email, phone: bookingRecord.phone };
         }
-        try {
-          saveData();
-        } catch (error) {
+        if (!saveData()) {
           data.bookings = data.bookings.filter(item => item.id !== bookingRecord.id);
           data.notifications = data.notifications.filter(item => item.bookingId !== bookingRecord.id);
           data.profile = previousProfile;
-          console.error("OnlyCars could not persist this booking.", error);
-          showToast("Buchung konnte in diesem Browser nicht gespeichert werden. Bitte prüfen Sie den verfügbaren Speicher.", "error");
           return;
         }
         showConfirmation(bookingRecord);
@@ -1480,7 +1483,9 @@
     const staff = $("[data-staff-portal]");
     if (!customer || !staff) return;
     const role = data.session?.role;
-    const isStaff = role === "staff" || location.hash === "#workshop";
+    const wantsCustomer = ["#customer", "#profile", "#vehicles"].includes(location.hash);
+    const wantsWorkshop = location.hash === "#workshop" || location.hash.startsWith("#workshop/");
+    const isStaff = wantsWorkshop || (role === "staff" && !wantsCustomer);
     if (isStaff && role !== "staff") {
       location.href = "./login.html?role=staff";
       return;
@@ -1518,8 +1523,16 @@
       saveData();
       customer.classList.remove("is-hidden");
       staff.classList.add("is-hidden");
+      $("[data-logout]")?.setAttribute("hidden", "");
+      $("[data-login-link]")?.removeAttribute("hidden");
+      if (portalEyebrow) portalEyebrow.textContent = "OnlyCars Kundenbereich";
+      if (title) title.textContent = "Ihre Termine auf einen Blick.";
+      if (subtitle) subtitle.textContent = "Behalten Sie Termine und Fahrzeugangaben im Blick – oder buchen Sie ohne Konto.";
+      renderCustomerAppointments();
+      renderCustomerVehicles();
+      renderCustomerProfile();
       showCustomerView("appointments");
-      $("[data-portal-title]").textContent = "Ihre Termine auf einen Blick.";
+      history.replaceState(null, "", "#customer");
     });
     document.addEventListener("click", handlePortalClick);
     document.addEventListener("submit", handlePortalSubmit);
@@ -1611,7 +1624,7 @@
     } else if (view === "detail") {
       const item = data.bookings.find(record => record.id === options.id);
       if (!item) return renderStaffView("appointments");
-      target.innerHTML = `<p class="eyebrow">Termindetails</p><div class="panel-heading"><div><h2>${escapeHtml(item.service)}</h2><p>${escapeHtml(formatDate(item.date))} · ${escapeHtml(item.time)} Uhr ${statusPill(item.status || "Offen")}</p></div><button class="small-button" data-staff-view-link="appointments">← Zurück zu Terminen</button></div><div class="detail-grid"><div class="detail-item"><span>Kunde</span><strong>${escapeHtml(item.firstName)} ${escapeHtml(item.lastName)}</strong></div><div class="detail-item"><span>Kontakt</span><strong><a href="tel:${escapeHtml(item.phone)}">${escapeHtml(item.phone)}</a><br><a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></strong></div><div class="detail-item"><span>Fahrzeug</span><strong>${escapeHtml(item.vehicle)} · ${escapeHtml(item.plate)}</strong></div><div class="detail-item"><span>Kilometerstand</span><strong>${escapeHtml(item.mileage || "Nicht angegeben")}</strong></div><div class="detail-item"><span>Versicherung / Policennummer</span><strong>${escapeHtml(item.insurance || "Nicht angegeben")}</strong></div><div class="detail-item"><span>Ersatzfahrzeug</span><strong>${item.replacementCar ? "Ja, angefragt" : "Nein"}</strong></div>${item.symptoms?.length ? `<div class="detail-item"><span>Symptome</span><strong>${escapeHtml(item.symptoms.join(", "))}</strong></div>` : ""}<div class="detail-item"><span>Bemerkung</span><strong>${escapeHtml(item.note || "Keine Bemerkung")}</strong></div><div class="detail-item"><span>Datei</span><strong>${escapeHtml(item.fileName || "Keine Datei")}</strong></div></div><div class="detail-actions">${item.status === "Offen" ? `<button class="button" data-staff-action="confirm" data-id="${escapeHtml(item.id)}">Bestätigen</button>` : ""}${item.status !== "Abgeschlossen" && item.status !== "Abgelehnt" ? `<button class="button ${item.status === "Bestätigt" ? "" : "button-secondary"}" data-staff-action="complete" data-id="${escapeHtml(item.id)}">Abschliessen</button>` : ""}<button class="button button-secondary" data-staff-action="edit" data-id="${escapeHtml(item.id)}">Bearbeiten</button>${item.status === "Offen" ? `<button class="small-button danger" data-staff-action="reject" data-id="${escapeHtml(item.id)}">Ablehnen</button>` : ""}${item.status === "Bestätigt" ? `<button class="small-button danger" data-staff-action="reject" data-id="${escapeHtml(item.id)}">Termin absagen</button>` : ""}${canDelete(item) ? `<button class="button button-danger" data-staff-action="delete" data-id="${escapeHtml(item.id)}">Termin löschen</button>` : ""}</div>`;
+      target.innerHTML = `<p class="eyebrow">Termindetails</p><div class="panel-heading"><div><h2>${escapeHtml(item.service)}</h2><p class="detail-meta"><span>${escapeHtml(formatDate(item.date))} · ${escapeHtml(item.time)} Uhr</span> ${statusPill(item.status || "Offen")}</p></div><button class="small-button" data-staff-view-link="appointments">← Zurück zu Terminen</button></div><div class="detail-grid"><div class="detail-item"><span>Kunde</span><strong>${escapeHtml(item.firstName)} ${escapeHtml(item.lastName)}</strong></div><div class="detail-item"><span>Kontakt</span><strong><a href="tel:${escapeHtml(item.phone)}">${escapeHtml(item.phone)}</a><br><a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></strong></div><div class="detail-item"><span>Fahrzeug</span><strong>${escapeHtml(item.vehicle)} · ${escapeHtml(item.plate)}</strong></div><div class="detail-item"><span>Kilometerstand</span><strong>${escapeHtml(item.mileage || "Nicht angegeben")}</strong></div><div class="detail-item"><span>Versicherung / Policennummer</span><strong>${escapeHtml(item.insurance || "Nicht angegeben")}</strong></div><div class="detail-item"><span>Ersatzfahrzeug</span><strong>${item.replacementCar ? "Ja, angefragt" : "Nein"}</strong></div>${item.symptoms?.length ? `<div class="detail-item"><span>Symptome</span><strong>${escapeHtml(item.symptoms.join(", "))}</strong></div>` : ""}<div class="detail-item"><span>Bemerkung</span><strong>${escapeHtml(item.note || "Keine Bemerkung")}</strong></div><div class="detail-item"><span>Datei</span><strong>${escapeHtml(item.fileName || "Keine Datei")}</strong></div></div><div class="detail-actions">${item.status === "Offen" ? `<button class="button" data-staff-action="confirm" data-id="${escapeHtml(item.id)}">Bestätigen</button>` : ""}${item.status !== "Abgeschlossen" && item.status !== "Abgelehnt" ? `<button class="button ${item.status === "Bestätigt" ? "" : "button-secondary"}" data-staff-action="complete" data-id="${escapeHtml(item.id)}">Abschliessen</button>` : ""}<button class="button button-secondary" data-staff-action="edit" data-id="${escapeHtml(item.id)}">Bearbeiten</button>${item.status === "Offen" ? `<button class="small-button danger" data-staff-action="reject" data-id="${escapeHtml(item.id)}">Ablehnen</button>` : ""}${item.status === "Bestätigt" ? `<button class="small-button danger" data-staff-action="reject" data-id="${escapeHtml(item.id)}">Termin absagen</button>` : ""}${canDelete(item) ? `<button class="button button-danger" data-staff-action="delete" data-id="${escapeHtml(item.id)}">Termin löschen</button>` : ""}</div>`;
     } else if (view === "edit") {
       const item = data.bookings.find(record => record.id === options.id);
       if (!item) return renderStaffView("appointments");
@@ -1701,13 +1714,15 @@
         }
       }
       if (action.dataset.staffAction === "reset-demo") {
-        localStorage.removeItem(STORAGE_KEY);
+        try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
         const fresh = createInitialData();
         fresh.session = data.session;
         Object.assign(data, fresh);
         saveData();
-        showToast("Demo-Daten wurden zurückgesetzt.");
-        return renderStaffView("dashboard", { feedback: "Demo-Daten wurden wiederhergestellt." });
+        const msg = "Demo-Daten wurden zurückgesetzt.";
+        showToast(msg);
+        announce(msg);
+        return renderStaffView("dashboard", { feedback: msg });
       }
       if (action.dataset.staffAction === "reject" && item) return confirmReject(item);
       if (action.dataset.staffAction === "complete" && item) return confirmComplete(item);
@@ -1716,12 +1731,18 @@
         const notification = data.notifications.find(record => record.id === action.dataset.id);
         if (notification) notification.read = true;
         saveData();
-        return renderStaffView("notifications");
+        const msg = "Benachrichtigung als gelesen markiert.";
+        showToast(msg);
+        announce(msg);
+        return renderStaffView("notifications", { feedback: msg });
       }
       if (action.dataset.staffAction === "read-all") {
         data.notifications.forEach(notification => { notification.read = true; });
         saveData();
-        return renderStaffView("notifications");
+        const msg = "Alle Benachrichtigungen als gelesen markiert.";
+        showToast(msg);
+        announce(msg);
+        return renderStaffView("notifications", { feedback: msg });
       }
     }
     const customerViewBtn = event.target.closest("[data-customer-view]");
@@ -1775,7 +1796,7 @@
     const slotOptions = slots.length
       ? slots.map(slot => `<option value="${slot.time}" ${slot.time === item.time ? "selected" : ""}>${slot.time} Uhr</option>`).join("")
       : '<option value="">Keine freien Zeiten an diesem Tag</option>';
-    setModal(`<p class="eyebrow">Termin verschieben</p><h2>Termin verschieben</h2><p>Wählen Sie ein neues Datum und eine neue Uhrzeit für <strong>${escapeHtml(item.service)}</strong> (${escapeHtml(item.vehicle)}).</p><form class="staff-form" data-reschedule-booking="${escapeHtml(item.id)}" novalidate><label class="field">Neues Datum <span aria-hidden="true">*</span><input name="date" type="date" min="${localDateString(new Date())}" value="${escapeHtml(item.date)}" required><small class="field-hint">Geschlossene Tage sind nicht buchbar</small><small class="field-error" data-error="date" role="alert"></small></label><label class="field">Neue Uhrzeit <span aria-hidden="true">*</span><select name="time" required ${slots.length ? "" : "disabled"}>${slotOptions}</select><small class="field-error" data-error="time" role="alert"></small></label><div class="field-wide detail-actions"><button type="button" class="button button-secondary" data-close-modal>Abbrechen</button><button type="submit" class="button">Neuen Termin speichern</button></div></form>`);
+    setModal(`<p class="eyebrow">Termin verschieben</p><h2>Termin verschieben</h2><p>Wählen Sie ein neues Datum und eine neue Uhrzeit für <strong>${escapeHtml(item.service)}</strong> (${escapeHtml(item.vehicle)}).</p><form class="staff-form" data-reschedule-booking="${escapeHtml(item.id)}" novalidate><label class="field">Neues Datum <span aria-hidden="true">*</span><input name="date" type="date" min="${localDateString(new Date())}" value="${escapeHtml(item.date)}" required><small class="field-hint">Geschlossene Tage sind nicht buchbar</small><small class="field-error" data-error="date" aria-live="polite"></small></label><label class="field">Neue Uhrzeit <span aria-hidden="true">*</span><select name="time" required ${slots.length ? "" : "disabled"}>${slotOptions}</select><small class="field-error" data-error="time" aria-live="polite"></small></label><div class="field-wide detail-actions"><button type="button" class="button button-secondary" data-close-modal>Abbrechen</button><button type="submit" class="button">Neuen Termin speichern</button></div></form>`);
   }
 
   function showCustomerDetail(item) {
@@ -1884,23 +1905,38 @@
     } else if (form.matches("[data-services-form]")) {
       event.preventDefault();
       const formData = new FormData(form);
-      const services = data.services.map((service, index) => ({
-        name: String(formData.get(`name-${index}`)).trim(),
-        price: String(formData.get(`price-${index}`)).trim(),
-        duration: String(formData.get(`duration-${index}`)).trim()
-      }));
-      if (services.some(service => !service.name || !service.price || !service.duration)) return showToast("Bitte füllen Sie alle Angaben zu den Leistungen aus.", "error");
+      let valid = true;
+      const services = data.services.map((service, index) => {
+        const name = String(formData.get(`name-${index}`) || "").trim();
+        const price = String(formData.get(`price-${index}`) || "").trim();
+        const duration = String(formData.get(`duration-${index}`) || "").trim();
+        if (setFieldError(form, `name-${index}`, name ? "" : "Bitte geben Sie einen Leistungsnamen ein.")) valid = false;
+        if (setFieldError(form, `price-${index}`, price ? "" : "Bitte geben Sie einen Preis an.")) valid = false;
+        if (setFieldError(form, `duration-${index}`, duration ? "" : "Bitte geben Sie eine Dauer an.")) valid = false;
+        return { name, price, duration };
+      });
       const newName = String(formData.get("newName") || "").trim();
       const newPrice = String(formData.get("newPrice") || "").trim();
       const newDuration = String(formData.get("newDuration") || "").trim();
       if (newName || newPrice || newDuration) {
-        if (!newName || !newPrice || !newDuration) return showToast("Bitte ergänzen Sie Name, Preis und Dauer der neuen Leistung.", "error");
-        services.push({ name: newName, price: newPrice, duration: newDuration });
+        if (setFieldError(form, "newName", newName ? "" : "Bitte geben Sie den Namen der neuen Leistung ein.")) valid = false;
+        if (setFieldError(form, "newPrice", newPrice ? "" : "Bitte geben Sie den Preis der neuen Leistung ein.")) valid = false;
+        if (setFieldError(form, "newDuration", newDuration ? "" : "Bitte geben Sie die Dauer der neuen Leistung ein.")) valid = false;
+        if (valid) services.push({ name: newName, price: newPrice, duration: newDuration });
+      } else {
+        ["newName", "newPrice", "newDuration"].forEach(n => setFieldError(form, n, ""));
+      }
+      if (!valid) {
+        setFormStatus(form, "Bitte prüfen Sie die markierten Felder.", "error");
+        $("[aria-invalid='true']", form)?.focus();
+        return;
       }
       data.services = services;
       saveData();
-      showToast("Leistungen wurden gespeichert.");
-      renderStaffView("services");
+      const msg = "Leistungen wurden gespeichert.";
+      showToast(msg);
+      announce(msg);
+      renderStaffView("services", { feedback: msg });
     } else if (form.matches("[data-staff-account]")) {
       event.preventDefault();
       const email = $("[name='email']", form).value.trim();
