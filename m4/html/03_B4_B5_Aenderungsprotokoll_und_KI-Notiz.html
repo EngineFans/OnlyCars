@@ -92,15 +92,15 @@ tr:nth-child(even) td { background: #fafbfc; }
 </tr>
 <tr>
 <td><strong>Buchungsformular (<code>pages/termin.html</code>, <code>app.js</code>)</strong></td>
-<td>Einheitliche <strong>Error Summary</strong> (<code>.error-summary</code>, <code>role=&quot;alert&quot;</code>) oberhalb des Formulars mit klickbaren Sprunglinks zu jedem fehlerhaften Feld (aktualisiert sich live bei Korrektur); persistente <strong>Gruppenfehler</strong> (<code>setGroupError</code>) direkt unter Service-Auswahl und Zeitslots; automatische Grossschreibung beim Kontrollschild (<code>plate</code>); sichtbarer Erfolgszustand (<code>.is-valid</code> mit grünem Rahmen) nach Verlassen korrekt ausgefüllter Formatfelder.</td>
+<td>Zentrale <strong>Error Summary</strong> (<code>.error-summary</code>, <code>role=&quot;alert&quot;</code>) oberhalb des Formulars mit klickbaren Sprunglinks zu jedem fehlerhaften Feld (aktualisiert sich live bei Korrektur); persistente <strong>Gruppenfehler</strong> (<code>setGroupError</code>) direkt unter Service-Auswahl und Zeitslots; automatische Grossschreibung beim Kontrollschild (<code>plate</code>); sichtbarer Erfolgszustand (<code>.is-valid</code> mit grünem Rahmen) nach Verlassen korrekt ausgefüllter Formatfelder.</td>
 </tr>
 <tr>
-<td><strong>Login &amp; Konto (<code>pages/login.html</code>, <code>app.js</code>)</strong></td>
-<td>Passwort-<strong>Anzeigen/Verbergen</strong>-Button (<code>.password-toggle</code>) bei Passwortfeldern zur Vermeidung von Tippfehlern; sauberes Zurücksetzen alter Fehlerzustände beim Tab-Wechsel.</td>
+<td><strong>Login-Maske (<code>pages/login.html</code>, <code>app.js</code>)</strong></td>
+<td><code>*</code>-Pflichtfeld-Legende, Format-Hinweise (<code>name@beispiel.ch</code>, <em>Mindestens 8 Zeichen</em>), <strong>Passwort-Anzeigen/Verbergen</strong>-Toggle (<code>.password-toggle</code>), sauberes Zurücksetzen alter Fehlerzustände beim Tab-Wechsel, simulierter Ladezustand beim Submit.</td>
 </tr>
 <tr>
 <td><strong>Portal &amp; Werkstatt (<code>pages/termine.html</code>, <code>app.js</code>)</strong></td>
-<td>Inline-Feldfehler (<code>setFieldError</code>) auch in <strong>Profil &amp; Einstellungen (<code>K14</code>)</strong>, <strong>Werkstattkonto (<code>W14</code>)</strong>, <strong>Neuer Termin (<code>W11</code>)</strong> und <strong>Öffnungszeiten (<code>W08</code>)</strong> ergänzt (zuvor teils nur als Toast).</td>
+<td>Einheitliche Inline-Feldfehler (<code>setFieldError</code>) auch in <strong>Profil &amp; Einstellungen (<code>K14</code>)</strong>, <strong>Werkstattkonto (<code>W14</code>)</strong>, <strong>Neuer Termin (<code>W11</code>)</strong> und <strong>Öffnungszeiten (<code>W08</code>)</strong> ergänzt.</td>
 </tr>
 </tbody>
 </table>
@@ -114,37 +114,36 @@ tr:nth-child(even) td { background: #fafbfc; }
 </thead>
 <tbody>
 <tr>
+<td><strong>Verwaltungs-Flow (<code>pages/termine.html#workshop</code>, <code>app.js</code>)</strong></td>
+<td>Tabelle &amp; Detailansicht (<code>W01–W03</code>) mit <strong>Bestätigen</strong>, <strong>Absagen/Ablehnen</strong> (mit Rückfrage-Modal), <strong>Abschliessen</strong> (mit Rückfrage-Modal) und <strong>Löschen</strong> (mit Rückfrage-Modal); simulierter Ladezustand (<code>withSimulatedLoad</code>, 350 ms Spinner) auf allen Aktionen; sichtbares <strong>Feedback-Banner</strong> (<code>.staff-feedback</code>, <code>role=&quot;status&quot;</code>) oberhalb der Ansicht + Toast; Empty-State-CTAs (<em>«Filter zurücksetzen»</em> bzw. <em>«+ Neuer Termin»</em> &amp; <em>«Demo-Daten laden»</em>).</td>
+</tr>
+<tr>
 <td><strong>Toasts (<code>app.js</code>: <code>showToast</code>, <code>styles.css</code>)</strong></td>
 <td>Anzeigedauer auf <strong>6 s</strong> (Erfolg) bzw. <strong>10 s</strong> (Fehler) erhöht; Pausieren bei Maus-Hover und Tastaturfokus; manueller Schliessen-Button (<code>×</code>).</td>
 </tr>
 <tr>
 <td><strong>Inline-Formularstatus (<code>app.js</code>: <code>setFormStatus</code>)</strong></td>
-<td>Nach dem Absenden von <strong>Rückruf (<code>index.html</code>)</strong>, <strong>Kundenprofil (<code>K14</code>)</strong>, <strong>Öffnungszeiten (<code>W08</code>)</strong> und <strong>Werkstattkonto (<code>W14</code>)</strong> bleibt eine grüne Statusbox direkt am Formular sichtbar (mit Rückruf-Zeitfenster Mo–Fr 08:00–18:00 Uhr).</td>
+<td>Nach dem Absenden von <strong>Rückruf (<code>index.html</code>)</strong>, <strong>Kundenprofil (<code>K14</code>)</strong>, <strong>Öffnungszeiten (<code>W08</code>)</strong> und <strong>Werkstattkonto (<code>W14</code>)</strong> bleibt eine grüne Statusbox direkt am Formular sichtbar.</td>
 </tr>
 <tr>
 <td><strong>Bestätigungs-Modal (<code>app.js</code>: <code>showConfirmation</code>)</strong></td>
 <td>Ergänzt um den Block <strong>«So geht es weiter»</strong> (3 klare Schritte: aktueller Status <em>Offen</em> → Prüfung innert 1 Arbeitstag → Link zu <em>Meine Termine</em> &amp; Telefonnummer) sowie automatischen Fokus auf den Modaltitel.</td>
 </tr>
 <tr>
-<td><strong>Lesehilfe &amp; Orientierung (<code>app.js</code>, <code>styles.css</code>)</strong></td>
-<td>Neue Option <strong>«Mehr Abstand &amp; unterstrichene Links»</strong> im Lesehilfe-Panel; aktiver Indikator (<code>.is-customized</code>) am <code>A+</code>-Button; Screenreader-Ansagen (<code>announce()</code>) bei Schrittwechsel, Kalenderwahl und Lesehilfe-Umschaltung; dynamischer Seitentitel (<code>document.title</code>) je Wizard-Schritt, Login-Tab und Werkstatt-Ansicht.</td>
+<td><strong>Hilfe aus Test Tag 3 (<code>W06</code>, <code>K14</code>) &amp; Lesehilfe</strong></td>
+<td>Klares Erklärungsbanner in <code>W06</code> (<em>Gespeicherte Kundenfahrzeuge</em>, keine Live-Hallenbelegung) und Tab <code>K14</code> (<em>Profil &amp; Einstellungen</em>); neue Lesehilfe-Option <strong>«Mehr Abstand &amp; unterstrichene Links»</strong>; Screenreader-Ansagen (<code>announce()</code>) und dynamischer <code>document.title</code>.</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<h2>2. Geprüfte Zustände im HiFi-Prototyp (B5-Checkliste)</h2>
-<p>Alle im Hilfe- und Feedback-Konzept spezifizierten Zustände sind im HiFi-Prototyp sichtbar und geprüft:</p>
+<h2>2. Geprüfte Zustände in beiden Flows (B5-Checkliste)</h2>
+<p>Alle geforderten Zustände sind im Kunden- und Verwaltungs-Flow sichtbar und geprüft:</p>
 <ul>
-<li><strong>Default / Idle:</strong> Formulare mit <code>*</code>-Legende, <code>(optional)</code>-Labels, Platzhaltern (<code>z. B. ZH 123 456</code>) und Format-Hinweisen.</li>
-<li><strong>Hover / Focus:</strong> Deutliche Button-/Card-Hover-Zustände und 3 px <code>#005fcc</code> <code>:focus-visible</code>-Rahmen.</li>
-<li><strong>Active / Selected:</strong> Ausgewählte Leistungskarte (blauer Rahmen + <code>✓</code>), gewählter Kalendertag, gewählter Zeitslot (<code>✓ ... · Gewählt</code>), aktive Tabs/Nav-Einträge (<code>aria-current=&quot;page&quot;</code>).</li>
-<li><strong>Disabled:</strong> Vergangene Tage, Sonntage, geschlossene Wochentage (<code>W08</code>), belegte Slots (durchgestrichen + <code>· Belegt</code>), Zurück-Button im Wizard Schritt 1.</li>
-<li><strong>Error / Invalid:</strong> Roter 2 px Rahmen (<code>aria-invalid=&quot;true&quot;</code>), erklärender Text mit Beispiel (<code>.field-error</code>), Gruppenfehler (<code>.group-error</code>), Error Summary (<code>.error-summary</code>) mit Sprunglinks.</li>
-<li><strong>Valid:</strong> Grüner Rahmen (<code>.is-valid</code>) nach Verlassen korrekt ausgefüllter Formatfelder.</li>
-<li><strong>Loading:</strong> Spinner im Submit-Button (<code>.is-loading</code>, <code>aria-busy=&quot;true&quot;</code>) + Sperrung gegen Doppelklicks.</li>
-<li><strong>Success / Confirmation:</strong> Bestätigungs-Modal (<code>K06</code>) mit «So geht es weiter»-Box, Inline-Statusbox (<code>.form-status.is-success</code>), Toast-Benachrichtigung.</li>
-<li><strong>Destructive / Confirm:</strong> Modale Sicherheitsabfragen vor <em>Termin absagen (<code>K08</code>)</em>, <em>Termin ablehnen (<code>W12</code>)</em> und <em>Termin abschliessen (<code>W13</code>)</em>.</li>
-<li><strong>Empty State:</strong> Hilfreiche Leerzustände mit Handlungs-CTA (z. B. <em>«Nächsten freien Tag wählen»</em> bei ausgebuchtem Tag).</li>
+<li><strong>Leer (<code>empty-state</code>):</strong> Vor Datumswahl / bei ausgebuchtem Tag (<em>«Nächsten freien Tag wählen»</em>), leere Kundenlisten (<code>K08</code>/<code>K09</code>), leere/gefilterte Werkstatttabelle (<em>«Filter zurücksetzen»</em> / <em>«Demo-Daten laden»</em>).</li>
+<li><strong>Laden (simuliert):</strong> <code>.is-loading</code>-Spinner (<code>aria-busy=&quot;true&quot;</code>) bei Buchung, Login, Kundenabsage sowie Werkstatt-Aktionen (Bestätigen, Absagen, Abschliessen, Löschen).</li>
+<li><strong>Fehler:</strong> Error Summary mit Sprunglinks, rote Inline-Feldfehler (<code>.field-error</code>), Gruppenfehler (<code>.group-error</code>), Login-Feedback.</li>
+<li><strong>Erfolg / Feedback:</strong> Bestätigungs-Modal (<code>K06</code>) mit «So geht es weiter», <code>.is-valid</code>-Rahmen, <code>.form-status.is-success</code>, <code>.staff-feedback</code>-Banner, aktualisierte Status-Pills und Toast mit Pause &amp; <code>×</code>.</li>
+<li><strong>Rückfrage vor kritischen Aktionen:</strong> Modale Sicherheitsabfragen vor <em>Termin absagen (<code>K08</code>)</em>, <em>Termin ablehnen/absagen (<code>W12</code>)</em>, <em>Termin abschliessen (<code>W13</code>)</em> und <em>Termin löschen</em>.</li>
 </ul>
 <hr />
 <h2>3. KI-Notiz (M1 bis M4 vollständig nachgeführt)</h2>
@@ -191,9 +190,9 @@ tr:nth-child(even) td { background: #fafbfc; }
 </tr>
 <tr>
 <td><strong>M4</strong></td>
-<td>Release-Iteration des HiFi-Prototyps (Kontrast-Optimierung, <code>aria-describedby</code>-Verknüpfung, Error Summary, Gruppenfehler, Fokus-Management, Tastatur-Navigation Kalender/Tabs, Abstandsmodus, Passwort-Toggle, Toast-Timing, Bestätigungs-Timeline) sowie M4-Dokumentation (Spike-Liste, Massnahmen-Tabelle Barrierefreiheit, Änderungsprotokoll, HTML/ZIP-Paket)</td>
+<td>Release-Iteration des HiFi-Prototyps (Kontrast-Optimierung, <code>aria-describedby</code>-Verknüpfung, Error Summary, Gruppenfehler, Fokus-Management, Tastatur-Navigation Kalender/Tabs, Abstandsmodus, Passwort-Toggle, Toast-Timing, Bestätigungs-Timeline, Verwaltungs-Flow mit Löschen/Rückfrage/simuliertem Laden/Feedback-Banner/Empty-State-CTAs) sowie M4-Dokumentation (Spike-Liste mit Bauen/Vereinfachen/Weglassen, Massnahmen-Tabelle Barrierefreiheit inkl. Überschriften-Hierarchie, Änderungsprotokoll, HTML/ZIP-Paket)</td>
 <td>Antigravity (Claude Opus / Gemini)</td>
-<td>Änderungen direkt in <code>app.js</code> und <code>styles.css</code> umgesetzt; Syntax-Check (<code>node --check app.js</code>), HTML-Strukturcheck und rechnerische WCAG-Kontrastprüfung (15 Paare) durchgeführt; Ergebnisse vom Team abgenommen.</td>
+<td>Änderungen direkt in <code>app.js</code> und <code>styles.css</code> umgesetzt; Syntax-Check (<code>node --check app.js</code>), Überschriften-Hierarchie-/Alt-Text-Check und WCAG-Kontrastprüfung (15 Paare) durchgeführt; Ergebnisse vom Team abgenommen.</td>
 </tr>
 </tbody>
 </table>

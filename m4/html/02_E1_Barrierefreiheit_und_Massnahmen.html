@@ -94,7 +94,7 @@ tr:nth-child(even) td { background: #fafbfc; }
 </tr>
 <tr>
 <td><strong>2. Bedienbar</strong></td>
-<td>Alle Flows (Termin buchen, verschieben, Werkstattverwaltung) müssen per <strong>Touch (mind. 44 × 44 px)</strong> und vollständig per <strong>Tastatur</strong> ohne Zeitdruck bedienbar sein.</td>
+<td>Alle Flows (Termin buchen, verschieben, Login, Werkstattverwaltung) müssen per <strong>Touch (mind. 44 × 44 px)</strong> und vollständig per <strong>Tastatur</strong> ohne Zeitdruck bedienbar sein.</td>
 <td>Skip-Link zum Hauptinhalt, deutlicher <code>:focus-visible</code>-Rahmen (3 px), Pfeiltasten-Steuerung in Kalender &amp; Tabs, lange/pausierbare Toasts (6–10 s + Schliessen-Button).</td>
 </tr>
 <tr>
@@ -105,76 +105,64 @@ tr:nth-child(even) td { background: #fafbfc; }
 <tr>
 <td><strong>4. Robust</strong></td>
 <td>Sauberes semantisches HTML5 und standardkonforme WAI-ARIA-Attribute sorgen dafür, dass Browser, iOS/Android und Screenreader zuverlässig zusammenarbeiten.</td>
-<td>Native <code>&lt;button&gt;</code>, <code>&lt;label&gt;</code>, <code>&lt;dialog&gt;</code>-Elemente, <code>lang=&quot;de-CH&quot;</code>, eindeutige <code>aria-describedby</code>-Verknüpfungen und Live-Regionen (<code>aria-live=&quot;polite&quot;</code> / <code>role=&quot;status&quot;</code> / <code>role=&quot;alert&quot;</code>).</td>
+<td>Saubere Überschriften-Hierarchie (<code>h1</code> → <code>h2</code> → <code>h3</code>), native <code>&lt;button&gt;</code>, <code>&lt;label&gt;</code>, <code>&lt;dialog&gt;</code>-Elemente, <code>lang=&quot;de-CH&quot;</code>, eindeutige <code>aria-describedby</code>-Verknüpfungen und Live-Regionen (<code>aria-live=&quot;polite&quot;</code> / <code>role=&quot;status&quot;</code> / <code>role=&quot;alert&quot;</code>).</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<h2>2. Massnahmen-Tabelle Barrierefreiheit (Element → Massnahme → geprüft mit)</h2>
-<h3>2.1 Pflicht-Massnahmen (Basis-Barrierefreiheit)</h3>
+<h2>2. Massnahmen-Tabelle Barrierefreiheit (Element → Massnahme → wie geprüft)</h2>
+<h3>2.1 Basis-Massnahmen (Pflicht-Anforderungen)</h3>
 <table>
 <thead>
 <tr>
-<th>Element / Bereich</th>
-<th>Umgesetzte Massnahme</th>
-<th>WCAG-Bezug</th>
-<th>Geprüft mit</th>
+<th>Element</th>
+<th>Massnahme (umgesetzt)</th>
+<th>WCAG</th>
+<th>Wie geprüft</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Formular-Labels &amp; Pflichtfelder</strong> (<code>pages/termin.html</code>, <code>login.html</code>, <code>termine.html</code>, <code>index.html</code>)</td>
-<td>Jedes <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code> und <code>&lt;textarea&gt;</code> liegt in einem expliziten <code>&lt;label&gt;</code>; <code>initFieldEnhancer()</code> setzt <code>aria-required=&quot;true&quot;</code> bei <code>required</code>-Feldern und verknüpft Hinweise/Fehler per <code>aria-describedby</code>.</td>
-<td>1.3.1, 3.3.2</td>
-<td>DOM-Inspektion &amp; JS-Check (<code>enhanceFields()</code>), Tastatur-Durchlauf</td>
+<td><strong>Überschriften-Hierarchie</strong> (<code>index.html</code>, <code>pages/*.html</code>, <code>app.js</code>)</td>
+<td>Genau ein <code>&lt;h1&gt;</code> pro Seite; logische Struktur <code>h1</code> → <code>h2</code> → <code>h3</code> ohne übersprungene Ebenen (auch in dynamischen Werkstatt-Views).</td>
+<td>1.3.1, 2.4.6</td>
+<td>Automatisiertes Python-Prüfskript über alle 4 HTML-Seiten (<code>h1=1</code>, <code>skipped_level=False</code> auf allen Seiten).</td>
 </tr>
 <tr>
-<td><strong>Tastatur- &amp; Tab-Navigation</strong> (alle Seiten)</td>
-<td>Logische DOM-Reihenfolge, alle interaktiven Elemente über <code>&lt;button&gt;</code>/<code>&lt;a&gt;</code> per <code>Tab</code> erreichbar, Fokus-Rückführung nach Kalender-/Slot-Re-Render (<code>restoreFocus()</code>), Fokus auf neue Schritt-Überschrift im Wizard.</td>
+<td><strong>Formular-Labels &amp; Pflichtfelder</strong> (alle Formulare)</td>
+<td>Jedes <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code> und <code>&lt;textarea&gt;</code> liegt in einem expliziten <code>&lt;label&gt;</code>; <code>*</code>-Legende am Formularanfang; <code>initFieldEnhancer()</code> setzt <code>aria-required=&quot;true&quot;</code>, <code>aria-label</code> (ohne Hinweistext-Vermischung) und verknüpft <code>.field-hint</code> / <code>.field-error</code> per <code>aria-describedby</code>.</td>
+<td>1.3.1, 3.3.2</td>
+<td>DOM-Prüfung (<code>enhanceFields()</code>), Inspektion von <code>termin.html</code>, <code>login.html</code>, <code>termine.html</code> und <code>index.html</code>.</td>
+</tr>
+<tr>
+<td><strong>Tab-Reihenfolge &amp; Tastaturbedienung</strong> (alle Seiten)</td>
+<td>Logische DOM-Reihenfolge ohne positives <code>tabindex</code>; alle Controls sind native <code>&lt;button&gt;</code>/<code>&lt;a&gt;</code>/<code>&lt;input&gt;</code>; Fokus-Wiederherstellung (<code>restoreFocus()</code>) nach Kalender-/Slot-Neurender; Fokus auf neue Schritt-Überschrift im Wizard.</td>
 <td>2.1.1, 2.4.3</td>
-<td>Kompletter Buchungs- und Werkstatt-Flow ausschliesslich mit <code>Tab</code>, <code>Shift+Tab</code>, <code>Enter</code>, <code>Space</code>, <code>Esc</code></td>
+<td>Kompletter Kunden-Flow (Buchung + Login) und Verwaltungs-Flow (Bestätigen, Absagen, Löschen) nur mit <code>Tab</code>, <code>Shift+Tab</code>, <code>Enter</code>, <code>Space</code>, <code>Esc</code> durchlaufen.</td>
 </tr>
 <tr>
 <td><strong>Sichtbarer Fokus</strong> (<code>styles.css</code>)</td>
-<td>Globales <code>:focus-visible { outline: 3px solid #005fcc; outline-offset: 3px; }</code> sowie <code>.service-choice:focus-within</code> für versteckte Radio-Inputs.</td>
+<td>Globales <code>:focus-visible { outline: 3px solid #005fcc; outline-offset: 3px; }</code> sowie <code>.service-choice:focus-within</code> für die versteckten Radio-Inputs der Leistungskarten.</td>
 <td>2.4.7</td>
-<td>Visuelle Prüfung aller Controls (Buttons, Links, Cards, Kalender, Chips, Modale)</td>
+<td>Tastatur-Durchlauf über alle interaktiven Elemente (Buttons, Links, Cards, Kalender, Chips, Modale).</td>
 </tr>
 <tr>
-<td><strong>Farbkontraste</strong> (<code>styles.css</code>)</td>
+<td><strong>Kontrast</strong> (<code>styles.css</code>)</td>
 <td><code>--ink</code> <code>#1d1d1f</code> (16.83:1), <code>--muted</code> <code>#59595e</code> (6.12:1–6.96:1), <code>--blue</code> <code>#0062c4</code> (5.93:1), <code>--red</code> <code>#b42318</code> (6.57:1), <code>--green</code> <code>#18794e</code> auf <code>#e9f7ef</code> (4.90:1), Toasts (7.45:1–9.06:1).</td>
 <td>1.4.3</td>
-<td>Rechnerische Kontrastprüfung aller 15 Vordergrund/Hintergrund-Paare (Python WCAG-2.1-Skript)</td>
+<td>Rechnerische WCAG-2.1-Kontrastprüfung über alle 15 Vordergrund/Hintergrund-Paare (Python-Skript: alle ≥ 4.90:1 AA/AAA).</td>
 </tr>
 <tr>
-<td><strong>Alt-Texte &amp; Semantik</strong> (<code>index.html</code>, <code>pages/*.html</code>)</td>
-<td>Dekorative Icons/Logos mit <code>alt=&quot;&quot;</code> und <code>aria-hidden=&quot;true&quot;</code>; Hero-Illustration mit beschreibendem <code>alt=&quot;Illustration eines blauen Autos vor einer Werkstatt&quot;</code>; ein <code>&lt;h1&gt;</code> pro Seite, <code>&lt;main id=&quot;main&quot;&gt;</code>, <code>&lt;nav aria-label=...&gt;</code>, <code>lang=&quot;de-CH&quot;</code>.</td>
-<td>1.1.1, 1.3.1, 3.1.1</td>
-<td>Automatisierter HTML-Check über alle 4 Seiten (0 fehlende <code>alt</code>-Attribute)</td>
+<td><strong>Alternativtexte</strong> (<code>index.html</code>, <code>pages/*.html</code>)</td>
+<td>Dekorative Logos/Icons mit <code>alt=&quot;&quot;</code> und <code>aria-hidden=&quot;true&quot;</code>; Hero-Illustration mit beschreibendem <code>alt=&quot;Illustration eines blauen Autos vor einer Werkstatt&quot;</code>.</td>
+<td>1.1.1</td>
+<td>Automatisiertes Prüfskript über alle 4 HTML-Seiten (<code>missing_alt=0</code>).</td>
 </tr>
 <tr>
-<td><strong>Status ohne reine Farbkodierung</strong> (Kalender, Slots, Status-Pills)</td>
-<td>Belegte Slots mit Text <code>· Belegt</code> + Durchstreichung; ausgewählter Slot mit <code>✓ ... · Gewählt</code> + <code>aria-pressed</code>; Status-Pills mit Text (<em>Offen</em>, <em>Bestätigt</em>, <em>Abgeschlossen</em>, <em>Abgelehnt</em>).</td>
-<td>1.4.1</td>
-<td>Visuelle Prüfung &amp; Code-Review (<code>app.js</code> / <code>styles.css</code>)</td>
-</tr>
-<tr>
-<td><strong>Verwaltungs-Flow Werkstatt</strong> (<code>pages/termine.html#workshop</code>, <code>app.js</code>)</td>
-<td>Terminliste als <code>&lt;table&gt;</code> mit Spaltenköpfen; Aktionen <em>Bestätigen</em>, <em>Ablehnen</em> / <em>Absagen</em> (auch für bestätigte Termine) und <em>Löschen</em> (nur abgelehnte/abgeschlossene Termine) als echte <code>&lt;button&gt;</code>. Ablehnen, Absagen, Abschliessen und Löschen fragen per <code>&lt;dialog&gt;</code> nach (Fokus im Dialog, <code>Esc</code> schliesst); danach Feedback per Toast (<code>role="status"</code>, <code>aria-live="polite"</code>) und aktualisierter Status-Pill.</td>
-<td>2.1.1, 3.3.4, 4.1.3</td>
-<td>Kompletter Ablauf per Tastatur (Bestätigen → Absagen → Löschen), Screenreader-Ansage des Toasts geprüft</td>
-</tr>
-<tr>
-<td><strong>Login-Maske</strong> (<code>pages/login.html</code>, <code>app.js</code>)</td>
-<td>Pflichtfelder mit <code>*</code> + Legende und <code>aria-required</code>; Fehlermeldung direkt am Feld (<code>aria-invalid</code>, <code>role="alert"</code>); Knopf <em>Anzeigen / Verbergen</em> für das Passwort mit <code>aria-pressed</code> und wechselndem <code>aria-label</code>.</td>
-<td>3.3.1, 3.3.2, 4.1.2</td>
-<td>Leeres Formular absenden, falsche E-Mail, Passwort &lt; 8 Zeichen; Passwort-Knopf per Tastatur und Screenreader</td>
-</tr>
-<tr>
-<td><strong>Vorlesen mit deutscher Stimme</strong> (<code>app.js</code>, Lesehilfe)</td>
-<td><code>speechSynthesis</code> wählt aktiv eine deutsche Stimme (<code>de-CH</code>, sonst <code>de-DE</code> / <code>de-AT</code>) über <code>getVoices()</code>; ohne installierte deutsche Stimme erscheint ein Hinweis. Seiten mit <code>lang="de-CH"</code>, damit Screenreader (NVDA, Narrator, VoiceOver) Deutsch sprechen.</td>
-<td>3.1.1</td>
-<td>Vorlesen in Edge/Chrome unter Windows (deutsche Stimme hörbar), Hinweis ohne deutsche Stimme geprüft</td>
+<td><strong>Meldungen per <code>aria-live</code></strong> (<code>app.js</code>, HTML)</td>
+<td><code>#toast-region</code> (<code>role=&quot;status&quot;</code>, <code>aria-live=&quot;polite&quot;</code>), unsichtbare Live-Region <code>#oc-live</code> (<code>aria-live=&quot;polite&quot;</code>) für Schrittwechsel/Kalender/Laden, Einzelfehler mit <code>aria-live=&quot;polite&quot;</code>, zentrale Error Summary &amp; Fehler-Toasts mit <code>role=&quot;alert&quot;</code>.</td>
+<td>4.1.3</td>
+<td>Code-Review und Funktionsprüfung der dynamischen Status- &amp; Fehlermeldungen in beiden Flows.</td>
 </tr>
 </tbody>
 </table>
@@ -182,48 +170,48 @@ tr:nth-child(even) td { background: #fafbfc; }
 <table>
 <thead>
 <tr>
-<th>Element / Bereich</th>
+<th>Element</th>
 <th>Vorgeschlagene &amp; umgesetzte Massnahme</th>
-<th>Nutzen (v. a. Sehschwäche / Screenreader / Motorik)</th>
-<th>Geprüft mit</th>
+<th>Nutzen</th>
+<th>Wie geprüft</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Skip-Link</strong> (alle 4 Seiten)</td>
-<td><code>&lt;a class=&quot;skip-link&quot; href=&quot;#main&quot;&gt;Zum Inhalt springen&lt;/a&gt;</code> erscheint bei Fokus oben links und überspringt die Navigation.</td>
-<td>Tastatur- und Screenreader-Nutzende gelangen sofort zum Inhalt.</td>
-<td><code>Tab</code>-Test direkt nach Seitenaufruf</td>
+<td><code>&lt;a class=&quot;skip-link&quot; href=&quot;#main&quot;&gt;Zum Inhalt springen&lt;/a&gt;</code> erscheint bei Fokus oben links und überspringt Header/Navigation.</td>
+<td>Direkter Einstieg in den Hauptinhalt für Tastatur- &amp; Screenreader-Nutzende.</td>
+<td><code>Tab</code>-Test direkt nach Seitenaufruf auf allen 4 Seiten.</td>
 </tr>
 <tr>
 <td><strong>Globale Lesehilfe (<code>A+</code>)</strong> (Sticky-Header auf jeder Seite)</td>
-<td>3 Schriftgrössen (<code>A</code> 100 %, <code>A+</code> 115 %, <code>A++</code> 130 % über <code>rem</code>/Root-<code>font-size</code>), <strong>Hoher Kontrast</strong> (21:1 Schwarz/Weiss + 2 px Rahmen), <strong>Mehr Abstand &amp; unterstrichene Links</strong> (<code>line-height: 1.78</code>, <code>letter-spacing</code>, <code>word-spacing</code>), <strong>Vorlesen</strong> via <code>window.speechSynthesis</code> (<code>de-CH</code>) mit visueller Hervorhebung (<code>.rd-now</code>). Einstellungen werden in <code>localStorage</code> gespeichert.</td>
-<td>Direkte Unterstützung bei Sehschwäche, Presbyopie (Margrit) und Leseschwierigkeiten.</td>
-<td>Test auf allen 4 Seiten inkl. Zoom 130 % ohne horizontales Scrollen</td>
+<td>3 Schriftgrössen (<code>A</code> 100 %, <code>A+</code> 115 %, <code>A++</code> 130 % via Root-<code>font-size</code>), <strong>Hoher Kontrast</strong> (21:1 Schwarz/Weiss + 2 px Rahmen), <strong>Mehr Abstand &amp; unterstrichene Links</strong> (<code>data-spacing=&quot;wide&quot;</code>), <strong>Vorlesen</strong> via <code>window.speechSynthesis</code> (<code>de-CH</code>) mit <code>.rd-now</code>-Hervorhebung.</td>
+<td>Gezielte Optimierung für Sehschwäche, Presbyopie (Margrit) und Leseschwierigkeiten.</td>
+<td>Test auf allen 4 Seiten inkl. 130 %-Schriftgrösse ohne horizontales Scrollen.</td>
 </tr>
 <tr>
 <td><strong>OS-Präferenz-Erkennung</strong> (<code>styles.css</code>, <code>app.js</code>)</td>
-<td>Automatisches Übernehmen von <code>prefers-contrast: more</code> (aktiviert Hohen Kontrast beim ersten Besuch) und <code>prefers-reduced-motion: reduce</code> (deaktiviert Animationen/Smooth-Scroll).</td>
-<td>Respektiert Systemvorgaben ohne manuelle Konfiguration.</td>
-<td>CSS-Media-Query- &amp; Code-Prüfung</td>
+<td><code>prefers-contrast: more</code> aktiviert beim ersten Besuch automatisch den Hohen Kontrast; <code>prefers-reduced-motion: reduce</code> deaktiviert Animationen und Smooth-Scrolling.</td>
+<td>Respektiert Betriebssystem-Einstellungen ohne manuelle Konfiguration.</td>
+<td>CSS-Media-Query- &amp; Logik-Prüfung in <code>initAccessibility()</code>.</td>
 </tr>
 <tr>
-<td><strong>Fehlermeldungen per <code>aria-live</code> &amp; Error Summary</strong> (<code>app.js</code>)</td>
-<td>Unsichtbare Live-Region <code>#oc-live</code> (<code>aria-live=&quot;polite&quot;</code>) für Schrittwechsel/Kalender/Lesehilfe; Einzelfelder mit <code>aria-live=&quot;polite&quot;</code> + <code>aria-invalid=&quot;true&quot;</code>; zentrale <strong><code>.error-summary</code> (<code>role=&quot;alert&quot;</code>)</strong> oberhalb des Formulars mit klickbaren Sprunglinks zu jedem fehlerhaften Feld.</td>
-<td>Keine überlappenden Screenreader-Alarme; sofortige Navigation zu Korrekturen.</td>
-<td>Code- &amp; Funktionsprüfung (Fehlermeldungen + Sprunglinks in Wizard &amp; One-Page)</td>
+<td><strong>Error Summary mit Sprunglinks</strong> (<code>app.js</code>)</td>
+<td>Bei Validierungsfehlern im Buchungsformular erscheint oberhalb des Formulars eine <code>.error-summary</code> (<code>role=&quot;alert&quot;</code>) mit klickbaren Links direkt zu jedem fehlerhaften Feld.</td>
+<td>Schnelle Orientierung und Korrektur bei mehreren Fehlern gleichzeitig.</td>
+<td>Test mit leerem/fehlerhaftem Absenden in Wizard und One-Page-Variante.</td>
 </tr>
 <tr>
-<td><strong>Tastatur-Pfeilnavigation in Kalender &amp; Login-Tabs</strong> (<code>app.js</code>)</td>
-<td>Kalender-Tage mit <code>ArrowLeft/Right/Up/Down</code> navigierbar (überspringt deaktivierte Tage); Login-Tabs mit Roving-<code>tabindex</code>, <code>ArrowLeft/Right</code>, <code>Home</code>, <code>End</code>.</td>
+<td><strong>Pfeiltasten-Navigation</strong> (Kalender &amp; Login-Tabs)</td>
+<td>Kalender-Tage mit <code>ArrowLeft/Right/Up/Down</code> navigierbar (überspringt gesperrte Tage); Login-Tabs mit Roving-<code>tabindex</code> und <code>ArrowLeft/Right/Home/End</code>.</td>
 <td>Entspricht WAI-ARIA Authoring Practices für komplexe Widgets.</td>
-<td>Tastatur-Durchlauf in <code>termin.html</code> und <code>login.html</code></td>
+<td>Tastatur-Durchlauf in <code>pages/termin.html</code> und <code>pages/login.html</code>.</td>
 </tr>
 <tr>
-<td><strong>Touch-Ziele &amp; Toasts</strong> (<code>styles.css</code>, <code>app.js</code>)</td>
-<td>Mindestens 44 × 44 px (Buttons 48 px) für alle Klickflächen; Toasts bleiben 6 s / 10 s sichtbar, pausieren bei Hover/Fokus und sind manuell schliessbar.</td>
-<td>Verhindert Fehltippen auf Smartphone/iPad und Zeitdruck beim Lesen.</td>
-<td>CSS-Massprüfung &amp; Timer-/Hover-Prüfung</td>
+<td><strong>Passwort-Sichtbarkeit &amp; Toast-Timing</strong></td>
+<td>Passwort-Anzeigen/Verbergen-Button (<code>.password-toggle</code>) im Login; Toasts bleiben 6 s / 10 s sichtbar, pausieren bei Hover/Fokus und sind per <code>×</code> schliessbar.</td>
+<td>Weniger Tippfehler auf Mobilgeräten; kein Zeitdruck beim Lesen von Meldungen (WCAG 2.2.1).</td>
+<td>Funktionsprüfung in <code>login.html</code> und Timing-/Hover-Prüfung von <code>showToast()</code>.</td>
 </tr>
 </tbody>
 </table>

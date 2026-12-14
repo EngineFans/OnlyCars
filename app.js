@@ -233,6 +233,27 @@
   // M4 · Release-Iteration: gemeinsame Formular- und Feedback-Bausteine
   // ---------------------------------------------------------------------------
 
+  // Simulierter Ladezustand für Buttons in beiden Flows (Kunde & Werkstatt)
+  function withSimulatedLoad(button, task, delay = 350) {
+    if (button?.disabled) return;
+    if (button) {
+      button.disabled = true;
+      button.classList.add("is-loading");
+      button.setAttribute("aria-busy", "true");
+    }
+    announce("Aktion wird ausgeführt. Bitte warten.");
+    window.setTimeout(() => {
+      try { task(); }
+      finally {
+        if (button && button.isConnected) {
+          button.disabled = false;
+          button.classList.remove("is-loading");
+          button.removeAttribute("aria-busy");
+        }
+      }
+    }, delay);
+  }
+
   // Unsichtbare Live-Region für Screenreader-Ansagen (Schrittwechsel, Slot-Auswahl …)
   function announce(message) {
     let region = $("#oc-live");
@@ -1284,27 +1305,30 @@
         return;
       }
       if (password.length < 8) return loginError("password", "Das Passwort muss mindestens 8 Zeichen lang sein.");
-      if (mode === "register") {
-        if (password !== confirm) return loginError("confirmPassword", "Die Passwörter stimmen nicht überein.");
-        const existing = data.users.find(user => user.email === email);
-        if (existing) return loginError("email", "Für diese E-Mail-Adresse besteht bereits ein Konto.");
-        data.users.push({ email });
-        data.profile = { ...(data.profile || {}), email, notifications: true };
-        data.session = { role: "customer", email };
-      } else if (mode === "staff") {
-        data.session = { role: "staff", email };
-      } else {
-        const user = data.users.find(item => item.email === email);
-        if (!user) {
-          feedback.textContent = "E-Mail-Adresse oder Passwort ist nicht korrekt. Sie können auch ohne Konto buchen.";
-          feedback.classList.remove("is-success");
-          return;
+      const submitBtn = $("[data-login-submit]", form);
+      withSimulatedLoad(submitBtn, () => {
+        if (mode === "register") {
+          if (password !== confirm) return loginError("confirmPassword", "Die Passwörter stimmen nicht überein.");
+          const existing = data.users.find(user => user.email === email);
+          if (existing) return loginError("email", "Für diese E-Mail-Adresse besteht bereits ein Konto.");
+          data.users.push({ email });
+          data.profile = { ...(data.profile || {}), email, notifications: true };
+          data.session = { role: "customer", email };
+        } else if (mode === "staff") {
+          data.session = { role: "staff", email };
+        } else {
+          const user = data.users.find(item => item.email === email);
+          if (!user) {
+            feedback.textContent = "E-Mail-Adresse oder Passwort ist nicht korrekt. Sie können auch ohne Konto buchen.";
+            feedback.classList.remove("is-success");
+            return;
+          }
+          data.session = { role: "customer", email };
         }
-        data.session = { role: "customer", email };
-      }
-      saveData();
-      const target = data.session.role === "staff" ? "./termine.html#workshop" : "./termine.html#customer";
-      location.href = target;
+        saveData();
+        const target = data.session.role === "staff" ? "./termine.html#workshop" : "./termine.html#customer";
+        location.href = target;
+      }, 400);
     });
     setMode(mode);
   }
@@ -1425,8 +1449,13 @@
     return list.sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
   }
 
-  function bookingTable(list) {
-    if (!list.length) return '<div class="empty-state"><h3>Keine Termine gefunden</h3><p>Ändern Sie den Filter oder erfassen Sie eine neue Anfrage.</p></div>';
+  function bookingTable(list, isFiltered = false) {
+    if (!list.length) {
+      if (isFiltered) {
+        return '<div class="empty-state"><h3>Keine passenden Termine gefunden</h3><p>Für diesen Filter gibt es aktuell keine Einträge.</p><button class="small-button" type="button" data-staff-action="reset-filter">Filter zurücksetzen</button></div>';
+      }
+      return '<div class="empty-state"><h3>Noch keine Termine vorhanden</h3><p>Erfassen Sie einen neuen Termin oder laden Sie die Beispieldaten für Tests.</p><div class="detail-actions" style="justify-content:center"><button class="button" type="button" data-staff-action="new">+ Neuer Termin</button><button class="small-button" type="button" data-staff-action="reset-demo">Demo-Daten laden</button></div></div>';
+    }
     return `<div class="staff-table-wrap"><table class="staff-table"><thead><tr><th>Termin</th><th>Kunde</th><th>Leistung</th><th>Fahrzeug</th><th>Status</th><th>Aktionen</th></tr></thead><tbody>${list.map(item => `<tr><td>${escapeHtml(formatDate(item.date, { day: "numeric", month: "short", year: "numeric" }))}<br>${escapeHtml(item.time)} Uhr</td><td>${escapeHtml(item.firstName)} ${escapeHtml(item.lastName)}<br>${escapeHtml(item.phone)}</td><td>${escapeHtml(item.service)}</td><td>${escapeHtml(item.vehicle)}<br>${escapeHtml(item.plate)}</td><td>${statusPill(item.status || "Offen")}</td><td><div class="staff-actions"><button class="small-button" data-staff-action="detail" data-id="${escapeHtml(item.id)}">Öffnen</button>${item.status === "Offen" ? `<button class="small-button" data-staff-action="confirm" data-id="${escapeHtml(item.id)}">Bestätigen</button>` : ""}${item.status !== "Abgeschlossen" && item.status !== "Abgelehnt" ? `<button class="small-button" data-staff-action="complete" data-id="${escapeHtml(item.id)}">Abschliessen</button>` : ""}${item.status === "Offen" ? `<button class="small-button danger" data-staff-action="reject" data-id="${escapeHtml(item.id)}">Ablehnen</button>` : ""}${item.status === "Bestätigt" ? `<button class="small-button danger" data-staff-action="reject" data-id="${escapeHtml(item.id)}">Absagen</button>` : ""}${canDelete(item) ? `<button class="small-button danger" data-staff-action="delete" data-id="${escapeHtml(item.id)}">Löschen</button>` : ""}</div></td></tr>`).join("")}</tbody></table></div>`;
   }
 
@@ -1446,7 +1475,7 @@
     } else if (view === "appointments") {
       const text = options.text || "";
       const status = options.status || "";
-      target.innerHTML = `<p class="eyebrow">W02 · Terminverwaltung</p><div class="staff-toolbar"><div><h2>Termine</h2><p class="muted">Anfragen prüfen, bearbeiten und abschliessen.</p></div><button class="button" data-staff-action="new">+ Neuer Termin</button></div><form class="staff-toolbar" data-filter-form><label class="field">Suchen<input name="query" value="${escapeHtml(text)}" placeholder="Kunde, Kontrollschild …"></label><label class="field">Status<select name="status"><option value="">Alle Status</option>${["Offen", "Bestätigt", "Abgeschlossen", "Abgelehnt"].map(item => `<option ${status === item ? "selected" : ""}>${item}</option>`).join("")}</select></label><button class="button button-secondary" type="submit">Filter anwenden</button></form>${bookingTable(filteredBookings(text, status))}`;
+      target.innerHTML = `<p class="eyebrow">W02 · Terminverwaltung</p><div class="staff-toolbar"><div><h2>Termine</h2><p class="muted">Anfragen prüfen, bestätigen, absagen oder löschen.</p></div><button class="button" data-staff-action="new">+ Neuer Termin</button></div><form class="staff-toolbar" data-filter-form><label class="field">Suchen<input name="query" value="${escapeHtml(text)}" placeholder="Kunde, Kontrollschild …"></label><label class="field">Status<select name="status"><option value="">Alle Status</option>${["Offen", "Bestätigt", "Abgeschlossen", "Abgelehnt"].map(item => `<option ${status === item ? "selected" : ""}>${item}</option>`).join("")}</select></label><button class="button button-secondary" type="submit">Filter anwenden</button></form>${bookingTable(filteredBookings(text, status), Boolean(text.trim() || status))}`;
     } else if (view === "detail") {
       const item = data.bookings.find(record => record.id === options.id);
       if (!item) return renderStaffView("appointments");
@@ -1485,6 +1514,13 @@
       target.innerHTML = `<p class="eyebrow">W15 · Hilfe</p><h2>Hilfe &amp; Kontakt</h2><div class="data-list"><article class="data-row"><div><strong>Fragen zur Werkstattverwaltung?</strong><p>Unser Team hilft Ihnen gerne weiter.</p></div><a class="button button-secondary" href="tel:+41441234567">044 123 45 67</a></article><article class="data-row"><div><strong>Demo-Hinweis &amp; Einzelstandort</strong><p>Aktueller Release: Einzelstandort Werkstrasse 12, 8005 Zürich. Änderungen werden lokal im Browser gespeichert.</p></div></article><article class="data-row"><div><strong>Termin ablehnen</strong><p>Eine Ablehnung wird erst nach Bestätigung gespeichert. Danach wird eine simulierte Kundenbenachrichtigung vorgemerkt.</p></div></article><article class="data-row"><div><strong>Demo-Daten zurücksetzen</strong><p>Stellt die ursprünglichen Beispieltermine (u. a. Marko Lück, Luca Meier, Margrit Keller) für Usability-Tests wieder her.</p></div><button type="button" class="small-button danger" data-staff-action="reset-demo">Demo zurücksetzen</button></article></div>`;
     }
     target.dataset.currentView = view;
+    if (options.feedback) {
+      const banner = document.createElement("p");
+      banner.className = "form-status is-success staff-feedback";
+      banner.setAttribute("role", "status");
+      banner.textContent = options.feedback;
+      target.prepend(banner);
+    }
     const viewHeading = $("h2", target);
     if (viewHeading) {
       viewHeading.tabIndex = -1;
@@ -1509,13 +1545,17 @@
       if (action.dataset.staffAction === "detail" && item) return renderStaffView("detail", { id: item.id });
       if (action.dataset.staffAction === "edit" && item) return renderStaffView("edit", { id: item.id });
       if (action.dataset.staffAction === "confirm" && item) {
-        item.status = "Bestätigt";
-        addNotification(`Termin bestätigt: ${item.firstName} ${item.lastName} · ${item.service} (${item.time} Uhr)`, item.id);
-        saveData();
-        showToast(`Termin von ${item.firstName} ${item.lastName} wurde bestätigt.`);
-        const current = $("[data-staff-content]")?.dataset.currentView || "dashboard";
-        return renderStaffView(current === "detail" ? "detail" : current, { id: item.id });
+        return withSimulatedLoad(action, () => {
+          item.status = "Bestätigt";
+          addNotification(`Termin bestätigt: ${item.firstName} ${item.lastName} · ${item.service} (${item.time} Uhr)`, item.id);
+          saveData();
+          const msg = `Termin von ${item.firstName} ${item.lastName} wurde bestätigt.`;
+          showToast(msg);
+          const current = $("[data-staff-content]")?.dataset.currentView || "dashboard";
+          renderStaffView(current === "detail" ? "detail" : current, { id: item.id, feedback: msg });
+        });
       }
+      if (action.dataset.staffAction === "reset-filter") return renderStaffView("appointments", { focus: true });
       if (action.dataset.staffAction === "reset-demo") {
         localStorage.removeItem(STORAGE_KEY);
         const fresh = createInitialData();
@@ -1523,7 +1563,7 @@
         Object.assign(data, fresh);
         saveData();
         showToast("Demo-Daten wurden zurückgesetzt.");
-        return renderStaffView("dashboard");
+        return renderStaffView("dashboard", { feedback: "Demo-Daten wurden wiederhergestellt." });
       }
       if (action.dataset.staffAction === "reject" && item) return confirmReject(item);
       if (action.dataset.staffAction === "complete" && item) return confirmComplete(item);
@@ -1788,55 +1828,63 @@
     if (reject) {
       const item = findBooking(reject.dataset.confirmReject);
       if (!item) return;
-      const wasConfirmed = item.status === "Bestätigt";
-      item.status = "Abgelehnt";
-      addNotification(`Termin ${wasConfirmed ? "abgesagt" : "abgelehnt"}: ${item.firstName} ${item.lastName}. Kundenbenachrichtigung vorgemerkt (Demo).`, item.id);
-      saveData();
-      closeModal(reject);
-      showToast(`Termin ${wasConfirmed ? "abgesagt" : "abgelehnt"}. Die Benachrichtigung ist in der Demo vorgemerkt.`);
-      renderStaffView("detail", { id: item.id });
-      return;
+      return withSimulatedLoad(reject, () => {
+        const wasConfirmed = item.status === "Bestätigt";
+        item.status = "Abgelehnt";
+        addNotification(`Termin ${wasConfirmed ? "abgesagt" : "abgelehnt"}: ${item.firstName} ${item.lastName}. Kundenbenachrichtigung vorgemerkt (Demo).`, item.id);
+        saveData();
+        closeModal(reject);
+        const msg = `Termin ${wasConfirmed ? "abgesagt" : "abgelehnt"}. Die Benachrichtigung ist in der Demo vorgemerkt.`;
+        showToast(msg);
+        renderStaffView("detail", { id: item.id, feedback: msg });
+      });
     }
     const complete = event.target.closest("[data-confirm-complete]");
     if (complete) {
       const item = findBooking(complete.dataset.confirmComplete);
       if (!item) return;
-      item.status = "Abgeschlossen";
-      addNotification(`Termin abgeschlossen: ${item.firstName} ${item.lastName}`, item.id);
-      saveData();
-      closeModal(complete);
-      showToast("Termin wurde abgeschlossen.");
-      renderStaffView("detail", { id: item.id });
-      return;
+      return withSimulatedLoad(complete, () => {
+        item.status = "Abgeschlossen";
+        addNotification(`Termin abgeschlossen: ${item.firstName} ${item.lastName}`, item.id);
+        saveData();
+        closeModal(complete);
+        const msg = "Termin wurde abgeschlossen.";
+        showToast(msg);
+        renderStaffView("detail", { id: item.id, feedback: msg });
+      });
     }
     const remove = event.target.closest("[data-confirm-delete]");
     if (remove) {
       const item = findBooking(remove.dataset.confirmDelete);
       if (!item || !canDelete(item)) return;
-      data.bookings = data.bookings.filter(record => record.id !== item.id);
-      data.notifications = data.notifications.filter(record => record.bookingId !== item.id);
-      saveData();
-      closeModal(remove);
-      showToast("Termin wurde gelöscht.");
-      if (remove.dataset.deleteRole === "staff") {
-        renderStaffView("appointments");
-      } else {
-        renderCustomerAppointments();
-        renderCustomerVehicles();
-        if (typeof showCustomerView === "function") showCustomerView("appointments");
-      }
-      return;
+      return withSimulatedLoad(remove, () => {
+        data.bookings = data.bookings.filter(record => record.id !== item.id);
+        data.notifications = data.notifications.filter(record => record.bookingId !== item.id);
+        saveData();
+        closeModal(remove);
+        const msg = `Termin von ${item.firstName} ${item.lastName} wurde gelöscht.`;
+        showToast(msg);
+        if (remove.dataset.deleteRole === "staff") {
+          renderStaffView("appointments", { feedback: msg });
+        } else {
+          renderCustomerAppointments();
+          renderCustomerVehicles();
+          if (typeof showCustomerView === "function") showCustomerView("appointments");
+        }
+      });
     }
     const cancel = event.target.closest("[data-confirm-cancel]");
     if (cancel) {
       const item = findBooking(cancel.dataset.confirmCancel);
       if (!item) return;
-      item.status = "Abgelehnt";
-      addNotification(`Kundenabsage eingegangen: ${item.firstName} ${item.lastName}`, item.id);
-      saveData();
-      closeModal(cancel);
-      showToast("Ihre Absage wurde lokal gespeichert.");
-      renderCustomerAppointments();
+      return withSimulatedLoad(cancel, () => {
+        item.status = "Abgelehnt";
+        addNotification(`Kundenabsage eingegangen: ${item.firstName} ${item.lastName}`, item.id);
+        saveData();
+        closeModal(cancel);
+        showToast("Ihre Absage wurde lokal gespeichert.");
+        renderCustomerAppointments();
+      });
     }
   });
 
