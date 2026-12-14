@@ -166,15 +166,33 @@
     return date ? new Intl.DateTimeFormat("de-CH", options).format(date) : "Noch nicht gewählt";
   }
 
+  // M4: Toasts bleiben länger sichtbar (Erfolg 6 s, Fehler 10 s), pausieren bei Hover/Fokus
+  // und lassen sich manuell schliessen (WCAG 2.2.1 Timing Adjustable).
   function showToast(message, type = "success") {
     const region = $("#toast-region");
     if (!region) return;
     const toast = document.createElement("div");
     toast.className = `toast ${type === "error" ? "is-error" : "is-success"}`;
     toast.setAttribute("role", type === "error" ? "alert" : "status");
-    toast.textContent = message;
+    const text = document.createElement("span");
+    text.className = "toast-text";
+    text.textContent = message;
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "toast-close";
+    close.setAttribute("aria-label", "Meldung schliessen");
+    close.textContent = "×";
+    toast.append(text, close);
     region.append(toast);
-    window.setTimeout(() => toast.remove(), 4200);
+    const duration = type === "error" ? 10000 : 6000;
+    let timer = window.setTimeout(() => toast.remove(), duration);
+    const pause = () => window.clearTimeout(timer);
+    const resume = () => { pause(); timer = window.setTimeout(() => toast.remove(), duration / 2); };
+    toast.addEventListener("mouseenter", pause);
+    toast.addEventListener("focusin", pause);
+    toast.addEventListener("mouseleave", resume);
+    toast.addEventListener("focusout", resume);
+    close.addEventListener("click", () => { pause(); toast.remove(); });
   }
 
   function addNotification(message, bookingId = null) {
@@ -211,6 +229,137 @@
     if (modal) modal.close();
   }
 
+  // ---------------------------------------------------------------------------
+  // M4 · Release-Iteration: gemeinsame Formular- und Feedback-Bausteine
+  // ---------------------------------------------------------------------------
+
+  // Unsichtbare Live-Region für Screenreader-Ansagen (Schrittwechsel, Slot-Auswahl …)
+  function announce(message) {
+    let region = $("#oc-live");
+    if (!region) {
+      region = document.createElement("div");
+      region.id = "oc-live";
+      region.className = "sr-only";
+      region.setAttribute("aria-live", "polite");
+      region.setAttribute("aria-atomic", "true");
+      document.body.append(region);
+    }
+    region.textContent = "";
+    window.setTimeout(() => { region.textContent = message; }, 60);
+  }
+
+  // Verknüpft Hinweise, Zeichenzähler und Fehlermeldungen per aria-describedby mit dem Feld,
+  // macht Pflichtfelder für Screenreader erkennbar und ersetzt role="alert" pro Feld durch
+  // eine höfliche Live-Region (verhindert Mehrfach-Alarm bei mehreren Fehlern gleichzeitig).
+  let fieldIdCounter = 0;
+  function ensureId(element, prefix) {
+    if (!element.id) {
+      fieldIdCounter += 1;
+      element.id = `${prefix}-${fieldIdCounter}`;
+    }
+    return element.id;
+  }
+  function enhanceFields(root = document) {
+    $$("label.field, label.checkbox-field", root).forEach(label => {
+      const control = $("input:not([type='hidden']), textarea, select", label);
+      if (!control || control.dataset.enhanced === "true") return;
+      const describedBy = [];
+      $$(".field-hint, [data-note-count], .field-error", label).forEach(node => {
+        if (node.classList.contains("field-error")) {
+          node.removeAttribute("role");
+          node.setAttribute("aria-live", "polite");
+        }
+        describedBy.push(ensureId(node, "oc-desc"));
+      });
+      if (describedBy.length) control.setAttribute("aria-describedby", describedBy.join(" "));
+      if (control.required) control.setAttribute("aria-required", "true");
+      // Hinweise/Fehler liegen im <label>. Ohne Korrektur würden sie Teil des Feldnamens.
+      // Der zugängliche Name wird daher aus dem sichtbaren Label-Text (ohne Hinweise) gebildet.
+      if (!control.hasAttribute("aria-label") && !control.hasAttribute("aria-labelledby")) control.setAttribute("aria-label", fieldLabelText(control));
+      control.dataset.enhanced = "true";
+    });
+  }
+  function initFieldEnhancer() {
+    enhanceFields();
+    let queued = false;
+    const observer = new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(() => { queued = false; enhanceFields(); });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  // Setzt/entfernt Fehlerzustand eines Feldes in beliebigen Formularen (Profil, Werkstatt …)
+  function setFieldError(form, name, message) {
+    const input = $(`[name="${name}"]`, form);
+    let error = $(`[data-error="${name}"]`, form);
+    if (!error && input) {
+      error = document.createElement("small");
+      error.className = "field-error";
+      error.dataset.error = name;
+      error.setAttribute("aria-live", "polite");
+      (input.closest("label") || input.parentElement).append(error);
+      const ids = new Set((input.getAttribute("aria-describedby") || "").split(" ").filter(Boolean));
+      ids.add(ensureId(error, "oc-desc"));
+      input.setAttribute("aria-describedby", [...ids].join(" "));
+    }
+    if (error) error.textContent = message;
+    if (!input) return Boolean(message);
+    input.classList.remove("is-valid");
+    if (message) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+    return Boolean(message);
+  }
+
+  // Inline-Statusmeldung unter einem Formular (Erfolg bleibt sichtbar, statt nur Toast)
+  function setFormStatus(form, message, type = "success") {
+    let status = $("[data-form-status]", form);
+    if (!status) {
+      status = document.createElement("p");
+      status.dataset.formStatus = "";
+      status.setAttribute("role", "status");
+      form.append(status);
+    }
+    status.className = `form-status ${type === "error" ? "is-error" : "is-success"}`;
+    status.textContent = message;
+  }
+
+  // Fehlerübersicht (Error Summary) oberhalb des Formulars mit Sprunglinks zu den Feldern
+  function renderErrorSummary(container, items) {
+    if (!container) return null;
+    let summary = $(":scope > .error-summary", container);
+    if (!items.length) {
+      summary?.remove();
+      return null;
+    }
+    if (!summary) {
+      summary = document.createElement("div");
+      summary.className = "error-summary";
+      summary.setAttribute("role", "alert");
+      summary.tabIndex = -1;
+      container.prepend(summary);
+    }
+    const title = items.length === 1 ? "Bitte prüfen Sie 1 Angabe:" : `Bitte prüfen Sie ${items.length} Angaben:`;
+    summary.innerHTML = `<h3>${title}</h3><ul>${items.map(item => `<li><a href="#${escapeHtml(item.id)}" data-error-link="${escapeHtml(item.id)}">${escapeHtml(item.label)}: ${escapeHtml(item.message)}</a></li>`).join("")}</ul>`;
+    return summary;
+  }
+  function fieldLabelText(input) {
+    const label = input?.closest("label");
+    if (!label) return input?.name || "Feld";
+    const clone = label.cloneNode(true);
+    $$("input, textarea, select, button, .field-hint, .field-error, .char-counter, .field-help, [aria-hidden='true']", clone).forEach(node => node.remove());
+    return clone.textContent.replace(/\s+/g, " ").replace(/[*:]/g, "").trim() || input.name;
+  }
+  document.addEventListener("click", event => {
+    const link = event.target.closest("[data-error-link]");
+    if (!link) return;
+    event.preventDefault();
+    const target = document.getElementById(link.dataset.errorLink);
+    target?.focus();
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
   function initHome() {
     if (location.hash) {
       const target = $(location.hash);
@@ -241,13 +390,14 @@
           valid = false;
         }
         if (!valid) {
+          $("[data-form-status]", cbForm)?.remove();
           $("[aria-invalid='true']", cbForm)?.focus();
           return;
         }
         addNotification(`Rückruf gewünscht: ${nameVal} · Tel. ${phoneVal}`);
         saveData();
         cbForm.reset();
-        showToast("Rückrufanfrage gespeichert. Unser Team meldet sich telefonisch (Demo).");
+        setFormStatus(cbForm, `Danke, ${nameVal}! Ihre Rückrufanfrage ist eingegangen. Wir melden uns während der Öffnungszeiten (Mo–Fr, 08:00–18:00 Uhr) unter ${phoneVal}. (Demo)`);
       });
     }
   }
@@ -259,9 +409,12 @@
       try { return JSON.parse(localStorage.getItem(A11Y_KEY) || "{}"); }
       catch { return {}; }
     })();
+    // M4: Ohne gespeicherte Wahl wird die Betriebssystem-Einstellung «Mehr Kontrast» übernommen.
+    const prefersMoreContrast = window.matchMedia?.("(prefers-contrast: more)").matches;
     const state = {
       fontSize: ["normal", "large", "xlarge"].includes(saved.fontSize) ? saved.fontSize : "normal",
-      contrast: Boolean(saved.contrast),
+      contrast: "contrast" in saved ? Boolean(saved.contrast) : Boolean(prefersMoreContrast),
+      spacing: Boolean(saved.spacing),
       readAloud: false
     };
     const panel = document.createElement("div");
@@ -282,6 +435,7 @@
       </div>
       <div class="a11y-group">
         <label class="a11y-check"><input type="checkbox" data-contrast-toggle ${state.contrast ? "checked" : ""}><span>Hoher Kontrast</span></label>
+        <label class="a11y-check"><input type="checkbox" data-spacing-toggle ${state.spacing ? "checked" : ""}><span>Mehr Abstand &amp; unterstrichene Links</span></label>
       </div>
       <div class="a11y-group">
         <button type="button" class="button button-secondary button-small a11y-read-btn" data-read-toggle aria-pressed="false">Vorlesen einschalten</button>
@@ -295,8 +449,12 @@
       else document.documentElement.dataset.fontSize = state.fontSize;
       if (state.contrast) document.documentElement.dataset.contrast = "high";
       else delete document.documentElement.dataset.contrast;
+      if (state.spacing) document.documentElement.dataset.spacing = "wide";
+      else delete document.documentElement.dataset.spacing;
       $$("[data-font-btn]", panel).forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.fontBtn === state.fontSize)));
-      localStorage.setItem(A11Y_KEY, JSON.stringify({ fontSize: state.fontSize, contrast: state.contrast }));
+      toggle.classList.toggle("is-customized", state.fontSize !== "normal" || state.contrast || state.spacing);
+      try { localStorage.setItem(A11Y_KEY, JSON.stringify({ fontSize: state.fontSize, contrast: state.contrast, spacing: state.spacing })); }
+      catch { /* Speichern optional */ }
     }
 
     function speakText(text) {
@@ -348,6 +506,7 @@
       if (fontBtn) {
         state.fontSize = fontBtn.dataset.fontBtn;
         applyA11y();
+        announce(`Schriftgrösse ${fontBtn.textContent} gewählt.`);
         return;
       }
       const readBtn = event.target.closest("[data-read-toggle]");
@@ -372,6 +531,12 @@
     $("[data-contrast-toggle]", panel)?.addEventListener("change", event => {
       state.contrast = event.target.checked;
       applyA11y();
+      announce(state.contrast ? "Hoher Kontrast eingeschaltet." : "Hoher Kontrast ausgeschaltet.");
+    });
+    $("[data-spacing-toggle]", panel)?.addEventListener("change", event => {
+      state.spacing = event.target.checked;
+      applyA11y();
+      announce(state.spacing ? "Grössere Abstände eingeschaltet." : "Grössere Abstände ausgeschaltet.");
     });
     applyA11y();
   }
@@ -448,11 +613,16 @@
       const dateKey = localDateString(date);
       const disabled = dateKey < today || date.getDay() === 0;
       const selected = dateKey === booking.date;
+      const isToday = dateKey === today;
       const dayName = formatDate(dateKey, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-      cells += `<button type="button" class="calendar-day ${selected ? "is-selected" : ""}" data-calendar-date="${dateKey}" aria-label="${escapeHtml(dayName)}${date.getDay() === 0 ? ", geschlossen" : ""}" aria-pressed="${selected}" ${disabled ? "disabled" : ""}>${day}</button>`;
+      const closedLabel = date.getDay() === 0 ? ", geschlossen" : dateKey < today ? ", vergangen" : "";
+      cells += `<button type="button" class="calendar-day ${selected ? "is-selected" : ""} ${isToday ? "is-today" : ""}" data-calendar-date="${dateKey}" aria-label="${isToday ? "Heute, " : ""}${escapeHtml(dayName)}${closedLabel}" aria-pressed="${selected}" ${isToday ? 'aria-current="date"' : ""} ${disabled ? "disabled" : ""}>${day}</button>`;
     }
     const monthName = new Intl.DateTimeFormat("de-CH", { month: "long", year: "numeric" }).format(month);
-    container.innerHTML = `<div class="calendar-header"><h3>${escapeHtml(monthName)}</h3><div class="calendar-nav"><button type="button" class="icon-button" data-month-change="-1" aria-label="Vorheriger Monat" ${prevDisabled ? "disabled" : ""}>‹</button><button type="button" class="icon-button" data-month-change="1" aria-label="Nächster Monat">›</button></div></div><div class="calendar-grid">${cells}</div><p class="calendar-legend">Vergangene Tage und Sonntage sind geschlossen.</p>`;
+    const headingId = `cal-title-${group}`;
+    container.setAttribute("role", "group");
+    container.setAttribute("aria-labelledby", headingId);
+    container.innerHTML = `<div class="calendar-header"><h3 id="${headingId}">Datum wählen: ${escapeHtml(monthName)}</h3><div class="calendar-nav"><button type="button" class="icon-button" data-month-change="-1" aria-label="Vorheriger Monat" ${prevDisabled ? "disabled" : ""}>‹</button><button type="button" class="icon-button" data-month-change="1" aria-label="Nächster Monat">›</button></div></div><div class="calendar-grid">${cells}</div><p class="calendar-legend">Vergangene Tage und Sonntage sind geschlossen. <span class="legend-today">Umrandet = heute.</span> Tipp: Mit den Pfeiltasten durch die Tage blättern.</p>`;
   }
 
   function availableTimes(dateKey) {
@@ -478,6 +648,8 @@
   function renderSlots(group) {
     const container = $(`[data-slots="${group}"]`);
     if (!container) return;
+    container.setAttribute("role", "group");
+    container.setAttribute("aria-label", "Uhrzeit wählen");
     if (!booking.date) {
       container.innerHTML = '<div class="empty-state"><p>Bitte wählen Sie zuerst einen verfügbaren Tag.</p></div>';
       return;
@@ -487,13 +659,25 @@
       container.innerHTML = `<div class="empty-state"><p>An diesem Tag sind keine Termine mehr frei.</p><button class="small-button" type="button" data-next-free>Nächsten freien Tag wählen</button></div>`;
       return;
     }
-    container.innerHTML = times.map(slot => `<button type="button" class="slot-button ${booking.time === slot.time ? "is-selected" : ""}" data-slot-time="${slot.time}" aria-pressed="${booking.time === slot.time}" ${slot.available ? "" : 'disabled aria-label="' + slot.time + ', belegt"'}>${slot.time}${slot.available ? " · Frei" : " · Belegt"}</button>`).join("");
+    container.innerHTML = times.map(slot => `<button type="button" class="slot-button ${booking.time === slot.time ? "is-selected" : ""}" data-slot-time="${slot.time}" aria-pressed="${booking.time === slot.time}" aria-label="${slot.time} Uhr, ${slot.available ? (booking.time === slot.time ? "ausgewählt" : "frei") : "belegt"}" ${slot.available ? "" : "disabled"}>${booking.time === slot.time ? '<span aria-hidden="true">✓ </span>' : ""}${slot.time}${slot.available ? (booking.time === slot.time ? " · Gewählt" : " · Frei") : " · Belegt"}</button>`).join("");
   }
 
   function renderServiceChoices() {
     const icons = ["◉", "◌", "⌁", "✦"];
     $$(".service-select-grid").forEach(grid => {
       const variant = grid.closest("[data-variant-panel]")?.dataset.variantPanel || "1";
+      grid.setAttribute("role", "radiogroup");
+      grid.setAttribute("aria-label", "Leistung wählen (Pflichtangabe)");
+      grid.setAttribute("aria-required", "true");
+      let groupError = grid.nextElementSibling?.matches?.("[data-group-error='service']") ? grid.nextElementSibling : null;
+      if (!groupError) {
+        groupError = document.createElement("p");
+        groupError.className = "group-error";
+        groupError.dataset.groupError = "service";
+        groupError.setAttribute("aria-live", "polite");
+        grid.after(groupError);
+      }
+      grid.setAttribute("aria-describedby", ensureId(groupError, "oc-group"));
       grid.innerHTML = data.services.map((service, index) => `<label class="service-choice card"><input type="radio" name="service-${variant}" data-state-name="service" value="${escapeHtml(service.name)}"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">${icons[index % icons.length]}</span><strong>${escapeHtml(service.name)}</strong><span>${escapeHtml(service.price)}${service.duration ? ` · ${escapeHtml(service.duration)}` : ""}</span></label>`).join("");
     });
   }
@@ -535,6 +719,30 @@
       const next = findNextAvailable();
       banner.textContent = next ? `${formatDate(next.date, { weekday: "long", day: "numeric", month: "long" })} · ${next.time} Uhr` : "Aktuell keine freien Zeiten gefunden.";
     }
+    if (booking.service) $$("[data-group-error='service']").forEach(node => { node.textContent = ""; });
+    if (booking.date && booking.time) $$("[data-group-error='slot']").forEach(node => { node.textContent = ""; });
+    $$(".service-select-grid").forEach(grid => grid.classList.toggle("has-error", Boolean($("[data-group-error='service']", grid.parentElement)?.textContent)));
+  }
+
+  // M4: Inline-Fehler für Leistung bzw. Datum/Zeit statt nur flüchtigem Toast
+  function setGroupError(kind, message) {
+    const panel = getActiveBookingPanel() || document;
+    if (kind === "slot") {
+      $$(".slots", panel).forEach(slots => {
+        let node = slots.nextElementSibling?.matches?.("[data-group-error='slot']") ? slots.nextElementSibling : null;
+        if (!node) {
+          node = document.createElement("p");
+          node.className = "group-error";
+          node.dataset.groupError = "slot";
+          node.setAttribute("aria-live", "polite");
+          slots.after(node);
+        }
+        node.textContent = message;
+      });
+    } else {
+      $$(`[data-group-error='${kind}']`, panel).forEach(node => { node.textContent = message; });
+      $$(".service-select-grid", panel).forEach(grid => grid.classList.toggle("has-error", Boolean(message)));
+    }
   }
 
   function findNextAvailable() {
@@ -567,19 +775,39 @@
     showToast("Leider wurde kein freier Tag gefunden.", "error");
   }
 
-  function setWizardStep(step) {
+  const WIZARD_TITLES = ["Leistung", "Datum & Zeit", "Fahrzeug & Daten", "Bestätigung"];
+  function setWizardStep(step, moveFocus = false) {
     booking.step = Math.max(0, Math.min(3, step));
     $$("[data-wizard-step]").forEach(panel => panel.classList.toggle("is-visible", Number(panel.dataset.wizardStep) === booking.step));
     $$("[data-step-label]").forEach(item => {
       const index = Number(item.dataset.stepLabel);
       item.classList.toggle("is-current", index === booking.step);
       item.classList.toggle("is-complete", index < booking.step);
+      if (index === booking.step) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+      let state = $(".sr-only", item);
+      if (!state) {
+        state = document.createElement("span");
+        state.className = "sr-only";
+        item.append(state);
+      }
+      state.textContent = index < booking.step ? " (erledigt)" : index === booking.step ? " (aktueller Schritt)" : "";
     });
     const progress = $("#step-progress");
     if (progress) progress.style.width = `${(booking.step / 3) * 100}%`;
     $("#wizard-back")?.toggleAttribute("disabled", booking.step === 0);
     $("#wizard-next")?.classList.toggle("is-hidden", booking.step === 3);
     $("#wizard-submit")?.classList.toggle("is-hidden", booking.step !== 3);
+    if (booking.variant === 1) document.title = `Schritt ${booking.step + 1} von 4: ${WIZARD_TITLES[booking.step]} – Termin buchen – OnlyCars`;
+    if (moveFocus) {
+      const heading = $(`[data-wizard-step="${booking.step}"] h2`);
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+        heading.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      announce(`Schritt ${booking.step + 1} von 4: ${WIZARD_TITLES[booking.step]}.`);
+    }
   }
 
   function fieldErrorMessage(name) {
@@ -622,41 +850,68 @@
     errors.forEach(error => { error.textContent = message; });
     const inputs = $$(`[name="${name}"]`, active || document);
     inputs.forEach(input => {
+      input.classList.remove("is-valid");
       if (message) input.setAttribute("aria-invalid", "true");
       else input.removeAttribute("aria-invalid");
     });
+    refreshBookingSummary();
+  }
+
+  const BOOKING_FIELDS = ["vehicle", "plate", "mileage", "note", "file", "firstName", "lastName", "email", "phone", "terms"];
+  function bookingSummaryContainer() {
+    const panel = getActiveBookingPanel();
+    if (!panel) return null;
+    if (booking.variant === 1) return $(`[data-wizard-step="2"] .form-card`, panel);
+    return $(".form-card", panel);
+  }
+  // Aktualisiert eine bereits angezeigte Fehlerübersicht live, sobald Fehler behoben werden
+  function refreshBookingSummary() {
+    const container = bookingSummaryContainer();
+    if (!container || !$(":scope > .error-summary", container)) return;
+    renderErrorSummary(container, collectBookingErrors());
+  }
+  function collectBookingErrors() {
+    const panel = getActiveBookingPanel() || document;
+    return BOOKING_FIELDS.map(name => {
+      const input = $(`[name="${name}"]`, panel);
+      const error = $(`[data-error="${name}"]`, panel);
+      if (!input || !error?.textContent) return null;
+      return { id: ensureId(input, "oc-field"), label: fieldLabelText(input), message: error.textContent };
+    }).filter(Boolean);
   }
 
   function validateBookingFields(names) {
     let valid = true;
-    let firstInvalid = null;
     names.forEach(name => {
       const message = fieldErrorMessage(name);
-      setBookingError(name, message);
-      if (message) {
-        valid = false;
-        firstInvalid ||= $(`[name="${name}"]`, getActiveBookingPanel() || document);
-      }
+      if ($(`[name="${name}"]`, getActiveBookingPanel() || document)) setBookingError(name, message);
+      if (message && $(`[name="${name}"]`, getActiveBookingPanel() || document)) valid = false;
     });
-    if (firstInvalid) {
-      firstInvalid.focus();
-      firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+    const container = bookingSummaryContainer();
+    const summary = renderErrorSummary(container, valid ? [] : collectBookingErrors());
+    if (summary) {
+      summary.focus({ preventScroll: true });
+      summary.scrollIntoView({ behavior: "smooth", block: "center" });
     }
     return valid;
   }
 
   function validateServiceAndDate() {
     if (!booking.service) {
-      showToast("Bitte wählen Sie eine Leistung aus.", "error");
-      $(".service-choice input[data-state-name='service']", getActiveBookingPanel())?.focus();
+      setGroupError("service", "Bitte wählen Sie eine Leistung aus (Ölwechsel, Reifenwechsel oder Reparatur).");
+      const firstChoice = $(".service-choice input[data-state-name='service']", getActiveBookingPanel());
+      firstChoice?.focus();
+      firstChoice?.closest(".service-select-grid")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return false;
     }
     if (!booking.date || !booking.time || !availableTimes(booking.date).some(slot => slot.time === booking.time && slot.available)) {
       booking.time = "";
       updateBookingView();
-      showToast("Bitte wählen Sie einen verfügbaren Tag und eine Uhrzeit aus.", "error");
-      const calendar = $(".calendar", getActiveBookingPanel());
-      calendar?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setGroupError("slot", booking.date ? "Bitte wählen Sie noch eine freie Uhrzeit aus." : "Bitte wählen Sie zuerst einen Tag im Kalender und danach eine freie Uhrzeit.");
+      const panel = getActiveBookingPanel();
+      const focusTarget = booking.date ? $(".slot-button:not(:disabled)", panel) : $(".calendar-day:not(:disabled)", panel);
+      focusTarget?.focus();
+      $(".calendar", panel)?.scrollIntoView({ behavior: "smooth", block: "center" });
       return false;
     }
     return true;
@@ -669,8 +924,15 @@
   function bookingSubmit(event) {
     event.preventDefault();
     if (booking.submitting) return;
-    if (!validateServiceAndDate()) return;
-    const fields = ["vehicle", "plate", "mileage", "note", "file", "firstName", "lastName", "email", "phone", "terms"];
+    if (!validateServiceAndDate()) {
+      if (booking.variant === 1) {
+        setWizardStep(booking.service ? 1 : 0, true);
+        validateServiceAndDate();
+      }
+      return;
+    }
+    if (booking.variant === 1 && !BOOKING_FIELDS.every(name => !fieldErrorMessage(name))) setWizardStep(2, true);
+    const fields = BOOKING_FIELDS;
     if (!validateBookingFields(fields)) return;
     const form = $("#booking-form");
     const submitter = event.submitter || $("button[type='submit']:not(.is-hidden)", form);
@@ -681,6 +943,7 @@
     $$(".variant-button").forEach(button => { button.disabled = true; });
     submitter.classList.add("is-loading");
     submitter.setAttribute("aria-busy", "true");
+    announce("Ihre Buchung wird übermittelt. Bitte warten.");
     window.setTimeout(() => {
       try {
         const bookingRecord = {
@@ -746,8 +1009,11 @@
     const modal = $("#confirmation-modal");
     if (!modal) return;
     $("[data-confirmation-message]", modal).textContent = `Ihre Terminanfrage ist im Browser gespeichert. Unser Team meldet sich unter ${record.email}, um den Termin zu bestätigen.`;
-    $("[data-confirmation-summary]", modal).innerHTML = `<div class="summary-row"><span>Leistung</span><strong>${escapeHtml(record.service)}</strong></div>${record.symptoms?.length ? `<div class="summary-row"><span>Symptome</span><strong>${escapeHtml(record.symptoms.join(", "))}</strong></div>` : ""}<div class="summary-row"><span>Termin</span><strong>${escapeHtml(formatDate(record.date, { weekday: "long", day: "numeric", month: "long" }))} · ${escapeHtml(record.time)}</strong></div><div class="summary-row"><span>Fahrzeug</span><strong>${escapeHtml(record.vehicle)} · ${escapeHtml(record.plate)}</strong></div>${record.replacementCar ? `<div class="summary-row"><span>Ersatzfahrzeug</span><strong>Angefragt</strong></div>` : ""}`;
+    const nextSteps = `<div class="next-steps"><h3>So geht es weiter</h3><ol><li><strong>Jetzt:</strong> Ihre Anfrage hat den Status <span class="status-pill">Offen</span>.</li><li><strong>In der Regel innert 1 Arbeitstag:</strong> Wir prüfen den Termin und bestätigen ihn per E-Mail an ${escapeHtml(record.email)} (in der Demo simuliert).</li><li><strong>Jederzeit:</strong> Unter «Meine Termine» sehen Sie den Status und können bis 24 h vorher kostenlos verschieben oder absagen.</li></ol><p class="muted">Fragen? <a href="tel:+41441234567">044 123 45 67</a> · <a href="./termine.html#customer">Zu Meine Termine</a></p></div>`;
+    $("[data-confirmation-summary]", modal).innerHTML = `<div class="summary-row"><span>Leistung</span><strong>${escapeHtml(record.service)}</strong></div>${record.symptoms?.length ? `<div class="summary-row"><span>Symptome</span><strong>${escapeHtml(record.symptoms.join(", "))}</strong></div>` : ""}<div class="summary-row"><span>Termin</span><strong>${escapeHtml(formatDate(record.date, { weekday: "long", day: "numeric", month: "long" }))} · ${escapeHtml(record.time)}</strong></div><div class="summary-row"><span>Fahrzeug</span><strong>${escapeHtml(record.vehicle)} · ${escapeHtml(record.plate)}</strong></div>${record.replacementCar ? `<div class="summary-row"><span>Ersatzfahrzeug</span><strong>Angefragt</strong></div>` : ""}${nextSteps}`;
     modal.showModal();
+    $("#confirmation-title", modal)?.setAttribute("tabindex", "-1");
+    $("#confirmation-title", modal)?.focus();
   }
 
   function initBooking() {
@@ -760,6 +1026,12 @@
       const input = event.target;
       const name = input.dataset.stateName || input.name;
       if (!name || !(name in booking) || input.type === "file") return;
+      if (name === "plate" && input.value !== input.value.toUpperCase()) {
+        const caret = input.selectionStart;
+        input.value = input.value.toUpperCase();
+        try { input.setSelectionRange(caret, caret); } catch { /* nicht alle Typen */ }
+      }
+      input.classList.remove("is-valid");
       syncBookingInputs(name, input.type === "checkbox" ? input.checked : input.value, input);
       const error = $(`[data-error="${name}"]`, getActiveBookingPanel());
       if (error?.textContent) setBookingError(name, fieldErrorMessage(name));
@@ -787,15 +1059,41 @@
       const input = event.target;
       const name = input.name;
       if (!name || !["vehicle", "plate", "mileage", "note", "firstName", "lastName", "email", "phone"].includes(name)) return;
-      if (input.value.trim() !== "") setBookingError(name, fieldErrorMessage(name));
+      if (input.value.trim() !== "") {
+        const message = fieldErrorMessage(name);
+        setBookingError(name, message);
+        // M4: sichtbarer Erfolgszustand (grüner Rahmen + ✓) für korrekt ausgefüllte Formatfelder
+        if (!message && name !== "note") input.classList.add("is-valid");
+      }
     });
+    form.addEventListener("change", event => {
+      if (event.target.name === "terms" && event.target.checked) setBookingError("terms", "");
+    });
+    form.addEventListener("keydown", event => {
+      const day = event.target.closest?.("[data-calendar-date]");
+      if (!day) return;
+      const steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+      if (!(event.key in steps)) return;
+      event.preventDefault();
+      const days = $$("[data-calendar-date]", day.closest(".calendar-grid"));
+      let index = days.indexOf(day) + steps[event.key];
+      while (index >= 0 && index < days.length && days[index].disabled) index += Math.sign(steps[event.key]);
+      if (index >= 0 && index < days.length) days[index].focus();
+    });
+    // Nach dem Neu-Rendern des Kalenders/der Slots geht der Tastaturfokus sonst verloren (WCAG 2.4.3)
+    function restoreFocus(selector) {
+      window.requestAnimationFrame(() => $(selector, getActiveBookingPanel())?.focus());
+    }
     form.addEventListener("click", event => {
       const monthButton = event.target.closest("[data-month-change]");
       if (monthButton) {
-        booking.month = new Date(booking.month.getFullYear(), booking.month.getMonth() + Number(monthButton.dataset.monthChange), 1);
+        const direction = monthButton.dataset.monthChange;
+        booking.month = new Date(booking.month.getFullYear(), booking.month.getMonth() + Number(direction), 1);
         booking.date = "";
         booking.time = "";
         updateBookingView();
+        announce(new Intl.DateTimeFormat("de-CH", { month: "long", year: "numeric" }).format(booking.month));
+        restoreFocus(`[data-month-change="${direction}"]:not(:disabled)`);
         return;
       }
       const dateButton = event.target.closest("[data-calendar-date]");
@@ -803,24 +1101,35 @@
         booking.date = dateButton.dataset.calendarDate;
         booking.time = "";
         updateBookingView();
+        const free = availableTimes(booking.date).filter(slot => slot.available).length;
+        announce(`${formatDate(booking.date)} gewählt. ${free ? `${free} freie Zeiten verfügbar.` : "An diesem Tag ist nichts mehr frei."}`);
+        restoreFocus(`[data-calendar-date="${booking.date}"]`);
         return;
       }
       const slotButton = event.target.closest("[data-slot-time]");
       if (slotButton && !slotButton.disabled) {
         booking.time = slotButton.dataset.slotTime;
         updateBookingView();
+        announce(`${booking.time} Uhr gewählt.`);
+        restoreFocus(`[data-slot-time="${booking.time}"]`);
         return;
       }
-      if (event.target.closest("[data-next-free]")) chooseNextFreeDate();
+      if (event.target.closest("[data-next-free]")) {
+        chooseNextFreeDate();
+        if (booking.time) {
+          announce(`${formatDate(booking.date)}, ${booking.time} Uhr gewählt.`);
+          restoreFocus(`[data-slot-time="${booking.time}"]`);
+        }
+      }
     });
     form.addEventListener("submit", bookingSubmit);
     $$(".variant-button").forEach(button => button.addEventListener("click", () => setVariant(button.dataset.variant)));
-    $("#wizard-back")?.addEventListener("click", () => setWizardStep(booking.step - 1));
+    $("#wizard-back")?.addEventListener("click", () => setWizardStep(booking.step - 1, true));
     $("#wizard-next")?.addEventListener("click", () => {
-      if (booking.step === 0 && !booking.service) return void showToast("Bitte wählen Sie eine Leistung aus.", "error");
+      if (booking.step === 0 && !booking.service) return void validateServiceAndDate();
       if (booking.step === 1 && !validateServiceAndDate()) return;
-      if (booking.step === 2 && !validateBookingFields(["vehicle", "plate", "mileage", "note", "file", "firstName", "lastName", "email", "phone", "terms"])) return;
-      setWizardStep(booking.step + 1);
+      if (booking.step === 2 && !validateBookingFields(BOOKING_FIELDS)) return;
+      setWizardStep(booking.step + 1, true);
     });
     $("#lookup-plate")?.addEventListener("click", () => {
       const plate = booking.plate.trim().toUpperCase();
@@ -844,6 +1153,7 @@
       booking.month = new Date(date.getFullYear(), date.getMonth(), 1);
       updateBookingView();
       showToast(`${formatDate(next.date, { day: "numeric", month: "long" })} um ${next.time} Uhr ausgewählt.`);
+      restoreFocus(`[data-slot-time="${next.time}"]`);
     });
     $$("[data-close-modal]").forEach(button => button.addEventListener("click", event => closeModal(event.currentTarget)));
     $("#confirmation-modal")?.addEventListener("click", event => {
@@ -865,6 +1175,7 @@
         const active = button.dataset.loginMode === mode;
         button.classList.toggle("is-active", active);
         button.setAttribute("aria-selected", String(active));
+        button.tabIndex = active ? 0 : -1;
       });
       const title = $("[data-login-title]");
       const description = $("[data-login-description]");
@@ -882,6 +1193,11 @@
       if (note) note.textContent = mode === "staff" ? "Prototyp: Demo-Werkstattzugang, keine echte Authentifizierung." : mode === "reset" ? "Zurücksetzen ist eine Demo. Es werden keine E-Mails versendet." : "Demo-Kundenlogin: Passwörter werden nicht überprüft oder gespeichert. Ein Konto ist optional.";
       $("[data-login-feedback]").textContent = "";
       form.reset();
+      $$(".field-error", form).forEach(node => { node.textContent = ""; });
+      $$("[aria-invalid]", form).forEach(node => node.removeAttribute("aria-invalid"));
+      $$("input[type='text'][name*='assword']", form).forEach(node => { node.type = "password"; });
+      $$(".password-toggle", form).forEach(node => { node.textContent = "Anzeigen"; node.setAttribute("aria-pressed", "false"); node.setAttribute("aria-label", "Passwort anzeigen"); });
+      if (document.body.dataset.page === "login") document.title = `${title?.textContent || "Anmelden"} – OnlyCars`;
     }
 
     function loginError(name, message) {
@@ -893,6 +1209,44 @@
     }
 
     $$("[data-login-mode]").forEach(button => button.addEventListener("click", () => setMode(button.dataset.loginMode)));
+    // M4: Tabs nach ARIA-Pattern mit Pfeiltasten bedienbar (roving tabindex)
+    const loginTabs = $$("[data-login-mode]");
+    loginTabs.forEach(tab => {
+      tab.setAttribute("aria-controls", ensureId(form, "login-form"));
+      tab.addEventListener("keydown", event => {
+        const index = loginTabs.indexOf(tab);
+        let next = null;
+        if (event.key === "ArrowRight") next = loginTabs[(index + 1) % loginTabs.length];
+        if (event.key === "ArrowLeft") next = loginTabs[(index - 1 + loginTabs.length) % loginTabs.length];
+        if (event.key === "Home") next = loginTabs[0];
+        if (event.key === "End") next = loginTabs[loginTabs.length - 1];
+        if (!next) return;
+        event.preventDefault();
+        setMode(next.dataset.loginMode);
+        next.focus();
+      });
+    });
+    // M4: Passwort anzeigen/verbergen (reduziert Tippfehler, v. a. auf dem Handy)
+    $$("input[type='password']", form).forEach(input => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "password-toggle";
+      button.setAttribute("aria-pressed", "false");
+      button.textContent = "Anzeigen";
+      button.setAttribute("aria-label", "Passwort anzeigen");
+      const wrap = document.createElement("span");
+      wrap.className = "password-wrap";
+      input.before(wrap);
+      wrap.append(input, button);
+      button.addEventListener("click", () => {
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        button.textContent = show ? "Verbergen" : "Anzeigen";
+        button.setAttribute("aria-pressed", String(show));
+        button.setAttribute("aria-label", show ? "Passwort verbergen" : "Passwort anzeigen");
+        input.focus();
+      });
+    });
     $("[data-reset-password]")?.addEventListener("click", () => setMode("reset"));
     form.addEventListener("input", event => {
       const error = $(`[data-error="${event.target.name}"]`, form);
@@ -977,9 +1331,20 @@
     container.innerHTML = `<form class="profile-card card" data-profile-form novalidate><div class="form-grid"><label class="field">Vorname<input name="firstName" value="${escapeHtml(profile.firstName || "")}" autocomplete="given-name"></label><label class="field">Nachname<input name="lastName" value="${escapeHtml(profile.lastName || "")}" autocomplete="family-name"></label><label class="field">E-Mail<input name="email" type="email" value="${escapeHtml(profile.email || data.session?.email || "")}" autocomplete="email"></label><label class="field">Telefon<input name="phone" type="tel" value="${escapeHtml(profile.phone || "")}" autocomplete="tel"></label><label class="field field-wide">Neues Passwort <small>(optional, mindestens 8 Zeichen)</small><input name="password" type="password" autocomplete="new-password"><small class="field-error" data-error="password"></small></label></div><label class="preference-row"><input type="checkbox" name="notifications" ${profile.notifications === false ? "" : "checked"}><span>Termin- und Serviceinformationen im Kundenbereich anzeigen</span></label><button class="button" type="submit">Änderungen speichern</button></form>`;
   }
 
-  function showCustomerView(name) {
+  function showCustomerView(name, moveFocus = false) {
     $$("[data-customer-panel]").forEach(panel => panel.classList.toggle("is-visible", panel.dataset.customerPanel === name));
-    $$("[data-customer-view]").forEach(button => button.classList.toggle("is-active", button.dataset.customerView === name));
+    $$("[data-customer-view]").forEach(button => {
+      const active = button.dataset.customerView === name;
+      button.classList.toggle("is-active", active);
+      if (button.closest(".portal-tabs")) {
+        if (active) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      }
+    });
+    if (moveFocus) {
+      const heading = $(`[data-customer-panel="${name}"] h2`);
+      if (heading) { heading.tabIndex = -1; heading.focus(); }
+    }
   }
 
   function initPortal() {
@@ -1010,8 +1375,8 @@
       renderCustomerProfile();
       showCustomerView(location.hash === "#profile" ? "profile" : location.hash === "#vehicles" ? "vehicles" : "appointments");
     }
-    $$("[data-customer-view]").forEach(button => button.addEventListener("click", () => showCustomerView(button.dataset.customerView)));
-    $$("[data-staff-view]").forEach(button => button.addEventListener("click", () => renderStaffView(button.dataset.staffView)));
+    $$("[data-customer-view]").forEach(button => button.addEventListener("click", () => showCustomerView(button.dataset.customerView, true)));
+    $$("[data-staff-view]").forEach(button => button.addEventListener("click", () => renderStaffView(button.dataset.staffView, { focus: true })));
     $("[data-logout]")?.addEventListener("click", () => {
       data.session = null;
       saveData();
@@ -1028,6 +1393,10 @@
     });
     document.addEventListener("click", handlePortalClick);
     document.addEventListener("submit", handlePortalSubmit);
+    document.addEventListener("input", event => {
+      const form = event.target.closest?.("form");
+      if (form && event.target.name) setFieldError(form, event.target.name, "");
+    });
     $$("[data-close-modal]").forEach(button => button.addEventListener("click", event => closeModal(event.currentTarget)));
   }
 
@@ -1047,7 +1416,12 @@
   function renderStaffView(view, options = {}) {
     const target = $("[data-staff-content]");
     if (!target) return;
-    $$("[data-staff-view]").forEach(button => button.classList.toggle("is-active", button.dataset.staffView === view));
+    $$("[data-staff-view]").forEach(button => {
+      const active = button.dataset.staffView === view || (view === "detail" || view === "edit") && button.dataset.staffView === "appointments";
+      button.classList.toggle("is-active", active);
+      if (active) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
     const open = data.bookings.filter(item => ["Offen", "Bestätigt"].includes(item.status || "Offen")).length;
     const upcoming = data.bookings.filter(item => item.date >= localDateString(new Date()) && item.status !== "Abgelehnt").length;
     if (view === "dashboard") {
@@ -1094,6 +1468,12 @@
       target.innerHTML = `<p class="eyebrow">W15 · Hilfe</p><h2>Hilfe &amp; Kontakt</h2><div class="data-list"><article class="data-row"><div><strong>Fragen zur Werkstattverwaltung?</strong><p>Unser Team hilft Ihnen gerne weiter.</p></div><a class="button button-secondary" href="tel:+41441234567">044 123 45 67</a></article><article class="data-row"><div><strong>Demo-Hinweis &amp; Einzelstandort</strong><p>Aktueller Release: Einzelstandort Werkstrasse 12, 8005 Zürich. Änderungen werden lokal im Browser gespeichert.</p></div></article><article class="data-row"><div><strong>Termin ablehnen</strong><p>Eine Ablehnung wird erst nach Bestätigung gespeichert. Danach wird eine simulierte Kundenbenachrichtigung vorgemerkt.</p></div></article><article class="data-row"><div><strong>Demo-Daten zurücksetzen</strong><p>Stellt die ursprünglichen Beispieltermine (u. a. Marko Lück, Luca Meier, Margrit Keller) für Usability-Tests wieder her.</p></div><button type="button" class="small-button danger" data-staff-action="reset-demo">Demo zurücksetzen</button></article></div>`;
     }
     target.dataset.currentView = view;
+    const viewHeading = $("h2", target);
+    if (viewHeading) {
+      viewHeading.tabIndex = -1;
+      document.title = `${viewHeading.textContent} – Werkstatt – OnlyCars`;
+      if (options.focus) viewHeading.focus();
+    }
   }
 
   function findBooking(recordId) {
@@ -1231,11 +1611,15 @@
       renderStaffView("detail", { id: item.id });
     } else if (form.matches("[data-new-booking]")) {
       event.preventDefault();
-      if (!validateWorkshopSchedule(form)) {
+      let valid = validateWorkshopSchedule(form);
+      const values = Object.fromEntries(new FormData(form).entries());
+      if (setFieldError(form, "firstName", String(values.firstName || "").trim().length >= 2 ? "" : "Bitte geben Sie den Vornamen ein.")) valid = false;
+      if (setFieldError(form, "lastName", String(values.lastName || "").trim().length >= 2 ? "" : "Bitte geben Sie den Nachnamen ein.")) valid = false;
+      if (setFieldError(form, "email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(values.email || "").trim()) ? "" : "Bitte geben Sie eine gültige E-Mail-Adresse ein.")) valid = false;
+      if (!valid) {
         $("[aria-invalid='true']", form)?.focus();
         return;
       }
-      const values = Object.fromEntries(new FormData(form).entries());
       const item = {
         id: id(), ...values, mileage: "", note: "", fileName: "",
         status: "Offen", createdAt: new Date().toISOString(), time: values.startTime
@@ -1251,17 +1635,27 @@
       let valid = true;
       data.hours.forEach((item, index) => {
         const closed = $(`[name="closed-${index}"]`, form).checked;
-        const start = $(`[name="start-${index}"]`, form).value;
-        const end = $(`[name="end-${index}"]`, form).value;
+        const startEl = $(`[name="start-${index}"]`, form);
+        const endEl = $(`[name="end-${index}"]`, form);
+        const start = startEl.value;
+        const end = endEl.value;
         const error = $(`[data-error="hours-${index}"]`, form);
         const badTime = !closed && (!/^\d{2}:\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(end));
         const badOrder = !closed && start && end && end <= start;
         if (error) error.textContent = badTime ? "Bitte geben Sie gültige Zeiten im Format HH:MM ein." : badOrder ? "Die Endzeit muss nach der Startzeit liegen." : "";
+        [startEl, endEl].forEach(el => {
+          if (badTime || badOrder) el.setAttribute("aria-invalid", "true");
+          else el.removeAttribute("aria-invalid");
+        });
         if (badTime || badOrder) valid = false;
         data.hours[index] = { ...item, closed, start, end };
       });
-      if (!valid) return;
+      if (!valid) {
+        $("[aria-invalid='true']", form)?.focus();
+        return;
+      }
       saveData();
+      setFormStatus(form, "Öffnungszeiten wurden gespeichert.");
       showToast("Öffnungszeiten wurden gespeichert.");
     } else if (form.matches("[data-services-form]")) {
       event.preventDefault();
@@ -1286,11 +1680,15 @@
     } else if (form.matches("[data-staff-account]")) {
       event.preventDefault();
       const email = $("[name='email']", form).value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showToast("Bitte geben Sie eine gültige E-Mail-Adresse ein.", "error");
+      if (setFieldError(form, "email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? "" : "Bitte geben Sie eine gültige E-Mail-Adresse ein (z. B. name@onlycars.ch).")) {
+        $("[name='email']", form)?.focus();
+        return;
+      }
       data.staff = { name: $("[name='name']", form).value.trim(), email };
       saveData();
       showToast("Werkstattkonto wurde gespeichert.");
       renderStaffView("account");
+      setFormStatus($("[data-staff-account]"), "Werkstattkonto wurde gespeichert.");
     } else if (form.matches("[data-reschedule-booking]")) {
       event.preventDefault();
       const item = findBooking(form.dataset.rescheduleBooking);
@@ -1324,16 +1722,16 @@
       event.preventDefault();
       const formData = new FormData(form);
       const password = String(formData.get("password") || "");
-      if (password && password.length < 8) {
-        $("[data-error='password']", form).textContent = "Das Passwort muss mindestens 8 Zeichen lang sein.";
-        $("[name='password']", form).focus();
-        return;
-      }
       const email = String(formData.get("email") || "").trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showToast("Bitte geben Sie eine gültige E-Mail-Adresse ein.", "error");
       const previousEmail = data.session?.email || data.profile?.email || email;
       const duplicate = data.users.some(user => user.email === email && user.email !== previousEmail);
-      if (duplicate) return showToast("Für diese E-Mail-Adresse besteht bereits ein Konto.", "error");
+      let valid = true;
+      if (setFieldError(form, "email", !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? "Bitte geben Sie eine gültige E-Mail-Adresse ein (z. B. name@beispiel.ch)." : duplicate ? "Für diese E-Mail-Adresse besteht bereits ein Konto." : "")) valid = false;
+      if (setFieldError(form, "password", password && password.length < 8 ? "Das Passwort muss mindestens 8 Zeichen lang sein." : "")) valid = false;
+      if (!valid) {
+        $("[aria-invalid='true']", form)?.focus();
+        return;
+      }
       data.profile = {
         ...data.profile,
         firstName: String(formData.get("firstName") || "").trim(),
@@ -1348,7 +1746,9 @@
       if (data.session?.role === "customer") data.session.email = email;
       data.bookings.filter(item => item.email === previousEmail).forEach(item => { item.email = email; });
       saveData();
-      showToast(password ? "Profil gespeichert. Die Passwortänderung wurde in der Demo vorgemerkt." : "Ihr Profil wurde gespeichert.");
+      const statusMsg = password ? "Profil gespeichert. Die Passwortänderung wurde in der Demo vorgemerkt." : "Ihr Profil wurde gespeichert.";
+      setFormStatus(form, statusMsg);
+      showToast(statusMsg);
     }
   }
 
@@ -1390,6 +1790,7 @@
     }
   });
 
+  initFieldEnhancer();
   initAccessibility();
   if (page === "home") initHome();
   if (page === "booking") initBooking();

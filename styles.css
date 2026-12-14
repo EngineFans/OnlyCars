@@ -3,11 +3,11 @@
   --page: #f5f5f7;
   --surface: #fff;
   --ink: #1d1d1f;
-  --muted: #6e6e73;
+  --muted: #59595e;
   --line: #d2d2d7;
   --soft: #f0f0f3;
-  --blue: #0071e3;
-  --blue-hover: #0062c4;
+  --blue: #0062c4;
+  --blue-hover: #004c99;
   --blue-tint: #e8f1fc;
   --green: #18794e;
   --green-bg: #e9f7ef;
@@ -23,6 +23,8 @@
 }
 html[data-font-size="large"] { font-size: 115%; }
 html[data-font-size="xlarge"] { font-size: 130%; }
+html[data-spacing="wide"] body { line-height: 1.78; letter-spacing: .02em; word-spacing: .08em; }
+html[data-spacing="wide"] a { text-decoration: underline; text-underline-offset: .22em; }
 html[data-contrast="high"] {
   --page: #ffffff;
   --surface: #ffffff;
@@ -56,6 +58,7 @@ button { color: inherit; }
 .skip-link:focus { transform: translateY(0); }
 .is-hidden[hidden], [hidden] { display: none !important; }
 .is-hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 h1, h2, h3, p { margin-top: 0; }
 h1, h2, h3 { line-height: 1.15; letter-spacing: -.035em; }
@@ -206,10 +209,12 @@ h3 { margin-bottom: 8px; font-size: 1.2rem; }
 .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; }
 .calendar-weekday { padding: 5px 0; color: var(--muted); font-size: .76rem; font-weight: 700; }
 .calendar-day { width: 100%; background: var(--soft); font-weight: 600; }
-.calendar-day.is-selected { border-color: var(--blue); background: var(--blue); color: #fff; }
-.calendar-day:disabled { color: #9b9ba0; background: #f7f7f8; cursor: not-allowed; opacity: .64; }
+.calendar-day.is-today { box-shadow: inset 0 0 0 2px var(--ink); }
+.calendar-day.is-selected { border-color: var(--blue); background: var(--blue); color: #fff; box-shadow: none; }
+.calendar-day:disabled { color: #707076; background: #f2f2f5; cursor: not-allowed; opacity: .75; }
 .calendar-blank { min-height: 44px; }
 .calendar-legend { margin: 12px 0 0; color: var(--muted); font-size: .8rem; }
+.legend-today { font-weight: 600; color: var(--ink); }
 .slot-area { margin-top: 19px; }
 .slot-area h3 { font-size: 1rem; }
 .slots { display: flex; flex-wrap: wrap; gap: 9px; }
@@ -226,9 +231,25 @@ h3 { margin-bottom: 8px; font-size: 1.2rem; }
 .field textarea { min-height: 100px; resize: vertical; }
 .field input[type="file"] { padding: 8px; font-size: .85rem; }
 .field input::placeholder, .field textarea::placeholder { color: #75757c; }
-.field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: var(--red); }
-.field-error { min-height: 0; color: var(--red) !important; font-size: .82rem; font-weight: 560; }
+.field input[aria-invalid="true"], .field textarea[aria-invalid="true"], .field select[aria-invalid="true"] { border-color: var(--red); border-width: 2px; }
+.field input.is-valid { border-color: var(--green); }
+.field-error { min-height: 0; color: var(--red) !important; font-size: .84rem; font-weight: 600; }
 .field-error:empty { display: none; }
+.group-error { margin: 8px 0 0; color: var(--red); font-size: .88rem; font-weight: 650; }
+.group-error:empty { display: none; }
+.service-select-grid.has-error .service-choice { border-color: #d97770; }
+.error-summary { margin: 0 0 20px; padding: 16px 18px; border: 2px solid var(--red); border-radius: 14px; background: var(--red-bg); color: var(--ink); }
+.error-summary h3 { margin: 0 0 8px; color: var(--red); font-size: 1rem; }
+.error-summary ul { margin: 0; padding-left: 20px; }
+.error-summary li { margin-bottom: 4px; }
+.error-summary a { color: #7a140e; font-weight: 600; }
+.form-status { margin: 14px 0 0; padding: 12px 15px; border-radius: 11px; font-size: .92rem; font-weight: 600; }
+.form-status.is-success { border: 1px solid #9dd6b8; background: var(--green-bg); color: var(--green); }
+.form-status.is-error { border: 1px solid #f0b2ad; background: var(--red-bg); color: var(--red); }
+.password-wrap { position: relative; display: flex; align-items: center; }
+.password-wrap input { padding-right: 92px; }
+.password-toggle { position: absolute; right: 6px; min-height: 36px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--ink); font-size: .8rem; font-weight: 650; cursor: pointer; }
+.password-toggle:hover { background: #e3e3e8; }
 .field-hint { color: var(--muted); font-size: .79rem; font-weight: 450; }
 .form-legend { margin: 0 0 18px; color: var(--muted); font-size: .88rem; }
 .form-legend strong { color: var(--ink); }
@@ -370,9 +391,18 @@ h3 { margin-bottom: 8px; font-size: 1.2rem; }
 .login-feedback.is-success { color: var(--green); }
 
 .toast-region { position: fixed; z-index: 50; right: 22px; bottom: 22px; display: grid; width: min(390px, calc(100% - 44px)); gap: 10px; }
-.toast { padding: 14px 17px; border-radius: 13px; background: var(--ink); color: #fff; box-shadow: var(--shadow); animation: toast-in .18s ease-out; }
+.toast { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 13px 15px; border-radius: 13px; background: var(--ink); color: #fff; box-shadow: var(--shadow); animation: toast-in .18s ease-out; }
+.toast-text { flex: 1; }
+.toast-close { flex: 0 0 auto; min-width: 32px; min-height: 32px; border: 0; border-radius: 8px; background: rgb(255 255 255 / 16%); color: #fff; font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.toast-close:hover { background: rgb(255 255 255 / 28%); }
 .toast.is-error { background: #8e1b14; }
 .toast.is-success { background: #17613f; }
+.a11y-toggle.is-customized { border-color: var(--blue); background: var(--blue-tint); color: var(--blue); }
+.next-steps { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: #fafafd; text-align: left; }
+.next-steps h3 { margin: 0 0 8px; font-size: 1rem; }
+.next-steps ol { margin: 0 0 10px; padding-left: 20px; font-size: .9rem; }
+.next-steps li { margin-bottom: 6px; }
+.next-steps p { margin: 0; font-size: .88rem; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .modal { width: min(520px, calc(100% - 32px)); max-height: min(90vh, 760px); padding: 0; overflow: auto; border: 0; border-radius: 22px; background: var(--surface); color: var(--ink); box-shadow: 0 20px 80px rgb(0 0 0 / 25%); }
 .modal::backdrop { background: rgb(19 25 32 / 55%); backdrop-filter: blur(3px); }

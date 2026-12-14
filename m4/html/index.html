@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Milestone M4 – Studio EngineFans (OnlyCars)</title>
+  <style>
+:root {
+  --ink: #1d1d1f;
+  --muted: #55585f;
+  --green: #185c37;
+  --green-soft: #eef5f1;
+  --blue: #005bb5;
+  --line: #d4d8dd;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: var(--ink);
+  font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.page {
+  max-width: 980px;
+  margin: 24px auto;
+  padding: 40px 48px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 6%);
+}
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.top-nav a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.top-nav a.active, .top-nav a:hover { background: var(--green); color: #fff; }
+h1 { margin: 0 0 12px; color: var(--green); font-size: 26px; line-height: 1.2; }
+h2 { margin: 28px 0 10px; padding-bottom: 5px; border-bottom: 2px solid var(--green-soft); color: var(--green); font-size: 19px; }
+h3 { margin: 20px 0 8px; color: var(--ink); font-size: 15.5px; }
+p { margin: 8px 0 12px; }
+ul, ol { margin: 6px 0 14px; padding-left: 22px; }
+li { margin-bottom: 5px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { padding: 1px 5px; border-radius: 4px; background: #f0f2f5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 13.5px; }
+th, td { padding: 9px 11px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--green-soft); color: var(--green); font-weight: 650; }
+tr:nth-child(even) td { background: #fafbfc; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 18px 0; }
+.doc-card { display: block; padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: #fafcfb; text-decoration: none; color: inherit; }
+.doc-card:hover { border-color: var(--green); background: var(--green-soft); }
+.doc-card strong { display: block; color: var(--green); margin-bottom: 6px; font-size: 15px; }
+.doc-card span { color: var(--muted); font-size: 13.5px; }
+@media print {
+  body { background: #fff; }
+  .page { margin: 0; padding: 0; box-shadow: none; }
+  .top-nav { display: none; }
+}
+</style>
+</head>
+<body>
+  <main class="page">
+    <nav class="top-nav" aria-label="M4 Navigation"><a href="index.html" class="active">Übersicht M4</a><a href="01_C2_Release-Iteration_und_Spike-Liste.html">C2 · Release-Iteration &amp; Spike-Liste</a><a href="02_E1_Barrierefreiheit_und_Massnahmen.html">E1 · Barrierefreie Umsetzung &amp; Massnahmen</a><a href="03_B4_B5_Aenderungsprotokoll_und_KI-Notiz.html">B4/B5 · Änderungsprotokoll &amp; KI-Notiz</a></nav>
+    <h1>Milestone M4 – HiFi-Prototyp &amp; Barrierefreiheit</h1>
+    <p><strong>Studio EngineFans</strong> (Felix, Gregory, Demian) · Projekt <strong>OnlyCars</strong> · 14. Dezember 2026</p>
+    <p>Diese Übersicht bündelt alle M4-Dokumente sowie den Einstieg in den überarbeiteten HiFi-Prototyp (ohne <code>node_modules</code>).</p>
+    <div class="card-grid">
+      <a class="doc-card" href="../hifi-prototyp/index.html">
+        <strong>HiFi-Prototyp öffnen (index.html)</strong>
+        <span>Klickbarer HTML/CSS/JS-Prototyp: Landingpage, 3 Buchungsvarianten, Kundenportal (K07–K14) &amp; Werkstattbereich (W00–W15).</span>
+      </a>
+      <a class="doc-card" href="01_C2_Release-Iteration_und_Spike-Liste.html">
+        <strong>C2 · Release-Iteration &amp; Spike-Liste</strong>
+        <span>Analysierte Probleme seit M3, umgesetzte Verbesserungen (I-01 bis I-07) und Spike-Liste (SP-01 bis SP-08) mit Entscheiden &amp; Ergebnissen.</span>
+      </a>
+      <a class="doc-card" href="02_E1_Barrierefreiheit_und_Massnahmen.html">
+        <strong>E1 · Barrierefreie Umsetzung &amp; Massnahmen</strong>
+        <span>WCAG-Prinzipien, vollständige Massnahmen-Tabelle (Element → Massnahme → geprüft mit) sowie erweiterte Massnahmen über das Minimum hinaus.</span>
+      </a>
+      <a class="doc-card" href="03_B4_B5_Aenderungsprotokoll_und_KI-Notiz.html">
+        <strong>B4 / B5 · Änderungsprotokoll &amp; KI-Notiz</strong>
+        <span>Änderungen seit M3 an Formularen, Hilfe &amp; Feedback, Checkliste aller sichtbaren Zustände sowie vollständige KI-Notiz (M1–M4).</span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>
