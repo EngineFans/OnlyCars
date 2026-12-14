@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spezifikation: C1, B4 &amp; C2 · Studio EngineFans M3</title>
+  <style>
+:root {
+  --ink: #1d1d1f;
+  --muted: #55585f;
+  --green: #185c37;
+  --green-soft: #eef5f1;
+  --blue: #005bb5;
+  --line: #d4d8dd;
+  --diff: #fff2a6;
+  --todo: #fde8e8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: var(--ink);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.page {
+  max-width: 960px;
+  margin: 24px auto;
+  padding: 40px 48px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 6%);
+}
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.top-nav a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.top-nav a.active, .top-nav a:hover { background: var(--green); color: #fff; }
+h1 { margin: 0 0 12px; color: var(--green); font-size: 26px; line-height: 1.2; }
+h2 { margin: 28px 0 10px; padding-bottom: 5px; border-bottom: 2px solid var(--green-soft); color: var(--green); font-size: 19px; }
+h3 { margin: 20px 0 8px; color: var(--ink); font-size: 15.5px; }
+h4 { margin: 16px 0 6px; color: var(--blue); font-size: 14.5px; }
+p { margin: 8px 0 12px; }
+ul, ol { margin: 6px 0 14px; padding-left: 22px; }
+li { margin-bottom: 5px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { padding: 1px 5px; border-radius: 4px; background: #f0f2f5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+pre { padding: 14px 16px; border-radius: 8px; background: #f6f8fa; border: 1px solid var(--line); overflow-x: auto; font-size: 12.5px; line-height: 1.45; }
+pre code { padding: 0; background: none; }
+.table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 8px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--green-soft); color: #123c25; font-weight: 700; }
+tr.row-changed td { background: #fffbe0; }
+li.item-changed { background: #fffbe0; padding: 4px 8px; border-radius: 6px; list-style-position: inside; }
+mark.diff-badge { background: var(--diff); color: #5c4300; padding: 1px 5px; border-radius: 4px; font-weight: 700; font-size: 0.85em; }
+.todo-fill { background: var(--todo); color: #9b1c1c; padding: 1px 5px; border-radius: 4px; font-weight: 600; font-style: normal; }
+.callout { padding: 12px 16px; border-left: 4px solid var(--green); background: var(--green-soft); border-radius: 6px; margin: 14px 0; font-size: 14px; }
+.gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 14px; }
+.gallery figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: #fafbfc; break-inside: avoid; }
+.gallery img { width: 100%; height: 220px; object-fit: contain; background: #fff; border-radius: 4px; }
+.gallery figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); text-align: center; }
+footer.doc-foot { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; }
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .page { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+  .top-nav { display: none; }
+  h2, h3 { break-after: avoid; }
+  tr, figure, .callout { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="page">
+    <nav class="top-nav"><a href="index.html">Übersicht</a><a href="01_D1_Usability-Test_und_Iteration.html">D1: Usability-Test &amp; Iteration</a><a href="02_Analyse-Dossier_M3_Aktualisiert.html">Aktualisiertes Analyse-Dossier M3</a><a href="03_Spezifikation_Control-Mapping_Formulare_Hilfe.html" class="active">Spezifikation: C1, B4 &amp; C2</a><a href="04_HiFi-Grundgeruest_Spike-Liste_und_KI-Notiz.html">HiFi-Grundgerüst, Spike-Liste &amp; KI-Notiz</a></nav>
+    <h1>UI-Spezifikation: Control-Mapping (C1), Formular-Spezifikation (B4) &amp; Hilfe-/Feedback-Konzept (C2)</h1>
+<p><strong>Studio EngineFans</strong> · Projekt <strong>OnlyCars</strong> · <strong>Milestone M3</strong>, 14. Dezember 2026<br><strong>Referenz-Implementierung:</strong> HiFi-Grundgerüst (<code>index.html</code>, <code>pages/termin.html</code>, <code>pages/termine.html</code>, <code>pages/login.html</code>, <code>styles.css</code>, <code>app.js</code>)</p>
+<hr>
+<h2>Teil 1 · Deliverable C1: Control-Mapping</h2>
+<h3>1.1 Katalog der verwendeten Controls &amp; Widgets (Basis-Bausteine)</h3>
+<p>Alle interaktiven Elemente erfüllen eine Mindest-Klickfläche von <strong>44 × 44 px</strong> (Touch-Ziel für iPad/Handy, Persona Margrit &amp; Luca) sowie einen sichtbaren Fokusrahmen (<code>:focus-visible</code>, 3 px <code>#005fcc</code>).</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Control / Widget</th>
+<th>Typ / HTML-Element</th>
+<th>Eigenschaften &amp; Zustände</th>
+<th>Einsatzbereich in OnlyCars</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Primary / Secondary / Danger Button</strong></td>
+<td><code>&lt;button&gt;</code>, <code>&lt;a class=&quot;button&quot;&gt;</code></td>
+<td>Min-Height 48 px, Pill-Radius, Zustände: <code>default</code>, <code>hover</code>, <code>active</code>, <code>disabled</code> (55 % Opazität), <code>is-loading</code> (Spinner + <code>aria-busy=&quot;true&quot;</code>).</td>
+<td>Hauptaktionen (<em>Termin vereinbaren</em>, <em>Verbindlich buchen</em>, <em>Bestätigen</em>), Sekundäraktionen (<em>Zurück</em>), Destruktiv (<em>Absagen</em>, <em>Ablehnen</em>).</td>
+</tr>
+<tr>
+<td><strong>Service-Auswahlkarte (Radio Card)</strong></td>
+<td><code>&lt;label&gt;</code> + <code>&lt;input type=&quot;radio&quot;&gt;</code></td>
+<td>1-aus-N-Auswahl, grosse Klickfläche (min. 158 px Höhe), zeigt Icon, Titel, Preis, Dauer; markierter Zustand mit blauem Rahmen + Häkchen (<code>✓</code>).</td>
+<td>Leistungsauswahl (<code>Ölwechsel</code>, <code>Reifenwechsel</code>, <code>Reparatur</code>) in allen 3 Buchungsvarianten (<code>pages/termin.html</code>).</td>
+</tr>
+<tr>
+<td><strong>Symptom-Chip (Multi-Select Checkbox)</strong></td>
+<td><code>&lt;fieldset&gt;</code> + <code>&lt;input type=&quot;checkbox&quot;&gt;</code></td>
+<td>0-bis-N-Auswahl, 48 px Höhe, farbliche Hervorhebung bei <code>:checked</code>; erscheint bedingt nur bei Auswahl <em>Reparatur</em>.</td>
+<td>Laientaugliche Problembeschreibung (<code>US3</code>) ohne Fachjargon.</td>
+</tr>
+<tr>
+<td><strong>Monatskalender (Custom Grid)</strong></td>
+<td><code>&lt;div class=&quot;calendar&quot;&gt;</code> + <code>&lt;button&gt;</code></td>
+<td>7-Spalten-Raster (Mo–So), Monats-Vor/Zurück-Buttons (<code>‹</code>/<code>›</code>), <code>aria-label</code> mit vollem Datum &amp; «geschlossen», <code>aria-pressed</code>, <code>disabled</code> für Vergangenheit &amp; Sonntage.</td>
+<td>Datumswahl in <code>pages/termin.html</code> (Wizard, Split, Quick).</td>
+</tr>
+<tr>
+<td><strong>Zeitslot-Button</strong></td>
+<td><code>&lt;button class=&quot;slot-button&quot;&gt;</code></td>
+<td>Zeigt Uhrzeit + Textstatus (<code>09:00 · Frei</code> / <code>10:30 · Belegt</code>), nie nur über Farbe kodiert; belegte Slots <code>disabled</code> + durchgestrichen.</td>
+<td>Uhrzeitwahl passend zu Öffnungszeiten &amp; Leistungsdauer (<code>US1</code>).</td>
+</tr>
+<tr>
+<td><strong>Text-, E-Mail-, Tel- &amp; Zahlenfelder</strong></td>
+<td><code>&lt;input&gt;</code> (<code>text</code>, <code>email</code>, <code>tel</code>, <code>date</code>, <code>time</code>)</td>
+<td>Min-Height 48 px, 10 px Radius, <code>autocomplete</code>, <code>inputmode=&quot;numeric&quot;</code>, <code>placeholder</code>, <code>.field-hint</code>, <code>aria-invalid=&quot;true&quot;</code> + <code>.field-error</code> (<code>role=&quot;alert&quot;</code>).</td>
+<td>Fahrzeug-, Kontakt-, Login-, Profil-, Rückruf- und Werkstatt-Formulare.</td>
+</tr>
+<tr>
+<td><strong>Textarea mit Zeichenzähler</strong></td>
+<td><code>&lt;textarea maxlength=&quot;501&quot;&gt;</code> + <code>[data-note-count]</code></td>
+<td>Vertikal skalierbar (min. 100 px), Live-Anzeige <code>0 / 500</code>, Warnfarbe bei &gt; 500 Zeichen.</td>
+<td>Optionale Bemerkungen zur Buchung (<code>pages/termin.html</code>).</td>
+</tr>
+<tr>
+<td><strong>Datei-Upload</strong></td>
+<td><code>&lt;input type=&quot;file&quot; accept=&quot;.jpg,.jpeg,.png,.pdf&quot;&gt;</code></td>
+<td>Akzeptiert JPG/PNG/PDF bis 10 MB; prüft Endung und Dateigrösse sofort bei <code>change</code>.</td>
+<td>Freiwilliges Schadenfoto oder Dokument (<code>US3</code>).</td>
+</tr>
+<tr>
+<td><strong>Checkbox (Einwilligung / Option)</strong></td>
+<td><code>&lt;input type=&quot;checkbox&quot;&gt;</code> (22 × 22 px)</td>
+<td>Grosses Touch-Ziel, verlinkter Text (<em>AGB</em>, <em>Datenschutz</em>), Inline-Fehlermeldung bei Pflicht-Checkbox.</td>
+<td>AGB-Zustimmung (Pflicht), Ersatzfahrzeug (<code>AF-06</code>), Geschlossen-Tag (<code>W08</code>), Benachrichtigungen (<code>K14</code>).</td>
+</tr>
+<tr>
+<td><strong>Segmented Switch / Tabs</strong></td>
+<td><code>&lt;div role=&quot;group / tablist&quot;&gt;</code> + <code>&lt;button&gt;</code> (<code>aria-pressed</code> / <code>aria-selected</code>)</td>
+<td>Visuelle Kapsel mit aktivem weissem Indikator; Tastatur- und Screenreader-Attribute.</td>
+<td>Buchungsvarianten 1–3 (<code>pages/termin.html</code>), Login-Modi (<code>pages/login.html</code>), Kundenportal-Tabs (<code>pages/termine.html</code>).</td>
+</tr>
+<tr>
+<td><strong>Fortschrittsanzeige (Stepper)</strong></td>
+<td><code>&lt;ol class=&quot;step-list&quot;&gt;</code> + <code>.stepper-progress</code></td>
+<td>4 nummerierte Schritte mit dynamischem Fortschrittsbalken (<code>0 %</code> → <code>100 %</code>), Status <code>is-current</code> / <code>is-complete</code>.</td>
+<td>Orientierung im 4-stufigen Buchungs-Wizard (<code>Variante 1</code>).</td>
+</tr>
+<tr>
+<td><strong>Status-Pill (Badge)</strong></td>
+<td><code>&lt;span class=&quot;status-pill&quot;&gt;</code></td>
+<td>Farbpunkt + eindeutiger Text: <em>Offen</em> (Amber), <em>Bestätigt</em> (Blau), <em>Abgeschlossen</em> (Grün), <em>Abgelehnt</em> (Rot).</td>
+<td>Terminstatus im Kundenbereich (<code>K08</code>) und Werkstattbereich (<code>W01–W03</code>).</td>
+</tr>
+<tr>
+<td><strong>Filterbare Datentabelle</strong></td>
+<td><code>&lt;table class=&quot;staff-table&quot;&gt;</code> + Filter-Form</td>
+<td>Horizontales Scroll-Wrapper-Container für kleine Screens, Suchfeld + Status-<code>&lt;select&gt;</code>, Inline-Aktionsbuttons pro Zeile.</td>
+<td>Werkstatt-Terminverwaltung (<code>W02</code>), Kunden (<code>W05</code>), Gespeicherte Fahrzeuge (<code>W06</code>).</td>
+</tr>
+<tr>
+<td><strong>Dialog / Modal</strong></td>
+<td>Natives <code>&lt;dialog class=&quot;modal&quot;&gt;</code></td>
+<td>Fokus-Management, abgedunkelter Backdrop, Schliessen-Button (<code>×</code>) + Backdrop-Klick + <code>Esc</code>.</td>
+<td>Buchungsbestätigung (<code>K06</code>), Termin verschieben (<code>K03</code>), Sicherheitsabfragen (<code>W12</code>, <code>W13</code>, Kundenabsage), Neuer Termin (<code>W11</code>).</td>
+</tr>
+<tr>
+<td><strong>Toast-Benachrichtigung</strong></td>
+<td><code>&lt;div id=&quot;toast-region&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;</code></td>
+<td>Nicht-blockierendes Feedback unten rechts, 4.2 s sichtbar, Varianten <code>is-success</code> (grün) / <code>is-error</code> (rot).</td>
+<td>Bestätigungen (<em>Gespeichert</em>, <em>Bestätigt</em>) und globale Hinweise.</td>
+</tr>
+<tr>
+<td><strong>Accordion (<code>&lt;details&gt;</code>)</strong></td>
+<td>Natives <code>&lt;details&gt;</code> / <code>&lt;summary&gt;</code></td>
+<td>44 px Klickhöhe, ohne JS bedienbar, öffnet automatisch per Hash-Link (<code>#agb</code>, <code>#datenschutz</code>).</td>
+<td>Rechtliche Hinweise (<code>index.html</code>).</td>
+</tr>
+<tr>
+<td><strong>Lesehilfe-Popover (<code>A+</code>)</strong></td>
+<td><code>&lt;button aria-expanded&gt;</code> + <code>&lt;div role=&quot;region&quot;&gt;</code></td>
+<td>Enthält Segmented-Control (<code>A</code>, <code>A+</code>, <code>A++</code>), Kontrast-Checkbox und Vorlesen-Toggle (<code>speechSynthesis</code>), <code>Esc</code> schliesst.</td>
+<td>Globale Barrierefreiheit im Header aller 4 HTML-Seiten (<code>US8</code>).</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3>1.2 Control-Mapping pro User Story (Platzierung &amp; Begründung)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Story / AF</th>
+<th>Screen(s)</th>
+<th>Gewählte Controls</th>
+<th>Platzierung</th>
+<th>Begründung (UX &amp; Persona-Bezug)</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>US1</strong> Freie Termine im Kalender</td>
+<td><code>pages/termin.html</code> (<code>K03</code>)</td>
+<td>Custom Monatskalender + Zeitslot-Buttons + Banner <em>«Nächster freier Termin»</em></td>
+<td>Schritt 2 (Wizard) bzw. Sektion 2 (Split/Quick); Banner ganz oben in Variante 3</td>
+<td>Doppelte Kodierung (Farbe + Text <code>Frei</code>/<code>Belegt</code>) verhindert Missverständnisse bei Farbsehschwäche; 1-Klick-Shortcut spart Zeit für <strong>Luca</strong>.</td>
+</tr>
+<tr>
+<td><strong>US2</strong> Online buchen ohne Konto (&lt; 2 Min.)</td>
+<td><code>pages/termin.html</code> (<code>K02–K05</code>)</td>
+<td>3-Varianten-Switch, Stepper, Radio-Cards, Formular-Grid, Sticky Live-Summary</td>
+<td>Hauptbereich <code>termin.html</code>, kein vorgeschaltetes Login-Gate</td>
+<td><strong>Margrit</strong> wird im Wizard Schritt für Schritt geführt (geringe kognitive Last), <strong>Luca</strong> kann via Schnellbuchung oder One-Page in unter 2 Minuten buchen.</td>
+</tr>
+<tr>
+<td><strong>US3</strong> Problem beschreiben ohne Fachwissen</td>
+<td><code>pages/termin.html</code> (<code>K02</code>, <code>K04</code>)</td>
+<td>Bedingte Symptom-Chips (4 Checkboxen), optionale Textarea (500 Zeichen) &amp; File-Upload</td>
+<td>Direkt unter Service-Auswahl bei <em>Reparatur</em>; Freitext &amp; Foto im Daten-Schritt</td>
+<td><strong>Margrit</strong> muss keine technischen Fachbegriffe kennen; 4 alltägliche Symptome nehmen die Angst vor falschen Angaben.</td>
+</tr>
+<tr>
+<td><strong>US4</strong> Klare, gut lesbare Bestätigung</td>
+<td><code>pages/termin.html</code> (<code>K05</code>, <code>K06</code>)</td>
+<td>Prüfseite (<code>review-card</code>), Info-Box (24h Storno + Telefon), <code>&lt;dialog&gt;</code> Bestätigungs-Modal</td>
+<td>Schritt 4 vor dem Absenden + zentriertes Modal nach dem Klick auf <em>Verbindlich buchen</em></td>
+<td>Reduziert Fehlbuchungen durch vorherige Kontrolle; grosse, strukturierte Zusammenfassung gibt <strong>Margrit</strong> Sicherheit zum Abschreiben.</td>
+</tr>
+<tr>
+<td><strong>US5</strong> Auftragsstatus &amp; Verschieben</td>
+<td><code>pages/termine.html</code> (<code>K08</code>, <code>K03</code>)</td>
+<td>Kundenportal-Tabs, Terminkarten mit Status-Pill, Detail-Ansicht, Verschieben-Modal (<code>&lt;dialog&gt;</code>), Absagen-Modal</td>
+<td>Kundenbereich <code>termine.html#customer</code>, Aktionen direkt rechts auf der Terminkarte</td>
+<td>Alle Auftragsinfos an einem Ort (<code>AF-11</code>); Verschieben ohne Neuanlage spart Klicks und vermeidet Anrufe (<code>UT1</code> Szenario 1B).</td>
+</tr>
+<tr>
+<td><strong>US6</strong> Werkstatt-Terminverwaltung</td>
+<td><code>pages/termine.html</code> (<code>W01–W08</code>, <code>W11</code>)</td>
+<td>Linke Sidebar-Navigation (<code>W01–W15</code>), 3 KPI-Cards, Filterleiste (Suche + Status-Select), Datentabelle, Bearbeiten-/Neuer-Termin-Formular, Öffnungszeiten-Grid</td>
+<td>Geschützter Werkstattbereich <code>termine.html#workshop</code></td>
+<td><strong>Daniel</strong> sieht offene Anfragen sofort auf <code>W01</code> und kann Termine direkt bestätigen, filtern, bearbeiten oder Freitage in <code>W08</code> schliessen.</td>
+</tr>
+<tr>
+<td><strong>US7</strong> Kunden über Änderungen informieren</td>
+<td><code>pages/termine.html</code> (<code>W09</code>, <code>W12</code>, <code>W13</code>)</td>
+<td>Bestätigungs-Modale vor Ablehnen/Abschliessen, Benachrichtigungsliste mit <em>Gelesen</em>-Button, Toast-Feedback</td>
+<td>Modal zentral über dem Inhalt; Benachrichtigungen unter <code>W09</code></td>
+<td>Sicherheitsabfrage vor <code>W12</code> verhindert versehentliche Absagen; transparente Demo-Hinweise zeigen klar, wann Benachrichtigungen vorgemerkt werden.</td>
+</tr>
+<tr>
+<td><strong>US8</strong> Lesehilfe (Schrift, Kontrast, Vorlesen)</td>
+<td>Alle Seiten (<code>index</code>, <code>termin</code>, <code>termine</code>, <code>login</code>)</td>
+<td>Header-Button <code>A+ Lesehilfe</code>, Popover mit <code>A/A+/A++</code>-Buttons, Kontrast-Checkbox, Vorlesen-Toggle</td>
+<td>Konsistent oben rechts im Sticky-Header neben dem Haupt-CTA</td>
+<td><strong>Margrit</strong> findet die Lesehilfe auf jeder Seite an exakt derselben Stelle; Einstellungen bleiben via <code>localStorage</code> über Seitenwechsel hinweg aktiv.</td>
+</tr>
+<tr>
+<td><strong>US9</strong> Kunden-Einstellungen (<code>K14</code>)</td>
+<td><code>pages/termine.html</code> (<code>K14</code>)</td>
+<td>Portal-Tab <em>Profil &amp; Einstellungen</em>, Formular-Grid (Kontakt, optionales neues Passwort), Benachrichtigungs-Checkbox</td>
+<td>3. Tab im Kundenbereich (<code>termine.html#profile</code>)</td>
+<td>Erfüllt das in <code>UT1</code> identifizierte Mental Model eingeloggter Kunden; klare Trennung von Login (<code>K07</code>).</td>
+</tr>
+<tr>
+<td><strong>AF-06 / AF-10</strong> Ersatzfahrzeug &amp; Telefon/Rückruf</td>
+<td><code>pages/termin.html</code>, <code>index.html</code></td>
+<td>Hervorgehobene Checkbox-Box (<em>Ersatzfahrzeug anfragen</em>), Klickbare <code>tel:</code>-Buttons, Inline-Rückruf-Formular</td>
+<td>Im Buchungsformular (<code>K04</code>) sowie Hero &amp; Kontakt-Sektion (<code>index.html#kontakt</code>)</td>
+<td>Klärt Ersatzwagen vorab (<code>I3</code>) und hält den persönlichen Telefonkanal für ältere Kunden prominent sichtbar (<code>I1</code>, <code>I2</code>).</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h3>1.3 Entwurf zusammengesetzter Interaktionselemente (Composite Widgets – 3-Punkte-Kriterium)</h3>
+<p>Im HiFi-Prototyp wurden <strong>drei zusammengesetzte Interaktionselemente</strong> entworfen und in eine logische, zustandsgesteuerte Abfolge gebracht:</p>
+<h4>Composite Widget 1: Geführter 4-Stufen-Buchungsassistent mit 3-Varianten-Live-Sync (<code>pages/termin.html</code>)</h4>
+<ul>
+<li><strong>Zusammensetzung:</strong> Segmented Variant-Switch (Variante 1–3) + 4-Stufen-Stepper + Service-Radio-Cards + bedingtes Symptom-Fieldset + Datums-/Zeitslot-Picker + Formular-Grid + Prüfseite/Live-Summary + <code>&lt;dialog&gt;</code> Bestätigungsmodal.</li>
+<li><strong>Logische Abfolge (Variante 1 – Standard):</strong></li>
+</ul>
+<ol>
+<li><strong>Schritt 1 (Leistung):</strong> Wahl aus 3 Service-Karten. Bei Wahl von <em>Reparatur</em> blendet sich kontextabhängig das Symptom-Fieldset (<code>data-symptom-panel</code>) ein. Weiter-Klick ohne Auswahl zeigt Toast + fokussiert erste Karte.</li>
+<li><strong>Schritt 2 (Datum &amp; Zeit):</strong> Kalender lädt gültige Tage (keine Vergangenheit/Sonntage). Tagesklick berechnet dynamisch passende Zeitslots. Erst wenn Tag <strong>und</strong> freier Zeitslot gewählt sind, lässt <em>Weiter</em> den Übergang zu.</li>
+<li><strong>Schritt 3 (Fahrzeug &amp; Daten):</strong> Pflicht- und optionale Felder mit Inline-Validierung (<code>blur</code> + <code>input</code>), Live-Zeichenzähler (<code>0/500</code>) und optionaler Ersatzfahrzeug-Anfrage. <em>Weiter</em> prüft alle Felder, markiert Fehler (<code>aria-invalid=&quot;true&quot;</code>) und fokussiert das erste fehlerhafte Feld.</li>
+<li><strong>Schritt 4 (Prüfung &amp; Abschluss):</strong> Zeigt sämtliche Angaben inkl. Symptomen, Ersatzfahrzeug und Richtpreis zur Kontrolle. <em>Verbindlich buchen</em> aktiviert Loading-State (<code>650 ms</code>, verhindert Doppelklick), persistiert in <code>localStorage</code> (mit Rollback bei Speicherfehler) und öffnet das Bestätigungs-Modal (<code>K06</code>).</li>
+</ol>
+<ul>
+<li><strong>Besonderheit:</strong> Ein Wechsel zwischen <strong>Variante 1 (Wizard)</strong>, <strong>Variante 2 (One-Page mit Sticky-Summary)</strong> und <strong>Variante 3 (Schnellbuchung mit Kontrollschild-Lookup &amp; Nächster-Termin-Banner)</strong> verliert <strong>keine einzige Eingabe</strong>, da <code>syncBookingInputs()</code> alle 3 Panels über ein zentrales State-Objekt (<code>booking</code>) live synchronisiert.</li>
+</ul>
+<h4>Composite Widget 2: Dynamischer Datums- &amp; Zeitslot-Picker mit Öffnungszeiten-Kopplung (<code>app.js</code>)</h4>
+<ul>
+<li><strong>Zusammensetzung:</strong> Monats-Navigation (<code>‹</code>/<code>›</code>, Vergangenheit gesperrt) + 7-Tage-Kalenderraster + dynamische Zeitslot-Liste + Empty-State-Fallback (<em>«Nächsten freien Tag wählen»</em>) + 1-Klick-Banner (<em>«Nächster freier Termin»</em>).</li>
+<li><strong>Logische Abfolge:</strong></li>
+</ul>
+<ol>
+<li>Kalendertag wird geklickt → <code>availableTimes(dateKey)</code> liest die in <code>W08</code> gepflegten Werkstatt-Öffnungszeiten des jeweiligen Wochentags.</li>
+<li>Ist der Wochentag geschlossen (z. B. Freitag nach Test-Szenario 2B!) oder der Tag ausgebucht, erscheint ein <strong>Empty State</strong> mit direktem Button <em>«Nächsten freien Tag wählen»</em> (<code>chooseNextFreeDate()</code>), der automatisch zum nächsten offenen Tag (ggf. inkl. Monatswechsel) springt und den ersten freien Slot vorselektiert.</li>
+<li>Wird die Leistung nachträglich geändert (z. B. von <em>Reifenwechsel</em> 30 Min. auf <em>Reparatur</em> 60 Min.), prüft das Widget automatisch, ob der gewählte Slot noch vor Ladenschluss endet, und setzt ungültige Zeiten sauber zurück.</li>
+</ol>
+<h4>Composite Widget 3: Werkstatt-Terminfilter &amp; Status-Workflow (<code>W02</code> / <code>W03</code> / <code>W12</code> / <code>W13</code>)</h4>
+<ul>
+<li><strong>Zusammensetzung:</strong> Freitext-Suchfeld (Kunde, E-Mail, Fahrzeug, Kontrollschild, Leistung) + Status-Dropdown (<em>Alle / Offen / Bestätigt / Abgeschlossen / Abgelehnt</em>) + sortierte Datentabelle + direkte Status-Aktionen + modale Sicherheitsabfragen.</li>
+<li><strong>Logische Abfolge:</strong> Eingabe von Suchbegriff/Status filtert sofort (<code>filteredBookings()</code>) chronologisch nach Datum &amp; Zeit → <em>Bestätigen</em> setzt <code>Offen → Bestätigt</code> inkl. Toast &amp; Benachrichtigung; destruktive/finale Übergänge (<em>Ablehnen</em> <code>W12</code>, <em>Abschliessen</em> <code>W13</code>) erzwingen stets ein <code>&lt;dialog&gt;</code> Bestätigungs-Modal mit klarer Konsequenzbeschreibung.</li>
+</ul>
+<hr>
+<h2>Teil 2 · Deliverable B4: Formular-Spezifikation &amp; Eingabeformate</h2>
+<h3>2.1 Verbindliche Regeln zur Kennzeichnung von Pflicht- und optionalen Feldern</h3>
+<ol>
+<li><strong>Formular-Legende am Anfang jedes Formulars:</strong>  </li>
+</ol>
+<p><em>«Mit Sternchen (<code></em></code>) markierte Felder sind Pflichtfelder. Alle weiteren Angaben sind freiwillig.»* (<code>.form-legend</code>).</p>
+<ol>
+<li><strong>Pflichtfeld-Markierung:</strong> Jedes Pflichtfeld trägt ein sichtbares Sternchen <code>*</code> direkt im <code>&lt;label&gt;</code> sowie das HTML-Attribut <code>required</code> (Formular nutzt <code>novalidate</code>, damit einheitliche deutsche Inline-Fehlermeldungen statt inkonsistenter Browser-Popups erscheinen).</li>
+<li><strong>Optionale Felder:</strong> Freiwillige Felder sind explizit mit <code>(optional)</code> im Label markiert (z. B. <em>Kilometerstand (optional)</em>, <em>Versicherung / Policennummer (optional)</em>). Gemäss <strong>AF-12</strong> darf die fehlende Policennummer eine Buchung niemals blockieren.</li>
+<li><strong>Selbsterklärende Formate im HiFi-Prototyp (3-Punkte-Kriterium):</strong></li>
+</ol>
+<ul>
+<li><strong>Sichtbare Labels</strong> über jedem Feld (keine Platzhalter als Label-Ersatz).</li>
+<li><strong>Konkrete Beispiel-Platzhalter</strong> (<code>z. B. ZH 123 456</code>, <code>z. B. 079 123 45 67</code>, <code>name@beispiel.ch</code>).</li>
+<li><strong>Formathinweise (<code>.field-hint</code>)</strong> direkt unter dem Eingabefeld, die auch während des Tippens sichtbar bleiben.</li>
+<li><strong>Inline-Validierung:</strong> Validiert bei <code>blur</code> (sobald ein Feld verlassen wird), aktualisiert live bei <code>input</code> (sobald ein Fehler angezeigt wird, verschwindet er sofort nach Korrektur) und prüft gesammelt bei <em>Weiter</em> / <em>Submit</em>.</li>
+<li><strong>Barrierefreie Fehlerausgabe:</strong> Fehlerhafte Inputs erhalten <code>aria-invalid=&quot;true&quot;</code> (roter Rahmen <code>--red</code>), Fehlermeldungen nutzen <code>&lt;small class=&quot;field-error&quot; role=&quot;alert&quot;&gt;</code> in verständlicher Sprache mit Korrekturbeispiel, und der Tastaturfokus springt automatisch zum ersten fehlerhaften Feld.</li>
+</ul>
+<hr>
+<h3>2.2 Vollständige Feld- &amp; Format-Spezifikation aller Formulare</h3>
+<h4>A) Buchungsformular (<code>pages/termin.html</code> – Varianten 1, 2 &amp; 3)</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>Feld</th>
+<th>HTML-Typ / Attribute</th>
+<th>Pflicht?</th>
+<th>Erwartetes Format / Regel</th>
+<th>Platzhalter &amp; Hilfetext</th>
+<th>Inline-Fehlermeldung</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Leistung</strong></td>
+<td><code>radio</code> (<code>service</code>)</td>
+<td><strong>Ja</strong></td>
+<td>1 Wert aus <code>data.services</code></td>
+<td>Karten mit Preis &amp; Dauer</td>
+<td>Toast: <em>«Bitte wählen Sie eine Leistung aus.»</em></td>
+</tr>
+<tr>
+<td><strong>Symptome</strong></td>
+<td><code>checkbox</code> (<code>symptoms</code>)</td>
+<td>Nein</td>
+<td>0–4 vordefinierte Symptome (nur bei <em>Reparatur</em>)</td>
+<td><em>«Sie müssen nicht wissen, was kaputt ist.»</em></td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>Datum &amp; Uhrzeit</strong></td>
+<td>Kalender + Slot-Buttons</td>
+<td><strong>Ja</strong></td>
+<td><code>YYYY-MM-DD</code> (≥ heute, kein Sonntag/geschlossener Tag) + freier Slot <code>HH:MM</code></td>
+<td>Legende: <em>«Vergangene Tage und Sonntage sind geschlossen.»</em></td>
+<td>Toast: <em>«Bitte wählen Sie einen verfügbaren Tag und eine Uhrzeit aus.»</em></td>
+</tr>
+<tr>
+<td><strong>Marke und Modell</strong></td>
+<td><code>text</code>, <code>required</code></td>
+<td><strong>Ja</strong></td>
+<td>2 bis 60 Zeichen (getrimmt)</td>
+<td><code>z. B. Audi A6</code> · <em>2 bis 60 Zeichen, z. B. VW Golf</em></td>
+<td><em>«Bitte geben Sie Marke und Modell Ihres Fahrzeugs ein (z. B. VW Golf).»</em></td>
+</tr>
+<tr>
+<td><strong>Kontrollschild</strong></td>
+<td><code>text</code>, <code>required</code></td>
+<td><strong>Ja</strong></td>
+<td>CH-Format: 2 Buchstaben + 2–3 Ziffern + 3 Ziffern (Regex <code>^[A-Z]{2} \d{2,3} \d{3}$</code>, wird in Grossbuchstaben gespeichert)</td>
+<td><code>z. B. ZH 123 456</code> · <em>Format: Kantonskürzel + Nummer (z. B. ZH 123 456)</em></td>
+<td><em>«Bitte geben Sie ein gültiges Kontrollschild ein (z. B. ZH 123 456).»</em></td>
+</tr>
+<tr>
+<td><strong>Kilometerstand</strong></td>
+<td><code>text</code>, <code>inputmode=&quot;numeric&quot;</code></td>
+<td>Nein</td>
+<td>Leer oder ganze Zahl 0–999 999 (mit optionalem Leerzeichen als Tausendertrenner)</td>
+<td><code>z. B. 85 000</code> · <em>Nur ganze Zahlen bis 999 999 km</em></td>
+<td><em>«Bitte geben Sie den Kilometerstand nur in ganzen Zahlen an (z. B. 85 000).»</em></td>
+</tr>
+<tr>
+<td><strong>Versicherung / Policennummer</strong></td>
+<td><code>text</code></td>
+<td>Nein</td>
+<td>Freitext, blockiert nie (<code>AF-12</code>)</td>
+<td><code>Kann später nachgereicht werden</code> · <em>Freiwillig – blockiert die Buchung nicht</em></td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>Vorname</strong></td>
+<td><code>text</code>, <code>autocomplete=&quot;given-name&quot;</code>, <code>required</code></td>
+<td><strong>Ja</strong></td>
+<td>Mind. 2 Buchstaben (inkl. Umlaute, Leerzeichen &amp; Bindestrich, Unicode <code>\p{L}</code>)</td>
+<td><code>z. B. Luca</code></td>
+<td><em>«Bitte geben Sie Ihren Vornamen ein.»</em></td>
+</tr>
+<tr>
+<td><strong>Nachname</strong></td>
+<td><code>text</code>, <code>autocomplete=&quot;family-name&quot;</code>, <code>required</code></td>
+<td><strong>Ja</strong></td>
+<td>Mind. 2 Buchstaben (inkl. Umlaute, Leerzeichen &amp; Bindestrich, Unicode <code>\p{L}</code>)</td>
+<td><code>z. B. Meier</code></td>
+<td><em>«Bitte geben Sie Ihren Nachnamen ein.»</em></td>
+</tr>
+<tr>
+<td><strong>E-Mail</strong></td>
+<td><code>email</code>, <code>autocomplete=&quot;email&quot;</code>, <code>required</code></td>
+<td><strong>Ja</strong></td>
+<td>Gültige E-Mail-Adresse (<code>local@domain.tld</code>, TLD mind. 2 Zeichen)</td>
+<td><code>name@beispiel.ch</code> · <em>Für Ihre Terminbestätigung</em></td>
+<td><em>«Bitte geben Sie eine gültige E-Mail-Adresse ein (z. B. name@beispiel.ch).»</em></td>
+</tr>
+<tr>
+<td><strong>Telefon</strong></td>
+<td><code>tel</code>, <code>autocomplete=&quot;tel&quot;</code>, <code>required</code></td>
+<td><strong>Ja</strong></td>
+<td>Mindestens 10 Ziffern (CH-Format flexibel mit Leerzeichen/<code>+41</code>)</td>
+<td><code>z. B. 079 123 45 67</code> · <em>Schweizer Nummer mit Vorwahl (mind. 10 Ziffern)</em></td>
+<td><em>«Bitte geben Sie eine gültige Telefonnummer für Rückfragen an (z. B. 079 123 45 67).»</em></td>
+</tr>
+<tr>
+<td><strong>Ersatzfahrzeug</strong></td>
+<td><code>checkbox</code> (<code>replacementCar</code>)</td>
+<td>Nein</td>
+<td>Boolean (<code>true</code>/<code>false</code>)</td>
+<td><em>«Wir klären die Verfügbarkeit vor Ihrem Termin ab und geben Ihnen Bescheid.»</em></td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>Bemerkung</strong></td>
+<td><code>textarea</code>, <code>maxlength=&quot;501&quot;</code></td>
+<td>Nein</td>
+<td>Maximal 500 Zeichen + Live-Zähler <code>0 / 500</code></td>
+<td><em>Optional: Abholwunsch oder Besonderheiten</em></td>
+<td><em>«Ihre Bemerkung darf maximal 500 Zeichen lang sein.»</em></td>
+</tr>
+<tr>
+<td><strong>Foto / Dokument</strong></td>
+<td><code>file</code>, <code>accept=&quot;.jpg,.jpeg,.png,.pdf&quot;</code></td>
+<td>Nein</td>
+<td>Dateityp <code>.jpg</code>, <code>.jpeg</code>, <code>.png</code>, <code>.pdf</code> und Dateigrösse ≤ 10 MB</td>
+<td><em>(optional, JPG, PNG oder PDF bis 10 MB)</em></td>
+<td><em>«Datei nicht unterstützt oder zu gross. Bitte laden Sie JPG, PNG oder PDF bis max. 10 MB hoch.»</em></td>
+</tr>
+<tr>
+<td><strong>AGB &amp; Datenschutz</strong></td>
+<td><code>checkbox</code> (<code>terms</code>)</td>
+<td><strong>Ja</strong></td>
+<td>Muss angehakt sein (<code>true</code>)</td>
+<td>Verlinkt direkt auf <code>index.html#agb</code> &amp; <code>#datenschutz</code></td>
+<td><em>«Bitte akzeptieren Sie die AGB und Datenschutzerklärung, um verbindlich zu buchen.»</em></td>
+</tr>
+</tbody></table></div>
+<h4>B) Weitere Formulare (Login, Profil <code>K14</code>, Rückruf, Verschieben &amp; Werkstatt <code>W04/W07/W08/W11</code>)</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>Formular / Screen</th>
+<th>Feld(er)</th>
+<th>Pflicht?</th>
+<th>Format / Regel</th>
+<th>Fehlermeldung / Feedback</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Login / Registrierung / Reset</strong> (<code>pages/login.html</code>)</td>
+<td>E-Mail, Passwort, Passwort wiederholen (nur Registrierung)</td>
+<td>Ja</td>
+<td>Gültige E-Mail; Passwort ≥ 8 Zeichen; bei Registrierung identische Passwörter &amp; keine doppelte E-Mail</td>
+<td>Inline pro Feld + allgemeines Feedback mit Hinweis <em>«Sie können auch ohne Konto buchen.»</em></td>
+</tr>
+<tr>
+<td><strong>Kundenprofil <code>K14</code></strong> (<code>pages/termine.html</code>)</td>
+<td>Vorname, Nachname, E-Mail, Telefon, Neues Passwort (optional), Benachrichtigungen</td>
+<td>E-Mail Ja; Passwort optional</td>
+<td>Gültige E-Mail (Duplikatprüfung); neues Passwort wenn ausgefüllt ≥ 8 Zeichen</td>
+<td>Inline-Fehler bei Passwort; Toast bei E-Mail/Duplikat oder Erfolg</td>
+</tr>
+<tr>
+<td><strong>Rückruf-Formular</strong> (<code>index.html#kontakt</code>)</td>
+<td>Ihr Name, Telefonnummer</td>
+<td>Ja</td>
+<td>Name ≥ 2 Zeichen; Telefon ≥ 10 Ziffern</td>
+<td>Inline-Fehler pro Feld; Erfolg speichert Meldung in <code>W09</code> + grüner Toast</td>
+</tr>
+<tr>
+<td><strong>Termin verschieben <code>K03</code></strong> (<code>pages/termine.html</code> Modal)</td>
+<td>Neues Datum (<code>date</code>), Neue Uhrzeit (<code>select</code>)</td>
+<td>Ja</td>
+<td>Datum ≥ heute, kein Sonntag; Uhrzeit aus verfügbaren Slots</td>
+<td>Inline-Fehler <em>«Sonntags ist die Werkstatt geschlossen...»</em> / grüner Toast</td>
+</tr>
+<tr>
+<td><strong>Termin bearbeiten / neu <code>W04/W11</code></strong> (<code>pages/termine.html</code>)</td>
+<td>Datum (<code>date</code>), Startzeit (<code>time</code>), Endzeit (<code>time</code>), Status (<code>select</code>)</td>
+<td>Ja</td>
+<td>Datum ≥ heute; Zeiten <code>HH:MM</code>; <strong>Endzeit &gt; Startzeit</strong></td>
+<td>Inline-Fehler <em>«Die Endzeit muss nach der Startzeit liegen.»</em></td>
+</tr>
+<tr>
+<td><strong>Öffnungszeiten <code>W08</code></strong> (<code>pages/termine.html</code>)</td>
+<td>Pro Wochentag (Mo–So): Start (<code>time</code>), Ende (<code>time</code>), <em>Geschlossen</em> (<code>checkbox</code>)</td>
+<td>Wenn offen: Ja</td>
+<td>Wenn nicht geschlossen: gültige <code>HH:MM</code>-Zeiten &amp; <strong>Ende &gt; Beginn</strong></td>
+<td>Zeilen-Inline-Fehler pro Wochentag; Erfolg: grüner Toast &amp; sofortige Wirkung im Buchungskalender</td>
+</tr>
+<tr>
+<td><strong>Leistungen <code>W07</code></strong> (<code>pages/termine.html</code>)</td>
+<td>Name, Preis, Dauer (bestehend &amp; neu)</td>
+<td>Alle 3 zusammen</td>
+<td>Keine leeren Teilangaben bei bestehenden oder neuen Leistungen</td>
+<td>Roter Toast bei unvollständigen Angaben; grüner Toast bei Speicherung</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2>Teil 3 · Hilfe- &amp; Feedback-Konzept (C2)</h2>
+<p>Das Hilfe- und Feedback-Konzept orientiert sich an den Interviews (<code>I1–I3</code>: Angst vor Fehlbedienung bei älteren Nutzenden, Wunsch nach klarer Bestätigung und persönlichem Kontakt) sowie an den 10 Usability-Heuristiken (Sichtbarkeit des Systemstatus, Fehlervermeidung, Hilfe bei Fehlerbehebung).</p>
+<h3>3.1 Präventive Hilfe (Fehler verhindern, bevor sie entstehen)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Massnahme</th>
+<th>Umsetzung im HiFi-Prototyp</th>
+<th>Nutzen</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Klare Erwartungssteuerung</strong></td>
+<td>Formular-Legende (<code>*</code> = Pflicht), <code>(optional)</code>-Labels, Format-Beispiele unter Eingabefeldern (<code>.field-hint</code>), Live-Zeichenzähler (<code>0 / 500</code>).</td>
+<td>Nutzende wissen vor dem Tippen genau, welches Format erwartet wird.</td>
+</tr>
+<tr>
+<td><strong>Ungültige Optionen sperren</strong></td>
+<td>Vergangene Tage, Sonntage und geschlossene Wochentage (<code>W08</code>) sind im Kalender <code>disabled</code>; belegte Zeitslots sind <code>disabled</code> und durchgestrichen.</td>
+<td>Verhindert Buchungsfehler und ungültige Termine bereits in der Auswahl.</td>
+</tr>
+<tr>
+<td><strong>Kontextuelle Erklärungstexte</strong></td>
+<td><em>«Sie müssen nicht wissen, was kaputt ist»</em> bei Reparatur-Symptomen; <em>«Gut zu wissen: 24h kostenlos umbuchen/absagen»</em>; Erklärungsbanner in <code>W06</code> (<em>keine Live-Hallenbelegung</em>); transparenter Einzelstandort-Hinweis Zürich; Demo-Hinweise bei lokalen Funktionen.</td>
+<td>Baut Unsicherheit ab und verhindert Fehlinterpretationen (wie <code>P1</code> aus <code>UT1</code>).</td>
+</tr>
+<tr>
+<td><strong>Prüfseite vor Verbindlichkeit</strong></td>
+<td>Schritt 4 (Wizard) bzw. Sticky Live-Zusammenfassung (Variante 2) zeigt alle Angaben vor dem Absenden.</td>
+<td>Erlaubt Korrektur vor dem verbindlichen Klick (Fehlertoleranz).</td>
+</tr>
+</tbody></table></div>
+<h3>3.2 Aktive Hilfe &amp; Barrierefreiheit</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Hilfekanal</th>
+<th>Wo erreichbar?</th>
+<th>Funktion</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Persönlicher Telefonkontakt (<code>AF-10</code>)</strong></td>
+<td>Startseite Hero (<code>044 123 45 67</code>), Kontakt-Sektion, Buchungs-Info-Box, Login-Fusszeile, Footer aller Seiten, Werkstatt-Hilfe <code>W15</code></td>
+<td>Ein Klick (<code>tel:+41441234567</code>) verbindet direkt telefonisch – entscheidend für <strong>Margrit</strong> und komplexe Rückfragen.</td>
+</tr>
+<tr>
+<td><strong>Rückruf anfragen (<code>AF-10</code>)</strong></td>
+<td>Startseite <code>#kontakt</code> (<code>index.html</code>)</td>
+<td>Niederschwellige Alternative zum eigenen Anruf; landet direkt als Benachrichtigung im Werkstattbereich (<code>W09</code>).</td>
+</tr>
+<tr>
+<td><strong>Globale Lesehilfe (<code>A+</code>, <code>US8</code>)</strong></td>
+<td>Sticky-Header auf <strong>allen</strong> Seiten (<code>index.html</code>, <code>termin.html</code>, <code>termine.html</code>, <code>login.html</code>)</td>
+<td>3 Schriftgrössen (<code>A</code>, <code>A+</code> 115 %, <code>A++</code> 130 %), Hoher Kontrast (AAA-Borders &amp; dunkleres Blau), Vorlesefunktion via <code>speechSynthesis</code> (<code>de-CH</code>) mit visueller Hervorhebung (<code>.rd-now</code>).</td>
+</tr>
+<tr>
+<td><strong>Tastatur- &amp; Screenreader-Unterstützung</strong></td>
+<td>Gesamte Anwendung</td>
+<td>Skip-Link (<em>«Zum Inhalt springen»</em>), konsistentes <code>:focus-visible</code>, ARIA-Rollen (<code>role=&quot;tablist&quot;</code>, <code>role=&quot;alert&quot;</code>, <code>aria-live=&quot;polite&quot;</code>, <code>aria-pressed</code>, <code>aria-expanded</code>), Respektieren von <code>prefers-reduced-motion</code>.</td>
+</tr>
+<tr>
+<td><strong>Werkstatt-Hilfe (<code>W15</code>)</strong></td>
+<td>Werkstatt-Navigation (<code>pages/termine.html#workshop</code>)</td>
+<td>Kontakt, Erklärung des Ablehnungs-Workflows, Einzelstandort-Hinweis und <strong>«Demo zurücksetzen»</strong>-Button für Usability-Tests.</td>
+</tr>
+</tbody></table></div>
+<h3>3.3 System-Feedback-Matrix</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Situation / Ereignis</th>
+<th>Feedback-Typ</th>
+<th>Konkrete Umsetzung im HiFi</th>
+<th>Verhalten &amp; Dauer</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Auswahl / Interaktion</strong></td>
+<td>Sofortiges Mikro-Feedback</td>
+<td>Blauer Rahmen + <code>✓</code> bei Service-Card, aktiver Chip-Zustand, blauer Kalendertag, Fortschrittsbalken im Stepper (<code>width</code> Transition).</td>
+<td>Sofort (&lt; 100 ms), ohne Unterbrechung.</td>
+</tr>
+<tr>
+<td><strong>Buchung wird übermittelt</strong></td>
+<td>Lade-Feedback (Loading-State)</td>
+<td>Submit-Button zeigt Spinner (<code>.is-loading</code>, <code>aria-busy=&quot;true&quot;</code>), alle Submit- und Varianten-Buttons temporär <code>disabled</code>.</td>
+<td>650 ms; verhindert versehentliche Doppelbuchungen.</td>
+</tr>
+<tr>
+<td><strong>Validierungsfehler</strong></td>
+<td>Inline-Fehler + Fokus-Sprung</td>
+<td>Roter Rahmen (<code>aria-invalid=&quot;true&quot;</code>), erklärender Text mit Beispiel (<code>.field-error</code>, <code>role=&quot;alert&quot;</code>), Scroll &amp; Fokus auf erstes fehlerhaftes Feld.</td>
+<td>Bleibt bis zur Korrektur; verschwindet live beim Tippen (<code>input</code>).</td>
+</tr>
+<tr>
+<td><strong>Aktion erfolgreich / Systemfehler</strong></td>
+<td>Toast-Benachrichtigung</td>
+<td><code>#toast-region</code> unten rechts (<code>role=&quot;status&quot;</code> bzw. <code>role=&quot;alert&quot;</code>), grün (<code>.is-success</code>) oder rot (<code>.is-error</code>).</td>
+<td>4.2 Sekunden automatisch ausgeblendet; blockiert nicht.</td>
+</tr>
+<tr>
+<td><strong>Verbindlicher Abschluss</strong></td>
+<td>Bestätigungs-Modal (<code>&lt;dialog&gt;</code>)</td>
+<td><code>#confirmation-modal</code> (<code>K06</code>) mit grünem Häkchen, Bestätigungstext und übersichtlicher Zusammenfassung (Leistung, Symptome, Termin, Fahrzeug, Ersatzfahrzeug).</td>
+<td>Bleibt offen, bis Nutzer bewusst <em>Fertig</em> / <code>×</code> / <code>Esc</code> wählt.</td>
+</tr>
+<tr>
+<td><strong>Destruktive / kritische Aktion</strong></td>
+<td>Modale Sicherheitsabfrage</td>
+<td><code>#action-modal</code> vor <em>Termin ablehnen (<code>W12</code>)</em>, <em>Termin abschliessen (<code>W13</code>)</em> und <em>Termin absagen (<code>K08</code>)</em> mit expliziter Konsequenz-Info und <em>Abbrechen</em>-Button.</td>
+<td>Aktion wird erst nach bewusster Zweitbestätigung ausgeführt.</td>
+</tr>
+<tr>
+<td><strong>Leere Ansicht / Ausgebuchter Tag</strong></td>
+<td>Hilfreicher Empty State</td>
+<td>Gestrichelte Box (<code>.empty-state</code>) mit verständlicher Erklärung + direktem Handlungs-CTA (z. B. <em>«Nächsten freien Tag wählen»</em> oder <em>«Termin buchen»</em>).</td>
+<td>Führt Nutzende sofort aus Sackgassen heraus.</td>
+</tr>
+</tbody></table></div>
+    <footer class="doc-foot"><span>Studio EngineFans · Projekt OnlyCars · Milestone M3</span><span>14. Dezember 2026</span></footer>
+  </main>
+</body>
+</html>

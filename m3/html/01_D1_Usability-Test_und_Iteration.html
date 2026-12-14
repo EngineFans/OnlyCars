@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D1: Usability-Test &amp; Iteration · Studio EngineFans M3</title>
+  <style>
+:root {
+  --ink: #1d1d1f;
+  --muted: #55585f;
+  --green: #185c37;
+  --green-soft: #eef5f1;
+  --blue: #005bb5;
+  --line: #d4d8dd;
+  --diff: #fff2a6;
+  --todo: #fde8e8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: var(--ink);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.page {
+  max-width: 960px;
+  margin: 24px auto;
+  padding: 40px 48px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 6%);
+}
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.top-nav a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.top-nav a.active, .top-nav a:hover { background: var(--green); color: #fff; }
+h1 { margin: 0 0 12px; color: var(--green); font-size: 26px; line-height: 1.2; }
+h2 { margin: 28px 0 10px; padding-bottom: 5px; border-bottom: 2px solid var(--green-soft); color: var(--green); font-size: 19px; }
+h3 { margin: 20px 0 8px; color: var(--ink); font-size: 15.5px; }
+h4 { margin: 16px 0 6px; color: var(--blue); font-size: 14.5px; }
+p { margin: 8px 0 12px; }
+ul, ol { margin: 6px 0 14px; padding-left: 22px; }
+li { margin-bottom: 5px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { padding: 1px 5px; border-radius: 4px; background: #f0f2f5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+pre { padding: 14px 16px; border-radius: 8px; background: #f6f8fa; border: 1px solid var(--line); overflow-x: auto; font-size: 12.5px; line-height: 1.45; }
+pre code { padding: 0; background: none; }
+.table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 8px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--green-soft); color: #123c25; font-weight: 700; }
+tr.row-changed td { background: #fffbe0; }
+li.item-changed { background: #fffbe0; padding: 4px 8px; border-radius: 6px; list-style-position: inside; }
+mark.diff-badge { background: var(--diff); color: #5c4300; padding: 1px 5px; border-radius: 4px; font-weight: 700; font-size: 0.85em; }
+.todo-fill { background: var(--todo); color: #9b1c1c; padding: 1px 5px; border-radius: 4px; font-weight: 600; font-style: normal; }
+.callout { padding: 12px 16px; border-left: 4px solid var(--green); background: var(--green-soft); border-radius: 6px; margin: 14px 0; font-size: 14px; }
+.gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 14px; }
+.gallery figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: #fafbfc; break-inside: avoid; }
+.gallery img { width: 100%; height: 220px; object-fit: contain; background: #fff; border-radius: 4px; }
+.gallery figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); text-align: center; }
+footer.doc-foot { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; }
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .page { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+  .top-nav { display: none; }
+  h2, h3 { break-after: avoid; }
+  tr, figure, .callout { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="page">
+    <nav class="top-nav"><a href="index.html">Übersicht</a><a href="01_D1_Usability-Test_und_Iteration.html" class="active">D1: Usability-Test &amp; Iteration</a><a href="02_Analyse-Dossier_M3_Aktualisiert.html">Aktualisiertes Analyse-Dossier M3</a><a href="03_Spezifikation_Control-Mapping_Formulare_Hilfe.html">Spezifikation: C1, B4 &amp; C2</a><a href="04_HiFi-Grundgeruest_Spike-Liste_und_KI-Notiz.html">HiFi-Grundgerüst, Spike-Liste &amp; KI-Notiz</a></nav>
+    <h1>Deliverable D1: Usability-Test, Messwerte &amp; Iteration</h1>
+<p><strong>Studio EngineFans</strong> · Projekt <strong>OnlyCars</strong> (Werkstatt-App für Kunden und Werkstatt)<br><strong>Team &amp; Rollen:</strong> Felix (Moderation) · Gregory (Protokoll &amp; Schreiben) · Demian (Zeitmessung &amp; Klick-Zählung)<br><strong>Milestone:</strong> M3 – Testprotokoll &amp; Spezifikation · <strong>Datum:</strong> 14. Dezember 2026<br><strong>Getestete Prototypen:</strong></p>
+<ul>
+<li><strong>Testrunde 1 (Mid-Fi):</strong> Klickbarer Prototyp <code>OnlyCars-Prototyp-Farbe.html</code> (Screens <code>K01</code>–<code>K13</code>, <code>W00</code>–<code>W15</code>)  </li>
+<li><strong>Testrunde 2 (HiFi-Wiederholung):</strong> HiFi-Grundgerüst (<code>index.html</code>, <code>pages/termin.html</code>, <code>pages/termine.html</code>, <code>pages/login.html</code>)</li>
+</ul>
+<hr>
+<h2>1. Testplanung: Ziele, Messwerte &amp; Rollen</h2>
+<p>Der Usability-Test prüft sowohl die <strong>Benutzerfreundlichkeit</strong> (Verständlichkeit, Orientierung, Fehlervermeidung) als auch die <strong>Business-Effizienz</strong> (Durchlaufzeit, Klickanzahl, Selbstbedienungsrate ohne telefonische Rückfragen).</p>
+<h3>1.1 Rollenverteilung im Test</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Rolle</th>
+<th>Zuständigkeit</th>
+<th>Besetzung</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Moderation</strong></td>
+<td>Begrüssung, Aufgaben vorlesen, Thinking-Aloud begleiten, keine Lösungshilfen geben</td>
+<td>Felix</td>
+</tr>
+<tr>
+<td><strong>Protokollführung</strong></td>
+<td>Beobachtungen, Zitate, Stolpersteine und Probleme pro Screen festhalten</td>
+<td>Gregory</td>
+</tr>
+<tr>
+<td><strong>Zeit- &amp; Klickmessung</strong></td>
+<td>Stoppuhr pro Flow, Klicks zählen, Abbrüche und Hilfe-Impulse erfassen</td>
+<td>Demian</td>
+</tr>
+<tr>
+<td><strong>Testperson Runde 1 (Mid-Fi)</strong></td>
+<td>Externe Testperson aus Fremdteam (unvoreingenommen)</td>
+<td><span class="todo-fill">[Name / Fremdteam eintragen]</span></td>
+</tr>
+<tr>
+<td><strong>Testperson Runde 2 (HiFi)</strong></td>
+<td>Externe Testperson aus Fremdteam (Wiederholung nach Iteration)</td>
+<td><span class="todo-fill">[Name / Fremdteam eintragen]</span></td>
+</tr>
+</tbody></table></div>
+<h3>1.2 Festgelegte Messwerte &amp; Quantitative Ziele</h3>
+<p>Die Zielwerte leiten sich direkt aus den Anforderungen und User Stories des Analyse-Dossiers ab (insbesondere <strong>US2</strong>: Buchung in unter 2 Minuten ohne Konto, <strong>US6/US7</strong>: effiziente Werkstattplanung).</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Messwert</th>
+<th>Beschreibung</th>
+<th>Ziel Kunden-Flow (1A + 1B)</th>
+<th>Ziel Werkstatt-Flow (2A + 2B)</th>
+<th>Business-Effizienz-Bezug</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Aufgabenzeit</strong></td>
+<td>Dauer vom Start bis zum Erreichen des Ziels</td>
+<td>1A ≤ 2:00 Min. / Gesamt ≤ 3:30 Min.</td>
+<td>2A ≤ 0:45 Min. / Gesamt ≤ 2:30 Min.</td>
+<td>Schnelle Online-Buchung reduziert Telefonanrufe</td>
+</tr>
+<tr>
+<td><strong>Klicks</strong></td>
+<td>Anzahl Klicks/Taps bis zur Zielerreichung</td>
+<td>1A ≤ 10 Klicks / Gesamt ≤ 14 Klicks</td>
+<td>Gesamt ≤ 10 Klicks</td>
+<td>Minimaler Aufwand verhindert Abbrüche</td>
+</tr>
+<tr>
+<td><strong>Fehler / Stolpersteine</strong></td>
+<td>Fehlklicks, falsche Screen-Wahl, Missverständnisse</td>
+<td>0 kritische Fehler, ≤ 1 leichter Stolperstein</td>
+<td>0 kritische Fehler, ≤ 1 leichter Stolperstein</td>
+<td>Hohe Erst-Erfolgsquote ohne Rückfragen</td>
+</tr>
+<tr>
+<td><strong>Hilfe nötig (Ja/Nein)</strong></td>
+<td>Musste die Moderation eingreifen?</td>
+<td>Nein</td>
+<td>Nein</td>
+<td>Echte Self-Service-Fähigkeit</td>
+</tr>
+<tr>
+<td><strong>Abbruchquote</strong></td>
+<td>Anteil abgebrochener Aufgaben</td>
+<td>0 %</td>
+<td>0 %</td>
+<td>Kein Verlust potenzieller Buchungen</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2>2. Testszenarien (Aufgaben &amp; Erfolgskriterien)</h2>
+<h3>Test 1: Kunden-Flow (Termin buchen &amp; verschieben)</h3>
+<ul>
+<li><strong>Szenario 1A (Buchung):</strong>  </li>
+</ul>
+<p><em>«Du hast noch Sommerreifen montiert und es ist bereits Winter. Du möchtest online einen Reifenwechsel bei OnlyCars buchen.»</em></p>
+<ul>
+<li><strong>Startpunkt:</strong> Startseite (<code>K01</code> / <code>index.html</code>)</li>
+<li><strong>Ziel:</strong> Buchungsbestätigung erreicht (<code>K06</code> / Bestätigungs-Modal in <code>pages/termin.html</code>)</li>
+<li><strong>Erfolgskriterium:</strong> Leistung <em>Reifenwechsel</em> gewählt, freies Datum und Uhrzeit selektiert, Fahrzeug-/Kontaktdaten geprüft und Buchung verbindlich abgeschlossen.</li>
+</ul>
+<ul>
+<li><strong>Szenario 1B (Verschiebung):</strong>  </li>
+</ul>
+<p><em>«Du hast am 08. Dezember einen wichtigen Arzttermin und musst deinen bestehenden Werkstatttermin verschieben.»</em></p>
+<ul>
+<li><strong>Startpunkt:</strong> Startseite (<code>K01</code>) bzw. Kundenbereich (<code>K08</code> / <code>pages/termine.html#customer</code>)</li>
+<li><strong>Ziel:</strong> Terminverschiebung angestossen und gespeichert (<code>K03</code> über <em>Meine Termine</em> / Verschieben-Modal im HiFi)</li>
+<li><strong>Erfolgskriterium:</strong> Betroffenen Termin unter <em>Meine Termine</em> gefunden und den Verschieben-Prozess gestartet bzw. neuen Termin gespeichert.</li>
+</ul>
+<h3>Test 2: Werkstatt-Flow (Mitarbeitende)</h3>
+<ul>
+<li><strong>Szenario 2A (Termin bestätigen):</strong>  </li>
+</ul>
+<p><em>«Du bist Mitarbeitender bei OnlyCars und musst den nächsten offenen Kundentermin bestätigen.»</em></p>
+<ul>
+<li><strong>Startpunkt:</strong> Login Werkstatt (<code>W00</code> / <code>pages/login.html?role=staff</code>) → Dashboard (<code>W01</code>)</li>
+<li><strong>Ziel:</strong> Terminstatus auf <em>Bestätigt</em> gesetzt (<code>W04</code> / Bestätigen-Aktion in <code>W01</code>/<code>W02</code>/<code>W03</code>)</li>
+<li><strong>Erfolgskriterium:</strong> Nächsten offenen Termin (<em>Marko Lück, 09:00 Uhr</em>) geöffnet und erfolgreich bestätigt.</li>
+</ul>
+<ul>
+<li><strong>Szenario 2B (Öffnungszeiten / Schliessung):</strong>  </li>
+</ul>
+<p><em>«Ein Mitarbeitender heiratet am Freitag und die ganze Werkstatt bleibt geschlossen. Passe die Öffnungszeiten entsprechend an.»</em></p>
+<ul>
+<li><strong>Startpunkt:</strong> Werkstattbereich (<code>W01</code> / <code>W04</code>)</li>
+<li><strong>Ziel:</strong> Freitag geschlossen bzw. Ausnahme eingetragen und gespeichert (<code>W08</code>)</li>
+<li><strong>Erfolgskriterium:</strong> Menüpunkt <em>Öffnungszeiten</em> gefunden, Freitag deaktiviert (Checkbox <em>Geschlossen</em>) und Änderung gespeichert.</li>
+</ul>
+<hr>
+<h2>3. Testprotokolle Runde 1 (Mid-Fi-Prototyp <code>OnlyCars-Prototyp-Farbe.html</code>)</h2>
+<h3>Protokoll Testrunde 1A/1B – Kunden-Flow</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Kriterium</th>
+<th>Messwert / Ergebnis</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Testobjekt</strong></td>
+<td><code>OnlyCars-Prototyp-Farbe.html</code> (Screens <code>K01</code>–<code>K13</code>)</td>
+</tr>
+<tr>
+<td><strong>Testperson</strong></td>
+<td>Fremdteam-Testperson <em>(Kürzel/Name ergänzen)</em></td>
+</tr>
+<tr>
+<td><strong>Gesamtzeit (1A + 1B)</strong></td>
+<td><strong>05:20 Min.</strong> <em>(inkl. freiem Erkunden weiterer Bereiche)</em></td>
+</tr>
+<tr>
+<td><strong>Klicks</strong></td>
+<td><strong>14 Klicks</strong> <em>(inkl. explorativem Klicken über den eigentlichen Auftrag hinaus)</em></td>
+</tr>
+<tr>
+<td><strong>Fehler / Stolpersteine</strong></td>
+<td>0 Blocker; 1 Erwartungsabweichung (fehlende Einstellungen im Kundenprofil)</td>
+</tr>
+<tr>
+<td><strong>Hilfe nötig</strong></td>
+<td><strong>Nein</strong></td>
+</tr>
+<tr>
+<td><strong>Abbruchquote</strong></td>
+<td><strong>0 %</strong> (beide Aufgaben erfolgreich abgeschlossen)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Beobachtungen &amp; Feedback:</strong></p>
+<ul>
+<li>Die Benutzeroberfläche wurde als sehr intuitiv, ruhig und übersichtlich beschrieben.</li>
+<li>Die Testperson fand die Buchung und <em>Meine Termine</em> ohne Zögern und erkundete aus eigenem Interesse zusätzliche Bereiche (daher 14 Klicks und 05:20 Min. Gesamtdauer).</li>
+<li><strong>Vermisste Funktion:</strong> Allgemeine <em>Einstellungen</em> im Kundenprofil fehlten. Die Testperson merkte an, dass zwar unklar sei, wofür genau sie im MVP benötigt würden, sie diese aber aus Gewohnheit von anderen Web-Apps unter <em>Mein Profil</em> erwarte.</li>
+</ul>
+<hr>
+<h3>Protokoll Testrunde 2A/2B – Werkstatt-Flow</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Kriterium</th>
+<th>Messwert / Ergebnis</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Testobjekt</strong></td>
+<td><code>OnlyCars-Prototyp-Farbe.html</code> (Screens <code>W00</code>–<code>W15</code>)</td>
+</tr>
+<tr>
+<td><strong>Testperson</strong></td>
+<td>Fremdteam-Testperson <em>(Kürzel/Name ergänzen)</em></td>
+</tr>
+<tr>
+<td><strong>Gesamtzeit (2A + 2B)</strong></td>
+<td><strong>05:20 Min.</strong></td>
+</tr>
+<tr>
+<td><strong>Klicks</strong></td>
+<td><strong>9 Klicks</strong> <em>(direkter, effizienter Durchlauf)</em></td>
+</tr>
+<tr>
+<td><strong>Fehler / Stolpersteine</strong></td>
+<td>0 Blocker; 1 mittleres Verständnisproblem bei <code>W06</code> (Fahrzeuge)</td>
+</tr>
+<tr>
+<td><strong>Hilfe nötig</strong></td>
+<td><strong>Nein</strong></td>
+</tr>
+<tr>
+<td><strong>Abbruchquote</strong></td>
+<td><strong>0 %</strong> (beide Aufgaben erfolgreich abgeschlossen)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Beobachtungen &amp; Feedback:</strong></p>
+<ul>
+<li>Ablauf und Oberfläche wurden ebenfalls als sehr intuitiv und klar strukturiert bewertet.</li>
+<li><strong>Verwirrung unter «Fahrzeuge» (<code>W06</code>):</strong> Die Testperson nahm an, die dort gelisteten Fahrzeuge befänden sich <em>aktuell physisch in der Werkstatt / auf dem Hof</em>. Tatsächlich handelt es sich jedoch um die Kundenfahrzeug-Stammdatenbank (damit Mitarbeitende vorab wissen, welches Fahrzeug zum Termin erscheint).</li>
+<li><strong>Wunsch / Idee:</strong> Unterstützung für mehrere Garagen / Standorte wurde angesprochen.</li>
+</ul>
+<hr>
+<h2>4. Auswertung &amp; Probleme nach Schweregrad</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Nr.</th>
+<th>Schweregrad</th>
+<th>Problem / Erkenntnis</th>
+<th>Betroffener Screen</th>
+<th>Einordnung &amp; Business-Auswirkung</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>P1</strong></td>
+<td><strong>Mittel (Verständnis)</strong></td>
+<td>Unklare Bedeutung der Fahrzeugliste: Mitarbeitende interpretieren Fahrzeuge als <em>«aktuell auf dem Hof / in der Halle»</em> statt als gespeicherte Kundenfahrzeuge.</td>
+<td><code>W06</code> (Werkstatt · Fahrzeuge)</td>
+<td>Kann im Werkstattalltag zu Fehlannahmen über belegte Hebebühnen führen; durch präzises Wording, Einleitungstext und Spalte <em>Nächster Termin</em> schnell lösbar.</td>
+</tr>
+<tr>
+<td><strong>P2</strong></td>
+<td><strong>Gering (Erwartung)</strong></td>
+<td>Fehlende Einstellungen im Kundenbereich: Nutzende erwarten nach dem Login unter <em>Mein Profil</em> einen Bereich für Kontodaten, Passwort und Benachrichtigungen.</td>
+<td><code>K07</code> / Navigation Kunde</td>
+<td>Typisches Mental Model von Web-Apps; im Mid-Fi führte <em>Mein Profil</em> immer zurück zum Login (<code>K07</code>).</td>
+</tr>
+<tr>
+<td><strong>P3</strong></td>
+<td><strong>Gering / Idee (Scope)</strong></td>
+<td>Wunsch nach Standortwahl bzw. Verwaltung mehrerer Filialen/Garagen.</td>
+<td><code>K01</code> / <code>W01</code> (Gesamtsystem)</td>
+<td>Sinnvoller Ausbauwunsch für V2, jedoch bewusst Out-of-Scope für den aktuellen MVP-Einzelstandort Zürich.</td>
+</tr>
+<tr>
+<td><strong>P4</strong></td>
+<td><strong>Effizienz (Beobachtung)</strong></td>
+<td>Gesamtdauer im Kunden-Flow betrug 05:20 Min. (Ziel Buchung ≤ 2:00 Min.), u. a. wegen explorativem Klicken; im HiFi zusätzlich gezielt reine Aufgabenzeit pro Teilszenario (1A / 1B getrennt) messen.</td>
+<td><code>K01</code>–<code>K06</code></td>
+<td>Ermöglicht im HiFi-Re-Test einen präzisen Business-Effizienz-Vergleich gegen das 2-Minuten-Ziel (US2).</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2>5. Auswirkungen auf Dossier &amp; Konkrete Iteration (B3)</h2>
+<p>Alle Erkenntnisse aus Testrunde 1 wurden direkt ins Analyse-Dossier (M3-Update) und ins HiFi-Grundgerüst überführt:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Bereich</th>
+<th>Konkrete Änderung / Iteration</th>
+<th>Umsetzung im HiFi-Prototyp (<code>index.html</code>, <code>pages/</code>, <code>app.js</code>)</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Personas (A1)</strong></td>
+<td>Bestehende Personas bestätigt (0 % Abbruch). Bei <strong>Daniel Berisha</strong> ergänzt: schlägt vor dem Termin Fahrzeugstammdaten &amp; Kontrollschild nach (klare Trennung von Live-Hallenbelegung).</td>
+<td><code>W06</code> zeigt Kundenfahrzeug-Stammdaten inkl. Kontrollschild, Kilometerstand und <em>Nächster Termin</em>.</td>
+</tr>
+<tr>
+<td><strong>User Stories (A4)</strong></td>
+<td>Bestehende US1–US8 bestätigt. <strong>Neue User Story US9</strong> ergänzt (Kontoeinstellungen für registrierte Kunden). <strong>Multi-Standort-Verwaltung</strong> im Backlog als Future-Scope (Won&#x27;t / V2) dokumentiert.</td>
+<td><code>K14 · US9</code> als Tab <em>Profil &amp; Einstellungen</em> in <code>pages/termine.html</code> umgesetzt.</td>
+</tr>
+<tr>
+<td><strong>Struktur / IA (A5)</strong></td>
+<td>Im Kundenbereich getrennte Sicht für Gäste vs. Profil/Einstellungen (<code>K14</code>). Im Werkstatt-Menü <code>W06</code> umbenannt von <em>Fahrzeuge</em> zu <em>Gespeicherte Fahrzeuge</em>.</td>
+<td>Navigation in <code>pages/termine.html</code> aktualisiert (<code>K14 · US9</code>, <code>W06 Gespeicherte Fahrzeuge</code>).</td>
+</tr>
+<tr>
+<td><strong>Iteration 1 (<code>W06</code>)</strong></td>
+<td>Titel <em>«Gespeicherte Kundenfahrzeuge»</em>, erklärender Einleitungstext (<em>«keine Live-Belegungsübersicht physischer Werkstattplätze»</em>) und neue Spalte <em>«Nächster Termin»</em>.</td>
+<td>Vollständig umgesetzt in <code>app.js</code> (<code>renderStaffView(&quot;vehicles&quot;)</code>).</td>
+</tr>
+<tr>
+<td><strong>Iteration 2 (<code>K14</code>)</strong></td>
+<td>Eigene Profil- &amp; Einstellungsseite für Kontaktdaten, Passwortänderung (min. 8 Zeichen) und Benachrichtigungs-Präferenzen.</td>
+<td>Vollständig umgesetzt in <code>pages/termine.html</code> &amp; <code>app.js</code> (<code>renderCustomerProfile</code>).</td>
+</tr>
+<tr>
+<td><strong>Iteration 3 (Standort)</strong></td>
+<td>Transparenter Einzelstandort-Hinweis (<em>Werkstrasse 12 · 8005 Zürich · Einzelstandort</em>) auf Startseite, Werkstatt-Header und Hilfe (<code>W15</code>).</td>
+<td>Vollständig umgesetzt in <code>index.html</code>, <code>pages/termine.html</code>, <code>app.js</code>.</td>
+</tr>
+<tr>
+<td><strong>Iteration 4 (Test- &amp; M1-Lücken)</strong></td>
+<td>Direkte <em>Verschieben</em>-Funktion in <code>K08</code>, direkte <em>Bestätigen</em>-Aktion in <code>W01</code>/<code>W02</code>/<code>W03</code>, <em>Lesehilfe</em> (US8: A/A+/A++, Kontrast, Vorlesen), <em>Symptom-Auswahl</em> bei Reparatur (US3), <em>Ersatzfahrzeug</em>-Anfrage (AF-06) und <em>Rückruf-Formular</em> (AF-10).</td>
+<td>Vollständig umgesetzt in <code>index.html</code>, <code>pages/termin.html</code>, <code>pages/termine.html</code>, <code>app.js</code>, <code>styles.css</code>.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2>6. Wiederholung am HiFi-Prototyp &amp; Vorher-Nachher-Vergleich (Testrunde 2)</h2>
+<div class="callout"><strong>Hinweis für die Durchführung (3-Punkte-Kriterium D1):</strong><br>Der HiFi-Prototyp enthält bereits alle Iterationen aus Abschnitt 5 sowie realistische Startdaten (<em>Marko Lück 09:00 Uhr Offen</em>, <em>Luca Meier Bestätigt</em>, <em>Margrit Keller Reparatur Offen</em>). Die Demo-Daten lassen sich jederzeit im Werkstattbereich unter <strong>Hilfe (<code>W15</code>) → «Demo zurücksetzen»</strong> auf den Ausgangszustand zurückstellen.<br><strong>Bitte nach dem realen Durchlauf am HiFi-Prototyp die <code>[Eintragen]</code>-Felder mit den tatsächlich gemessenen Werten ausfüllen.</strong></div>
+<h3>6.1 Protokoll Testrunde 2 – HiFi-Prototyp (<code>index.html</code> / <code>pages/</code>)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Metadaten</th>
+<th>Wert</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Datum &amp; Ort</strong></td>
+<td><span class="todo-fill">[TT.MM.2026, Ort eintragen]</span></td>
+</tr>
+<tr>
+<td><strong>Gerät &amp; Browser</strong></td>
+<td><span class="todo-fill">[z. B. Laptop / iPad / Smartphone, Chrome/Safari]</span></td>
+</tr>
+<tr>
+<td><strong>Testperson (Fremdteam)</strong></td>
+<td><span class="todo-fill">[Name / Kürzel Fremdteam eintragen]</span></td>
+</tr>
+<tr>
+<td><strong>Rollen</strong></td>
+<td>Moderation: Felix · Protokoll: Gregory · Zeit/Klicks: Demian</td>
+</tr>
+<tr>
+<td><strong>Getestete Buchungsvariante</strong></td>
+<td><span class="todo-fill">[Variante 1 (Wizard) / Variante 2 (One-Page) / Variante 3 (Schnellbuchung)]</span></td>
+</tr>
+</tbody></table></div>
+<div class="table-wrap"><table><thead><tr>
+<th>Szenario</th>
+<th>Zeit (HiFi)</th>
+<th>Klicks (HiFi)</th>
+<th>Fehler / Stolpersteine</th>
+<th>Hilfe nötig?</th>
+<th>Erfolg?</th>
+<th>Konkrete Beobachtungen</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>1A: Reifenwechsel buchen</strong></td>
+<td><span class="todo-fill">[MM:SS]</span></td>
+<td><span class="todo-fill">[Anzahl]</span></td>
+<td><span class="todo-fill">[Anzahl / Beschreibung]</span></td>
+<td><span class="todo-fill">[Ja/Nein]</span></td>
+<td><span class="todo-fill">[Ja/Nein]</span></td>
+<td><span class="todo-fill">[Notizen zu Kalender, Inline-Validierung, Bestätigung]</span></td>
+</tr>
+<tr>
+<td><strong>1B: Termin verschieben</strong></td>
+<td><span class="todo-fill">[MM:SS]</span></td>
+<td><span class="todo-fill">[Anzahl]</span></td>
+<td><span class="todo-fill">[Anzahl / Beschreibung]</span></td>
+<td><span class="todo-fill">[Ja/Nein]</span></td>
+<td><span class="todo-fill">[Ja/Nein]</span></td>
+<td><span class="todo-fill">[Notizen zu Meine Termine → Verschieben-Modal]</span></td>
+</tr>
+<tr>
+<td><strong>Zusatzcheck K14 (Profil)</strong></td>
+<td><span class="todo-fill">[MM:SS]</span></td>
+<td><span class="todo-fill">[Anzahl]</span></td>
+<td><span class="todo-fill">[Anzahl / Beschreibung]</span></td>
+<td><span class="todo-fill">[Ja/Nein]</span></td>
+<td><span class="todo-fill">[Ja/Nein]</span></td>
+<td><span class="todo-fill">[Findet Testperson Profil &amp; Einstellungen sofort?]</span></td>
+</tr>
+<tr>
+<td><strong>2A: Termin Marko Lück bestätigen</strong></td>
+<td><span class="todo-fill">[MM:SS]</span></td>
+<td><span class="todo-fill">[Anzahl]</span></td>
+<td><span class="todo-fill">[Anzahl / Beschreibung]</span></td>
+<td><span class="todo-fill">[Ja/Nein]</span></td>
+<td><span class="todo-fill">[Ja/Nein]</span></td>
+<td><span class="todo-fill">[Notizen zu Login → W01/W02 → Bestätigen]</span></td>
+</tr>
+<tr>
+<td><strong>2B: Freitag schliessen (W08)</strong></td>
+<td><span class="todo-fill">[MM:SS]</span></td>
+<td><span class="todo-fill">[Anzahl]</span></td>
+<td><span class="todo-fill">[Anzahl / Beschreibung]</span></td>
+<td><span class="todo-fill">[Ja/Nein]</span></td>
+<td><span class="todo-fill">[Ja/Nein]</span></td>
+<td><span class="todo-fill">[Notizen zu Öffnungszeiten-Formular &amp; Feedback]</span></td>
+</tr>
+<tr>
+<td><strong>Zusatzcheck W06 (Fahrzeuge)</strong></td>
+<td>–</td>
+<td>–</td>
+<td><span class="todo-fill">[Verstanden? Ja/Nein]</span></td>
+<td><span class="todo-fill">[Ja/Nein]</span></td>
+<td><span class="todo-fill">[Ja/Nein]</span></td>
+<td><span class="todo-fill">[Wird klar erkannt, dass es gespeicherte Stammdaten sind?]</span></td>
+</tr>
+</tbody></table></div>
+<h3>6.2 Vorher-Nachher-Vergleich (Mid-Fi vs. HiFi)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Kennzahl</th>
+<th>Zielwert (Definition)</th>
+<th>Runde 1: Mid-Fi (<code>OnlyCars-Prototyp-Farbe.html</code>)</th>
+<th>Runde 2: HiFi (<code>index.html</code> / <code>pages/</code>)</th>
+<th>Veränderung (Delta) &amp; Bewertung</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Zeit Kunden-Flow (1A + 1B)</strong></td>
+<td>≤ 3:30 Min. (1A ≤ 2:00)</td>
+<td>05:20 Min. <em>(inkl. Exploration)</em></td>
+<td><span class="todo-fill">[MM:SS eintragen]</span></td>
+<td><span class="todo-fill">[z. B. −X:XX Min. / Ziel erreicht]</span></td>
+</tr>
+<tr>
+<td><strong>Klicks Kunden-Flow (1A + 1B)</strong></td>
+<td>≤ 14 Klicks (1A ≤ 10)</td>
+<td>14 Klicks <em>(inkl. Exploration)</em></td>
+<td><span class="todo-fill">[Anzahl eintragen]</span></td>
+<td><span class="todo-fill">[Delta eintragen]</span></td>
+</tr>
+<tr>
+<td><strong>Zeit Werkstatt-Flow (2A + 2B)</strong></td>
+<td>≤ 2:30 Min.</td>
+<td>05:20 Min.</td>
+<td><span class="todo-fill">[MM:SS eintragen]</span></td>
+<td><span class="todo-fill">[Delta eintragen]</span></td>
+</tr>
+<tr>
+<td><strong>Klicks Werkstatt-Flow (2A + 2B)</strong></td>
+<td>≤ 10 Klicks</td>
+<td>9 Klicks</td>
+<td><span class="todo-fill">[Anzahl eintragen]</span></td>
+<td><span class="todo-fill">[Delta eintragen]</span></td>
+</tr>
+<tr>
+<td><strong>Verständnisproblem W06</strong></td>
+<td>0 Missverständnisse</td>
+<td>Ja (Schweregrad: Mittel)</td>
+<td><span class="todo-fill">[Gelöst? Ja/Nein]</span></td>
+<td>Iteriert durch Titel, Erklärungstext &amp; Spalte <em>Nächster Termin</em></td>
+</tr>
+<tr>
+<td><strong>Erwartung Kunden-Einstellungen</strong></td>
+<td>Vorhanden (<code>K14</code>)</td>
+<td>Fehlte (Schweregrad: Gering)</td>
+<td><span class="todo-fill">[Gelöst? Ja/Nein]</span></td>
+<td>Iteriert durch Tab <em>Profil &amp; Einstellungen (<code>K14 · US9</code>)</em></td>
+</tr>
+<tr>
+<td><strong>Hilfe nötig / Abbruchquote</strong></td>
+<td>Nein / 0 %</td>
+<td>Nein / 0 %</td>
+<td><span class="todo-fill">[Ja/Nein / % eintragen]</span></td>
+<td><span class="todo-fill">[Fazit eintragen]</span></td>
+</tr>
+</tbody></table></div>
+<h3>6.3 Fazit &amp; Nächste Schritte nach Runde 2</h3>
+<p><span class="todo-fill">[Nach Durchführung von Testrunde 2 in 2–3 Sätzen ergänzen: Wurden P1 und P2 vollständig behoben? Welche Buchungsvariante (1, 2 oder 3) schnitt am effizientesten ab? Gibt es noch Feinschliff-Punkte für M4?]</span></p>
+    <footer class="doc-foot"><span>Studio EngineFans · Projekt OnlyCars · Milestone M3</span><span>14. Dezember 2026</span></footer>
+  </main>
+</body>
+</html>

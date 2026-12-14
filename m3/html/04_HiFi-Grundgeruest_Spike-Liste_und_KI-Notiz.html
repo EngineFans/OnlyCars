@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HiFi-Grundgerüst, Spike-Liste &amp; KI-Notiz · Studio EngineFans M3</title>
+  <style>
+:root {
+  --ink: #1d1d1f;
+  --muted: #55585f;
+  --green: #185c37;
+  --green-soft: #eef5f1;
+  --blue: #005bb5;
+  --line: #d4d8dd;
+  --diff: #fff2a6;
+  --todo: #fde8e8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: var(--ink);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.page {
+  max-width: 960px;
+  margin: 24px auto;
+  padding: 40px 48px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 6%);
+}
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.top-nav a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.top-nav a.active, .top-nav a:hover { background: var(--green); color: #fff; }
+h1 { margin: 0 0 12px; color: var(--green); font-size: 26px; line-height: 1.2; }
+h2 { margin: 28px 0 10px; padding-bottom: 5px; border-bottom: 2px solid var(--green-soft); color: var(--green); font-size: 19px; }
+h3 { margin: 20px 0 8px; color: var(--ink); font-size: 15.5px; }
+h4 { margin: 16px 0 6px; color: var(--blue); font-size: 14.5px; }
+p { margin: 8px 0 12px; }
+ul, ol { margin: 6px 0 14px; padding-left: 22px; }
+li { margin-bottom: 5px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { padding: 1px 5px; border-radius: 4px; background: #f0f2f5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+pre { padding: 14px 16px; border-radius: 8px; background: #f6f8fa; border: 1px solid var(--line); overflow-x: auto; font-size: 12.5px; line-height: 1.45; }
+pre code { padding: 0; background: none; }
+.table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 8px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--green-soft); color: #123c25; font-weight: 700; }
+tr.row-changed td { background: #fffbe0; }
+li.item-changed { background: #fffbe0; padding: 4px 8px; border-radius: 6px; list-style-position: inside; }
+mark.diff-badge { background: var(--diff); color: #5c4300; padding: 1px 5px; border-radius: 4px; font-weight: 700; font-size: 0.85em; }
+.todo-fill { background: var(--todo); color: #9b1c1c; padding: 1px 5px; border-radius: 4px; font-weight: 600; font-style: normal; }
+.callout { padding: 12px 16px; border-left: 4px solid var(--green); background: var(--green-soft); border-radius: 6px; margin: 14px 0; font-size: 14px; }
+.gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 14px; }
+.gallery figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: #fafbfc; break-inside: avoid; }
+.gallery img { width: 100%; height: 220px; object-fit: contain; background: #fff; border-radius: 4px; }
+.gallery figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); text-align: center; }
+footer.doc-foot { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; }
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .page { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+  .top-nav { display: none; }
+  h2, h3 { break-after: avoid; }
+  tr, figure, .callout { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="page">
+    <nav class="top-nav"><a href="index.html">Übersicht</a><a href="01_D1_Usability-Test_und_Iteration.html">D1: Usability-Test &amp; Iteration</a><a href="02_Analyse-Dossier_M3_Aktualisiert.html">Aktualisiertes Analyse-Dossier M3</a><a href="03_Spezifikation_Control-Mapping_Formulare_Hilfe.html">Spezifikation: C1, B4 &amp; C2</a><a href="04_HiFi-Grundgeruest_Spike-Liste_und_KI-Notiz.html" class="active">HiFi-Grundgerüst, Spike-Liste &amp; KI-Notiz</a></nav>
+    <h1>HiFi-Grundgerüst, Spike-Liste &amp; KI-Notiz (M3)</h1>
+<p><strong>Studio EngineFans</strong> · Projekt <strong>OnlyCars</strong> · <strong>Milestone M3</strong>, 14. Dezember 2026<br><strong>Repository-Link:</strong> <code>https://github.com/EngineFans/OnlyCars</code><br><strong>Enthalten in ZIP:</strong> Ordner <code>hifi-prototyp/</code> (direkt lokal im Browser ausführbar, ohne Build-Step oder Server)</p>
+<hr>
+<h2>1. Stand des HiFi-Grundgerüsts</h2>
+<h3>1.1 Tech-Stack &amp; Architekturentscheidungen</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Aspekt</th>
+<th>Entscheidung</th>
+<th>Begründung</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Frontend-Technologien</strong></td>
+<td>Reines <strong>HTML5, CSS3 &amp; Vanilla JavaScript (ES6+)</strong></td>
+<td>Maximale Robustheit, null Fremd-Abhängigkeiten, sofort lokal per Doppelklick oder Static-Host ausführbar, kurze Ladezeiten auf Handy &amp; iPad (<code>AF-08</code>).</td>
+</tr>
+<tr>
+<td><strong>Design-System</strong></td>
+<td>Apple-inspiriertes, helles System-UI (<code>styles.css</code>, CSS Custom Properties, 44–48 px Touch-Ziele)</td>
+<td>Ruhige, schlichte Oberfläche gemäss Interviews (<code>I1–I3</code>); klare Kontraste und konsistente Komponenten über Kunden- und Werkstattbereich.</td>
+</tr>
+<tr>
+<td><strong>Responsive Breakpoints</strong></td>
+<td>Desktop (&gt; 900 px), Tablet (≤ 900 px), Mobile (≤ 680 px &amp; ≤ 420 px)</td>
+<td>Kein horizontales Scrollen (<code>I3</code>), getestete Nutzbarkeit auf Smartphone (Luca), iPad (Margrit) und Laptop/Tablet (Daniel).</td>
+</tr>
+<tr>
+<td><strong>Persistenz (Prototyp)</strong></td>
+<td>Client-seitiges <code>localStorage</code> (<code>onlycars-demo-v1</code> &amp; <code>onlycars-a11y-v1</code>) inkl. Demo-Seed</td>
+<td>Ermöglicht durchgängige End-to-End-Tests (Kunde bucht → Werkstatt bestätigt/bearbeitet → Kunde sieht Status) ohne Backend-Infrastruktur.</td>
+</tr>
+<tr>
+<td><strong>Barrierefreiheit</strong></td>
+<td>Semantisches HTML, ARIA-Attribute, <code>:focus-visible</code>, Skip-Link, <code>prefers-reduced-motion</code>, globale <strong>Lesehilfe (<code>A+</code>)</strong></td>
+<td>Erfüllt <strong>US8</strong> (3 Schriftgrössen, Hoher Kontrast, Web Speech Vorlesen) auf jeder Seite konsistent.</td>
+</tr>
+</tbody></table></div>
+<h3>1.2 Dateistruktur des HiFi-Grundgerüsts</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Datei / Ordner</th>
+<th>Rolle &amp; Inhalt</th>
+<th>Abgedeckte Screens / Stories</th>
+</tr></thead><tbody>
+<tr>
+<td><code>index.html</code></td>
+<td>Startseite mit Hero, 3 Leistungen (Preis/Dauer), Ablauf-Callout, Kontakt + <strong>Rückruf-Formular</strong>, rechtliche <code>&lt;details&gt;</code>-Sektionen, Einzelstandort-Hinweis Zürich</td>
+<td><code>K01</code>, <code>K10</code>, <code>K13</code>, <code>AF-10</code>, <code>US8</code></td>
+</tr>
+<tr>
+<td><code>pages/termin.html</code></td>
+<td>Terminbuchung ohne Konto mit <strong>3 umschaltbaren Buchungsvarianten</strong> (Wizard 4 Schritte, One-Page + Live-Summary, Schnellbuchung), bedingter <strong>Symptom-Auswahl</strong>, <strong>Ersatzfahrzeug-Option</strong>, Inline-Validierung &amp; Bestätigungs-Modal</td>
+<td><code>K02–K06</code>, <code>US1–US4</code>, <code>AF-06</code>, <code>AF-12</code>, <code>C1</code>, <code>B4</code></td>
+</tr>
+<tr>
+<td><code>pages/login.html</code></td>
+<td>Kunden-Login, Konto erstellen, Passwort zurücksetzen (Demo) &amp; Werkstatt-Login (<code>?role=staff</code>)</td>
+<td><code>K07</code>, <code>K11</code>, <code>K12</code>, <code>W00</code>, <code>B4</code></td>
+</tr>
+<tr>
+<td><code>pages/termine.html</code></td>
+<td>Kundenportal (<em>Meine Termine</em> inkl. Verschieben/Absagen, <em>Meine Fahrzeuge</em>, <strong>Profil &amp; Einstellungen <code>K14</code></strong>) &amp; geschützter Werkstattbereich (<code>W01–W15</code>)</td>
+<td><code>K08</code>, <code>K09</code>, <code>K14</code>, <code>W01–W15</code>, <code>US5–US7</code>, <code>US9</code></td>
+</tr>
+<tr>
+<td><code>styles.css</code></td>
+<td>Zentrales Design-System, Responsive-Regeln, High-Contrast- &amp; Font-Size-Tokens, Komponenten-Styling</td>
+<td>Alle Screens</td>
+</tr>
+<tr>
+<td><code>app.js</code></td>
+<td>Zustandsverwaltung, <code>localStorage</code>-Persistenz + Demo-Seed (<em>Marko Lück</em>, <em>Luca Meier</em>, <em>Margrit Keller</em>), Kalender-/Slot-Logik, Formular-Validierung, Modale, Toasts, Lesehilfe (<code>speechSynthesis</code>)</td>
+<td>Alle Interaktionen</td>
+</tr>
+<tr>
+<td><code>img/</code></td>
+<td><code>onlycars-mark.svg</code>, <code>car-illustration.svg</code> (skalierbare Vektorgrafiken, keine Pixelartefakte bei Zoom)</td>
+<td>Header, Hero, Footer</td>
+</tr>
+</tbody></table></div>
+<h3>1.3 Kurzanleitung zum Testen des HiFi-Grundgerüsts</h3>
+<ol>
+<li><code>hifi-prototyp/index.html</code> im Browser öffnen (funktioniert direkt über <code>file://</code> oder lokalen Webserver).</li>
+<li><strong>Kunden-Flow:</strong> <em>Termin vereinbaren</em> klicken → Buchungsvariante 1, 2 oder 3 testen (bei <em>Reparatur</em> erscheinen die 4 Symptom-Chips; bei Fehleingaben greift die Inline-Validierung). Unter <em>Meine Termine</em> sind bereits Beispieltermine vorhanden (inkl. <em>Verschieben</em> &amp; <em>Absagen</em>) sowie der Tab <em>Profil &amp; Einstellungen (<code>K14</code>)</em>.</li>
+<li><strong>Werkstatt-Flow:</strong> Im Footer <em>Werkstatt-Login</em> klicken → beliebige gültige E-Mail &amp; Passwort (≥ 8 Zeichen) eingeben → <em>Werkstatt öffnen</em> → <em>Marko Lück (09:00 Uhr, Offen)</em> direkt bestätigen (<code>W01</code>/<code>W02</code>/<code>W03</code>), <em>Gespeicherte Kundenfahrzeuge (<code>W06</code>)</em> prüfen und unter <em>Öffnungszeiten (<code>W08</code>)</em> den Freitag schliessen.</li>
+<li><strong>Reset für erneute Usability-Tests:</strong> Im Werkstattbereich unter <strong>Hilfe (<code>W15</code>) → «Demo zurücksetzen»</strong> klicken.</li>
+</ol>
+<hr>
+<h2>2. Spike-Liste (Technische Risiko- &amp; Machbarkeitsprüfungen)</h2>
+<p>Die Spike-Liste hält technische Unsicherheiten, Architektur-Risiken und deren Prüfstatus fest – getrennt nach Spikes, die wir <strong>im HiFi-Grundgerüst bereits technisch gelöst/verifiziert</strong> haben, und Spikes, die für eine spätere <strong>Produktions-/Backend-Stufe</strong> relevant sind.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Spike-ID</th>
+<th>Thema / Fragestellung</th>
+<th>Risiko</th>
+<th>Ergebnis / Lösung / Nächster Schritt</th>
+<th>Prio</th>
+<th>Status</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>SP-01</strong></td>
+<td><strong>Client-Persistenz &amp; Speicher-Fehlerbehandlung (<code>localStorage</code>)</strong> – Wie verhalten sich Buchungen bei vollem Browser-Speicher oder deaktiviertem Storage?</td>
+<td>Mittel</td>
+<td>In <code>app.js</code> über <code>saveData()</code> mit <code>try/catch</code> und Rollback-Logik (bei Fehler wird Buchung sauber aus dem State entfernt + roter Fehler-Toast) umgesetzt. Für Produktion: Ablösung durch REST-API + DB.</td>
+<td>Hoch</td>
+<td><strong>Verifiziert (HiFi)</strong></td>
+</tr>
+<tr>
+<td><strong>SP-02</strong></td>
+<td><strong>Dynamische Zeitslot-Berechnung aus Öffnungszeiten &amp; Leistungsdauer</strong> – Können geänderte Öffnungszeiten (<code>W08</code>, z. B. Freitag geschlossen) und Leistungsdauern (30/45/60 Min.) den Buchungskalender live steuern?</td>
+<td>Hoch</td>
+<td>In <code>availableTimes()</code> &amp; <code>serviceMinutes()</code> gelöst: Slots passen sich dynamisch an <code>data.hours</code> und Leistungsdauer an; ungültige Slots werden bei Service-Wechsel verworfen. <strong>Offen für Backend:</strong> Echte Kapazitätsprüfung pro Hebebühne/Mechaniker gegen Doppelbuchungen.</td>
+<td>Hoch</td>
+<td><strong>Teilweise gelöst (Frontend OK / Backend offen)</strong></td>
+</tr>
+<tr>
+<td><strong>SP-03</strong></td>
+<td><strong>Browser-Vorlesefunktion (<code>Web Speech API</code>)</strong> – Funktioniert <code>window.speechSynthesis</code> mit <code>de-CH</code> auf Desktop &amp; iPad stabil und was passiert bei fehlender Unterstützung?</td>
+<td>Mittel</td>
+<td>In <code>initAccessibility()</code> umgesetzt mit <code>de-CH</code>-Stimme, Rate <code>0.95</code>, <code>try/catch</code>-Kapselung und Fallback-Toast (<em>«Vorlesen wird von diesem Browser nicht unterstützt»</em>). Stimmenqualität variiert je nach OS/Browser → auf Zielgerät (iPad Safari) im Re-Test prüfen.</td>
+<td>Mittel</td>
+<td><strong>Verifiziert (Gerätecheck iPad offen)</strong></td>
+</tr>
+<tr>
+<td><strong>SP-04</strong></td>
+<td><strong>Zustands-Synchronisation über 3 Buchungsvarianten</strong> – Gehen Benutzereingaben verloren, wenn zwischen Wizard, One-Page und Schnellbuchung gewechselt wird?</td>
+<td>Mittel</td>
+<td>Über zentrales State-Objekt <code>booking</code> + <code>syncBookingInputs()</code> in <code>app.js</code> gelöst: Service, Symptome, Datum, Slot, Ersatzfahrzeug und alle Felder bleiben beim Umschalten erhalten.</td>
+<td>Mittel</td>
+<td><strong>Verifiziert (HiFi)</strong></td>
+</tr>
+<tr>
+<td><strong>SP-05</strong></td>
+<td><strong>Datei-Upload (Foto/Dokument bis 10 MB)</strong> – Wie werden Dateityp und Grösse geprüft und gespeichert?</td>
+<td>Mittel</td>
+<td>Client-seitige Prüfung (<code>.jpg</code>, <code>.jpeg</code>, <code>.png</code>, <code>.pdf</code>, ≤ 10 MB) inkl. Inline-Fehlermeldung in <code>fieldErrorMessage(&quot;file&quot;)</code> umgesetzt. Aktuell wird nur der Dateiname gespeichert (<code>localStorage</code>-Limit ~5 MB). <strong>Offen:</strong> Backend-Object-Storage + serverseitiger Viren-/MIME-Check.</td>
+<td>Mittel</td>
+<td><strong>Frontend verifiziert / Backend offen</strong></td>
+</tr>
+<tr>
+<td><strong>SP-06</strong></td>
+<td><strong>Authentifizierung &amp; Rollen-Sicherheit (Kunde vs. Werkstatt)</strong> – Wie wird der Werkstattbereich produktiv geschützt?</td>
+<td>Hoch</td>
+<td>Im HiFi bewusst als lokaler Demo-Login gekennzeichnet (Passwort nicht gespeichert). <strong>Offen für Produktion:</strong> Echte Auth (Session-Cookies/JWT, Passwort-Hashing mit Argon2/bcrypt, RBAC-Middleware für <code>/workshop/*</code>).</td>
+<td>Hoch</td>
+<td><strong>Offen (Backend-Spike)</strong></td>
+</tr>
+<tr>
+<td><strong>SP-07</strong></td>
+<td><strong>Echte E-Mail-/SMS-Benachrichtigungen</strong> – Wie erhalten Kunden Terminbestätigungen, Erinnerungen und Ablehnungen ausserhalb des Browsers?</td>
+<td>Mittel</td>
+<td>Im HiFi als lokale Benachrichtigungsliste (<code>W09</code>) + transparente Demo-Hinweise simuliert. <strong>Offen:</strong> Evaluation Transactional-Mail/SMS-Provider (z. B. Postmark/Twilio) inkl. DSG-Datenschutzprüfung.</td>
+<td>Mittel</td>
+<td><strong>Offen (Backend-Spike)</strong></td>
+</tr>
+<tr>
+<td><strong>SP-08</strong></td>
+<td><strong>Kontrollschild-Auto-Erkennung (Schnellbuchung Variante 3)</strong> – Kann aus einem CH-Kontrollschild automatisch das Fahrzeugmodell ermittelt werden?</td>
+<td>Gering</td>
+<td>Im HiFi als lokale Suche in bisherigen Buchungen (+ Demo-Fallback) mit transparentem Hinweis umgesetzt. <strong>Offen:</strong> Datenschutz-/API-Abklärung (CH-Strassenverkehrsämter bieten keine offene Gratis-API → produktiv besser über eigene Stammkunden-DB lösen).</td>
+<td>Gering</td>
+<td><strong>Geklärt (Eigene Kunden-DB empfohlen)</strong></td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2>3. KI-Notiz (M1 bis M3 vollständig nachgeführt)</h2>
+<p>Alle Inhalte, Konzepte und Code-Bausteine wurden vom Team <strong>Studio EngineFans</strong> (Felix, Gregory, Demian) fachlich geprüft, an die eigenen Projektergebnisse angepasst und verantwortet.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Phase</th>
+<th>Was</th>
+<th>Womit</th>
+<th>Was übernommen &amp; wie vom Team geprüft</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>M1</strong></td>
+<td>Struktur des Dossiers, erste Personas &amp; Empathy Maps, User Stories, sprachliche Überarbeitung</td>
+<td>Microsoft Copilot, ChatGPT</td>
+<td>Als Entwurf genutzt, vom Team überprüft und auf Basis der Interviews angepasst.</td>
+</tr>
+<tr>
+<td><strong>M1</strong></td>
+<td>Zusammenführung der Versionen, Canvas V2, Vorgehensvergleich, Persona-Belege, Anforderungen <code>AF-09</code>–<code>AF-12</code>, Diagramme</td>
+<td>Claude</td>
+<td>Formuliert auf Basis eigener Notizen, Protokolle und Empathy Maps; vom Team geprüft.</td>
+</tr>
+<tr>
+<td><strong>M1 / M2</strong></td>
+<td>Früher Klick-Prototyp (<code>OnlyCars-Prototyp(1).html</code>) &amp; farbiger Mid-Fi-Prototyp (<code>OnlyCars-Prototyp-Farbe.html</code>) sowie HiFi-Basiscode</td>
+<td>Claude / KI-Coding-Assistent</td>
+<td>Code übernommen und angepasst; Inhalte, Screen-Struktur (<code>K01–K13</code>, <code>W00–W15</code>) und Varianten-Ideen vom Team aus Card Sorting &amp; Paper-Prototypes vorgegeben.</td>
+</tr>
+<tr>
+<td><strong>M1 / M2 / M3</strong></td>
+<td>Interviews (<code>I1–I3</code>), Card Sorting (<code>CardSortingKunde.jpg</code>, <code>CardSortingWerkstatt.jpg</code>), Paper-Prototypes, Wireframes (<code>Designer.jpg</code>), Usability-Test Runde 1 (<code>user test.pdf</code>)</td>
+<td><strong>Team (ohne KI)</strong></td>
+<td>Vollständig selbst durchgeführt, fotografiert, getestet und protokolliert.</td>
+</tr>
+<tr>
+<td><strong>M3</strong></td>
+<td>Aufbereitung der M3-Dokumente (D1-Struktur &amp; HiFi-Vergleichsvorlage, M3-Analyse-Dossier mit Änderungsmarkierungen, C1 Control-Mapping, B4 Formular-Spezifikation, C2 Hilfe-/Feedback-Konzept, Spike-Liste, PDF/HTML-Aufbereitung) sowie gezielte HiFi-Erweiterungen (Lesehilfe <code>US8</code>, Symptome <code>US3</code>, Ersatzfahrzeug <code>AF-06</code>, B4-Formathinweise, Rückruf <code>AF-10</code>, Verschieben/Bestätigen)</td>
+<td>Antigravity (Gemini)</td>
+<td>Auf Basis aller bestehenden Repository-Dateien (<code>Studio-EngineFans_M1.pdf</code>, <code>user test.pdf</code>, Fotos, HiFi-Code) erstellt; <strong>keine</strong> Testmesswerte erfunden (HiFi-Re-Test-Tabelle bewusst mit <code>[Eintragen]</code>-Platzhaltern für den realen Team-Durchlauf). Vom Team vor Abgabe zu prüfen und um die realen Re-Test-Messwerte zu ergänzen.</td>
+</tr>
+</tbody></table></div>
+    <footer class="doc-foot"><span>Studio EngineFans · Projekt OnlyCars · Milestone M3</span><span>14. Dezember 2026</span></footer>
+  </main>
+</body>
+</html>

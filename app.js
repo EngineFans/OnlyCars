@@ -2,6 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "onlycars-demo-v1";
+  const A11Y_KEY = "onlycars-a11y-v1";
   const DEFAULT_SERVICES = [
     { name: "Ölwechsel", price: "ab CHF 89.–", duration: "ca. 45 Min." },
     { name: "Reifenwechsel", price: "ab CHF 60.–", duration: "ca. 30 Min." },
@@ -16,16 +17,102 @@
     { day: "Samstag", closed: true, start: "09:00", end: "13:00" },
     { day: "Sonntag", closed: true, start: "09:00", end: "13:00" }
   ];
-  const DEFAULT_DATA = {
-    bookings: [],
-    users: [],
-    profile: null,
-    session: null,
-    services: DEFAULT_SERVICES,
-    hours: DEFAULT_HOURS,
-    notifications: [],
-    staff: { name: "Werkstattteam", email: "info@onlycars.ch" }
-  };
+  function nextWorkdayString(offsetDays) {
+    const d = new Date();
+    d.setHours(12, 0, 0, 0);
+    let added = 0;
+    while (added < offsetDays) {
+      d.setDate(d.getDate() + 1);
+      if (d.getDay() !== 0 && d.getDay() !== 6) added += 1;
+    }
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function createInitialData() {
+    const day1 = nextWorkdayString(1);
+    const day2 = nextWorkdayString(2);
+    const day3 = nextWorkdayString(4);
+    return {
+      bookings: [
+        {
+          id: "demo-marko-1",
+          service: "Ölwechsel",
+          date: day1,
+          time: "09:00",
+          startTime: "09:00",
+          endTime: "09:45",
+          vehicle: "Audi A6",
+          plate: "ZH 412 890",
+          mileage: "84 500",
+          insurance: "",
+          firstName: "Marko",
+          lastName: "Lück",
+          email: "marko.lueck@beispiel.ch",
+          phone: "079 412 34 56",
+          note: "Bitte kurz melden, falls Filter gewechselt werden muss.",
+          symptoms: [],
+          replacementCar: false,
+          fileName: "",
+          status: "Offen",
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: "demo-luca-2",
+          service: "Reifenwechsel",
+          date: day2,
+          time: "10:30",
+          startTime: "10:30",
+          endTime: "11:00",
+          vehicle: "VW Golf",
+          plate: "ZH 123 456",
+          mileage: "62 000",
+          insurance: "",
+          firstName: "Luca",
+          lastName: "Meier",
+          email: "luca.meier@beispiel.ch",
+          phone: "078 555 12 34",
+          note: "Winterräder sind im Kofferraum.",
+          symptoms: [],
+          replacementCar: false,
+          fileName: "",
+          status: "Bestätigt",
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: "demo-margrit-3",
+          service: "Reparatur",
+          date: day3,
+          time: "14:30",
+          startTime: "14:30",
+          endTime: "15:30",
+          vehicle: "Toyota Yaris",
+          plate: "ZH 884 210",
+          mileage: "48 200",
+          insurance: "",
+          firstName: "Margrit",
+          lastName: "Keller",
+          email: "margrit.keller@beispiel.ch",
+          phone: "044 321 65 40",
+          note: "Klopft leicht vorne rechts beim Abbiegen.",
+          symptoms: ["Komisches Geräusch"],
+          replacementCar: true,
+          fileName: "",
+          status: "Offen",
+          createdAt: new Date().toISOString()
+        }
+      ],
+      users: [{ email: "luca.meier@beispiel.ch" }],
+      profile: { firstName: "Luca", lastName: "Meier", email: "luca.meier@beispiel.ch", phone: "078 555 12 34", notifications: true },
+      session: null,
+      services: structuredClone(DEFAULT_SERVICES),
+      hours: structuredClone(DEFAULT_HOURS),
+      notifications: [
+        { id: "demo-notif-1", message: "Neue Terminanfrage: Marko Lück · Ölwechsel (09:00 Uhr)", bookingId: "demo-marko-1", date: new Date().toISOString(), read: false },
+        { id: "demo-notif-2", message: "Neue Terminanfrage: Margrit Keller · Reparatur (Ersatzfahrzeug angefragt)", bookingId: "demo-margrit-3", date: new Date().toISOString(), read: false }
+      ],
+      staff: { name: "Daniel Berisha", email: "daniel.berisha@onlycars.ch" }
+    };
+  }
+  const DEFAULT_DATA = createInitialData();
   const data = loadData();
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -129,10 +216,170 @@
       const target = $(location.hash);
       if (target instanceof HTMLDetailsElement) target.open = true;
     }
+    const cbForm = $("[data-callback-form]");
+    if (cbForm) {
+      cbForm.addEventListener("input", event => {
+        const err = $(`[data-error="${event.target.name}"]`, cbForm);
+        if (err) err.textContent = "";
+        event.target.removeAttribute("aria-invalid");
+      });
+      cbForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const nameInput = $("[name='cbName']", cbForm);
+        const phoneInput = $("[name='cbPhone']", cbForm);
+        const nameVal = nameInput.value.trim();
+        const phoneVal = phoneInput.value.trim();
+        let valid = true;
+        if (nameVal.length < 2) {
+          $("[data-error='cbName']", cbForm).textContent = "Bitte geben Sie Ihren Namen ein.";
+          nameInput.setAttribute("aria-invalid", "true");
+          valid = false;
+        }
+        if ((phoneVal.match(/\d/g) || []).length < 10) {
+          $("[data-error='cbPhone']", cbForm).textContent = "Bitte geben Sie eine gültige Telefonnummer ein (mind. 10 Ziffern).";
+          phoneInput.setAttribute("aria-invalid", "true");
+          valid = false;
+        }
+        if (!valid) {
+          $("[aria-invalid='true']", cbForm)?.focus();
+          return;
+        }
+        addNotification(`Rückruf gewünscht: ${nameVal} · Tel. ${phoneVal}`);
+        saveData();
+        cbForm.reset();
+        showToast("Rückrufanfrage gespeichert. Unser Team meldet sich telefonisch (Demo).");
+      });
+    }
+  }
+
+  function initAccessibility() {
+    const toggle = $("[data-a11y-toggle]");
+    if (!toggle) return;
+    const saved = (() => {
+      try { return JSON.parse(localStorage.getItem(A11Y_KEY) || "{}"); }
+      catch { return {}; }
+    })();
+    const state = {
+      fontSize: ["normal", "large", "xlarge"].includes(saved.fontSize) ? saved.fontSize : "normal",
+      contrast: Boolean(saved.contrast),
+      readAloud: false
+    };
+    const panel = document.createElement("div");
+    panel.id = "a11y-panel";
+    panel.className = "a11y-panel";
+    panel.hidden = true;
+    panel.setAttribute("role", "region");
+    panel.setAttribute("aria-label", "Lesehilfe-Einstellungen");
+    panel.innerHTML = `
+      <h2>Lesehilfe</h2>
+      <div class="a11y-group">
+        <span class="a11y-label">Schriftgrösse</span>
+        <div class="a11y-seg" role="group" aria-label="Schriftgrösse wählen">
+          <button type="button" data-font-btn="normal" aria-pressed="${state.fontSize === "normal"}">A</button>
+          <button type="button" data-font-btn="large" aria-pressed="${state.fontSize === "large"}" style="font-size:1.12rem">A+</button>
+          <button type="button" data-font-btn="xlarge" aria-pressed="${state.fontSize === "xlarge"}" style="font-size:1.28rem">A++</button>
+        </div>
+      </div>
+      <div class="a11y-group">
+        <label class="a11y-check"><input type="checkbox" data-contrast-toggle ${state.contrast ? "checked" : ""}><span>Hoher Kontrast</span></label>
+      </div>
+      <div class="a11y-group">
+        <button type="button" class="button button-secondary button-small a11y-read-btn" data-read-toggle aria-pressed="false">Vorlesen einschalten</button>
+        <p class="a11y-hint">Tippen oder fokussieren Sie einen Text, um ihn vorlesen zu lassen.</p>
+      </div>
+    `;
+    toggle.parentElement.append(panel);
+
+    function applyA11y() {
+      if (state.fontSize === "normal") delete document.documentElement.dataset.fontSize;
+      else document.documentElement.dataset.fontSize = state.fontSize;
+      if (state.contrast) document.documentElement.dataset.contrast = "high";
+      else delete document.documentElement.dataset.contrast;
+      $$("[data-font-btn]", panel).forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.fontBtn === state.fontSize)));
+      localStorage.setItem(A11Y_KEY, JSON.stringify({ fontSize: state.fontSize, contrast: state.contrast }));
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text.slice(0, 350));
+        utter.lang = "de-CH";
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      } catch { /* ignore speech errors */ }
+    }
+
+    const readSelector = "h1,h2,h3,p,a,button,label,li,th,td";
+    function handleRead(targetEl) {
+      if (!state.readAloud || !targetEl || targetEl.closest("#a11y-panel") || targetEl.closest("[data-a11y-toggle]")) return;
+      const el = targetEl.closest(readSelector);
+      if (!el) return;
+      $$(".rd-now").forEach(node => node.classList.remove("rd-now"));
+      el.classList.add("rd-now");
+      const text = (el.getAttribute("aria-label") || el.innerText || "").replace(/\s+/g, " ").trim();
+      if (text) speakText(text);
+    }
+
+    toggle.addEventListener("click", () => {
+      const open = panel.hidden;
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", event => {
+      if (!panel.hidden && !event.target.closest("#a11y-panel") && !event.target.closest("[data-a11y-toggle]")) {
+        panel.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+      }
+      if (state.readAloud) handleRead(event.target);
+    });
+    document.addEventListener("focusin", event => {
+      if (state.readAloud) handleRead(event.target);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !panel.hidden) {
+        panel.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.focus();
+      }
+    });
+    panel.addEventListener("click", event => {
+      const fontBtn = event.target.closest("[data-font-btn]");
+      if (fontBtn) {
+        state.fontSize = fontBtn.dataset.fontBtn;
+        applyA11y();
+        return;
+      }
+      const readBtn = event.target.closest("[data-read-toggle]");
+      if (readBtn) {
+        if (!("speechSynthesis" in window)) {
+          showToast("Vorlesen wird von diesem Browser nicht unterstützt.", "error");
+          return;
+        }
+        state.readAloud = !state.readAloud;
+        readBtn.setAttribute("aria-pressed", String(state.readAloud));
+        readBtn.textContent = state.readAloud ? "Vorlesen ausschalten" : "Vorlesen einschalten";
+        if (state.readAloud) {
+          speakText("Vorlesen ist eingeschaltet. Tippen Sie auf einen Text oder Knopf.");
+          showToast("Vorlesen eingeschaltet.");
+        } else {
+          window.speechSynthesis.cancel();
+          $$(".rd-now").forEach(node => node.classList.remove("rd-now"));
+          showToast("Vorlesen ausgeschaltet.");
+        }
+      }
+    });
+    $("[data-contrast-toggle]", panel)?.addEventListener("change", event => {
+      state.contrast = event.target.checked;
+      applyA11y();
+    });
+    applyA11y();
   }
 
   const booking = {
     service: "",
+    symptoms: [],
+    replacementCar: false,
     date: "",
     time: "",
     vehicle: "",
@@ -261,9 +508,11 @@
       ["Zeit", booking.time || "Noch nicht gewählt"],
       ["Fahrzeug", booking.vehicle || "Noch nicht eingetragen"],
       ["Kontrollschild", booking.plate || "Noch nicht eingetragen"],
+      ["Ersatzfahrzeug", booking.replacementCar ? "Ja, angefragt" : "Nein"],
       ["Preis", booking.service ? service.price : "Noch nicht gewählt"]
     ];
-    if (booking.insurance.trim()) rows.splice(5, 0, ["Versicherung", booking.insurance]);
+    if (booking.service === "Reparatur" && booking.symptoms.length) rows.splice(1, 0, ["Symptome", booking.symptoms.join(", ")]);
+    if (booking.insurance.trim()) rows.splice(rows.length - 1, 0, ["Versicherung", booking.insurance]);
     const markup = rows.map(([label, value]) => `<div class="summary-row"><span>${label}</span><strong>${escapeHtml(value)}</strong></div>`).join("");
     container.innerHTML = name === "split" ? markup : `<div class="review-rows">${markup}</div>`;
   }
@@ -274,6 +523,13 @@
     ["wizard", "split", "quick"].forEach(renderSlots);
     ["wizard", "split", "quick"].forEach(renderSummary);
     $$(".service-choice input[data-state-name='service']").forEach(input => { input.checked = input.value === booking.service; });
+    $$("[data-symptom-panel]").forEach(panel => panel.classList.toggle("is-hidden", booking.service !== "Reparatur"));
+    $$("#booking-form [name='symptoms']").forEach(box => { box.checked = booking.symptoms.includes(box.value); });
+    $$("[data-note-count]").forEach(counter => {
+      const len = booking.note.length;
+      counter.textContent = `${len} / 500`;
+      counter.classList.toggle("is-over", len > 500);
+    });
     const banner = $("[data-next-slot]");
     if (banner) {
       const next = findNextAvailable();
@@ -443,6 +699,8 @@
           email: booking.email.trim().toLowerCase(),
           phone: booking.phone.trim(),
           note: booking.note.trim(),
+          symptoms: booking.service === "Reparatur" ? [...booking.symptoms] : [],
+          replacementCar: Boolean(booking.replacementCar),
           fileName: booking.file?.name || "",
           status: "Offen",
           createdAt: new Date().toISOString()
@@ -488,7 +746,7 @@
     const modal = $("#confirmation-modal");
     if (!modal) return;
     $("[data-confirmation-message]", modal).textContent = `Ihre Terminanfrage ist im Browser gespeichert. Unser Team meldet sich unter ${record.email}, um den Termin zu bestätigen.`;
-    $("[data-confirmation-summary]", modal).innerHTML = `<div class="summary-row"><span>Leistung</span><strong>${escapeHtml(record.service)}</strong></div><div class="summary-row"><span>Termin</span><strong>${escapeHtml(formatDate(record.date, { weekday: "long", day: "numeric", month: "long" }))} · ${escapeHtml(record.time)}</strong></div><div class="summary-row"><span>Fahrzeug</span><strong>${escapeHtml(record.vehicle)} · ${escapeHtml(record.plate)}</strong></div>`;
+    $("[data-confirmation-summary]", modal).innerHTML = `<div class="summary-row"><span>Leistung</span><strong>${escapeHtml(record.service)}</strong></div>${record.symptoms?.length ? `<div class="summary-row"><span>Symptome</span><strong>${escapeHtml(record.symptoms.join(", "))}</strong></div>` : ""}<div class="summary-row"><span>Termin</span><strong>${escapeHtml(formatDate(record.date, { weekday: "long", day: "numeric", month: "long" }))} · ${escapeHtml(record.time)}</strong></div><div class="summary-row"><span>Fahrzeug</span><strong>${escapeHtml(record.vehicle)} · ${escapeHtml(record.plate)}</strong></div>${record.replacementCar ? `<div class="summary-row"><span>Ersatzfahrzeug</span><strong>Angefragt</strong></div>` : ""}`;
     modal.showModal();
   }
 
@@ -513,13 +771,23 @@
         updateBookingView();
         const message = fieldErrorMessage("file");
         setBookingError("file", message);
+      } else if (input.name === "symptoms") {
+        const val = input.value;
+        booking.symptoms = input.checked ? [...new Set([...booking.symptoms, val])] : booking.symptoms.filter(s => s !== val);
+        updateBookingView();
       } else if ((input.dataset.stateName || input.name) === "service") {
         syncBookingInputs("service", input.value, input);
-      } else if ((input.dataset.stateName || input.name) === "terms") {
-        syncBookingInputs("terms", input.checked, input);
+      } else if ((input.dataset.stateName || input.name) === "terms" || input.name === "replacementCar") {
+        syncBookingInputs(input.name, input.checked, input);
       } else if (input.name && input.name in booking) {
         syncBookingInputs(input.name, input.value, input);
       }
+    });
+    form.addEventListener("focusout", event => {
+      const input = event.target;
+      const name = input.name;
+      if (!name || !["vehicle", "plate", "mileage", "note", "firstName", "lastName", "email", "phone"].includes(name)) return;
+      if (input.value.trim() !== "") setBookingError(name, fieldErrorMessage(name));
     });
     form.addEventListener("click", event => {
       const monthButton = event.target.closest("[data-month-change]");
@@ -683,7 +951,7 @@
       container.innerHTML = '<div class="empty-state"><h3>Noch keine kommenden Termine</h3><p>Ihre gebuchten Termine erscheinen hier. Sie können auch ohne Kundenkonto buchen.</p><a class="button" href="./termin.html">Termin buchen</a></div>';
       return;
     }
-    container.innerHTML = `<div class="appointment-list">${list.map(item => `<article class="appointment-card card"><div><div class="appointment-date">${escapeHtml(formatDate(item.date, { weekday: "short", day: "numeric", month: "short" }))}</div><strong>${escapeHtml(item.time)} Uhr</strong></div><div><h3>${escapeHtml(item.service)}</h3><p>${escapeHtml(item.vehicle)} · ${escapeHtml(item.plate)}</p><p>${escapeHtml(item.status || "Offen")}</p></div><div class="appointment-actions">${statusPill(item.status || "Offen")}<button class="small-button" type="button" data-customer-detail="${escapeHtml(item.id)}">Details</button>${!["Abgeschlossen", "Abgelehnt"].includes(item.status) ? `<button class="small-button danger" type="button" data-customer-cancel="${escapeHtml(item.id)}">Absagen</button>` : ""}</div></article>`).join("")}</div>`;
+    container.innerHTML = `<div class="appointment-list">${list.map(item => `<article class="appointment-card card"><div><div class="appointment-date">${escapeHtml(formatDate(item.date, { weekday: "short", day: "numeric", month: "short" }))}</div><strong>${escapeHtml(item.time)} Uhr</strong></div><div><h3>${escapeHtml(item.service)}</h3><p>${escapeHtml(item.vehicle)} · ${escapeHtml(item.plate)}</p><p>${escapeHtml(item.status || "Offen")}${item.replacementCar ? " · Ersatzfahrzeug angefragt" : ""}</p></div><div class="appointment-actions">${statusPill(item.status || "Offen")}<button class="small-button" type="button" data-customer-detail="${escapeHtml(item.id)}">Details</button>${!["Abgeschlossen", "Abgelehnt"].includes(item.status) ? `<button class="small-button" type="button" data-customer-reschedule="${escapeHtml(item.id)}">Verschieben</button><button class="small-button danger" type="button" data-customer-cancel="${escapeHtml(item.id)}">Absagen</button>` : ""}</div></article>`).join("")}</div>`;
   }
 
   function renderCustomerVehicles() {
@@ -773,7 +1041,7 @@
 
   function bookingTable(list) {
     if (!list.length) return '<div class="empty-state"><h3>Keine Termine gefunden</h3><p>Ändern Sie den Filter oder erfassen Sie eine neue Anfrage.</p></div>';
-    return `<div class="staff-table-wrap"><table class="staff-table"><thead><tr><th>Termin</th><th>Kunde</th><th>Leistung</th><th>Fahrzeug</th><th>Status</th><th>Aktionen</th></tr></thead><tbody>${list.map(item => `<tr><td>${escapeHtml(formatDate(item.date, { day: "numeric", month: "short", year: "numeric" }))}<br>${escapeHtml(item.time)} Uhr</td><td>${escapeHtml(item.firstName)} ${escapeHtml(item.lastName)}<br>${escapeHtml(item.phone)}</td><td>${escapeHtml(item.service)}</td><td>${escapeHtml(item.vehicle)}<br>${escapeHtml(item.plate)}</td><td>${statusPill(item.status || "Offen")}</td><td><div class="staff-actions"><button class="small-button" data-staff-action="detail" data-id="${escapeHtml(item.id)}">Öffnen</button>${item.status !== "Abgeschlossen" && item.status !== "Abgelehnt" ? `<button class="small-button" data-staff-action="complete" data-id="${escapeHtml(item.id)}">Abschliessen</button>` : ""}${item.status === "Offen" ? `<button class="small-button danger" data-staff-action="reject" data-id="${escapeHtml(item.id)}">Ablehnen</button>` : ""}</div></td></tr>`).join("")}</tbody></table></div>`;
+    return `<div class="staff-table-wrap"><table class="staff-table"><thead><tr><th>Termin</th><th>Kunde</th><th>Leistung</th><th>Fahrzeug</th><th>Status</th><th>Aktionen</th></tr></thead><tbody>${list.map(item => `<tr><td>${escapeHtml(formatDate(item.date, { day: "numeric", month: "short", year: "numeric" }))}<br>${escapeHtml(item.time)} Uhr</td><td>${escapeHtml(item.firstName)} ${escapeHtml(item.lastName)}<br>${escapeHtml(item.phone)}</td><td>${escapeHtml(item.service)}</td><td>${escapeHtml(item.vehicle)}<br>${escapeHtml(item.plate)}</td><td>${statusPill(item.status || "Offen")}</td><td><div class="staff-actions"><button class="small-button" data-staff-action="detail" data-id="${escapeHtml(item.id)}">Öffnen</button>${item.status === "Offen" ? `<button class="small-button" data-staff-action="confirm" data-id="${escapeHtml(item.id)}">Bestätigen</button>` : ""}${item.status !== "Abgeschlossen" && item.status !== "Abgelehnt" ? `<button class="small-button" data-staff-action="complete" data-id="${escapeHtml(item.id)}">Abschliessen</button>` : ""}${item.status === "Offen" ? `<button class="small-button danger" data-staff-action="reject" data-id="${escapeHtml(item.id)}">Ablehnen</button>` : ""}</div></td></tr>`).join("")}</tbody></table></div>`;
   }
 
   function renderStaffView(view, options = {}) {
@@ -791,7 +1059,7 @@
     } else if (view === "detail") {
       const item = data.bookings.find(record => record.id === options.id);
       if (!item) return renderStaffView("appointments");
-      target.innerHTML = `<p class="eyebrow">W03 · Termindetails</p><div class="panel-heading"><div><h2>${escapeHtml(item.service)}</h2><p>${escapeHtml(formatDate(item.date))} · ${escapeHtml(item.time)} Uhr ${statusPill(item.status || "Offen")}</p></div><button class="small-button" data-staff-view-link="appointments">← Zurück zu Terminen</button></div><div class="detail-grid"><div class="detail-item"><span>Kunde</span><strong>${escapeHtml(item.firstName)} ${escapeHtml(item.lastName)}</strong></div><div class="detail-item"><span>Kontakt</span><strong><a href="tel:${escapeHtml(item.phone)}">${escapeHtml(item.phone)}</a><br><a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></strong></div><div class="detail-item"><span>Fahrzeug</span><strong>${escapeHtml(item.vehicle)} · ${escapeHtml(item.plate)}</strong></div><div class="detail-item"><span>Kilometerstand</span><strong>${escapeHtml(item.mileage || "Nicht angegeben")}</strong></div><div class="detail-item"><span>Versicherung / Policennummer</span><strong>${escapeHtml(item.insurance || "Nicht angegeben")}</strong></div><div class="detail-item"><span>Bemerkung</span><strong>${escapeHtml(item.note || "Keine Bemerkung")}</strong></div><div class="detail-item"><span>Datei</span><strong>${escapeHtml(item.fileName || "Keine Datei")}</strong></div></div><div class="detail-actions"><button class="button button-secondary" data-staff-action="edit" data-id="${escapeHtml(item.id)}">Bearbeiten (W04)</button>${item.status === "Offen" ? `<button class="button button-secondary" data-staff-action="reject" data-id="${escapeHtml(item.id)}">Ablehnen (W12)</button>` : ""}${item.status !== "Abgeschlossen" && item.status !== "Abgelehnt" ? `<button class="button" data-staff-action="complete" data-id="${escapeHtml(item.id)}">Abschliessen (W13)</button>` : ""}</div>`;
+      target.innerHTML = `<p class="eyebrow">W03 · Termindetails</p><div class="panel-heading"><div><h2>${escapeHtml(item.service)}</h2><p>${escapeHtml(formatDate(item.date))} · ${escapeHtml(item.time)} Uhr ${statusPill(item.status || "Offen")}</p></div><button class="small-button" data-staff-view-link="appointments">← Zurück zu Terminen</button></div><div class="detail-grid"><div class="detail-item"><span>Kunde</span><strong>${escapeHtml(item.firstName)} ${escapeHtml(item.lastName)}</strong></div><div class="detail-item"><span>Kontakt</span><strong><a href="tel:${escapeHtml(item.phone)}">${escapeHtml(item.phone)}</a><br><a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a></strong></div><div class="detail-item"><span>Fahrzeug</span><strong>${escapeHtml(item.vehicle)} · ${escapeHtml(item.plate)}</strong></div><div class="detail-item"><span>Kilometerstand</span><strong>${escapeHtml(item.mileage || "Nicht angegeben")}</strong></div><div class="detail-item"><span>Versicherung / Policennummer</span><strong>${escapeHtml(item.insurance || "Nicht angegeben")}</strong></div><div class="detail-item"><span>Ersatzfahrzeug</span><strong>${item.replacementCar ? "Ja, angefragt" : "Nein"}</strong></div>${item.symptoms?.length ? `<div class="detail-item"><span>Symptome</span><strong>${escapeHtml(item.symptoms.join(", "))}</strong></div>` : ""}<div class="detail-item"><span>Bemerkung</span><strong>${escapeHtml(item.note || "Keine Bemerkung")}</strong></div><div class="detail-item"><span>Datei</span><strong>${escapeHtml(item.fileName || "Keine Datei")}</strong></div></div><div class="detail-actions">${item.status === "Offen" ? `<button class="button" data-staff-action="confirm" data-id="${escapeHtml(item.id)}">Bestätigen (W04)</button>` : ""}<button class="button button-secondary" data-staff-action="edit" data-id="${escapeHtml(item.id)}">Bearbeiten (W04)</button>${item.status === "Offen" ? `<button class="button button-secondary" data-staff-action="reject" data-id="${escapeHtml(item.id)}">Ablehnen (W12)</button>` : ""}${item.status !== "Abgeschlossen" && item.status !== "Abgelehnt" ? `<button class="button" data-staff-action="complete" data-id="${escapeHtml(item.id)}">Abschliessen (W13)</button>` : ""}</div>`;
     } else if (view === "edit") {
       const item = data.bookings.find(record => record.id === options.id);
       if (!item) return renderStaffView("appointments");
@@ -823,7 +1091,7 @@
     } else if (view === "account") {
       target.innerHTML = `<p class="eyebrow">W14 · Werkstattkonto</p><h2>Konto &amp; Einstellungen</h2><form class="staff-form" data-staff-account><label class="field">Anzeigename<input name="name" value="${escapeHtml(data.staff.name || "")}"></label><label class="field">E-Mail<input name="email" type="email" value="${escapeHtml(data.staff.email || "")}"></label><div class="field-wide"><button class="button" type="submit">Konto speichern</button></div></form><p class="staff-note">Demo-Anmeldung: Es findet keine echte Authentifizierung statt.</p>`;
     } else if (view === "help") {
-      target.innerHTML = `<p class="eyebrow">W15 · Hilfe</p><h2>Hilfe &amp; Kontakt</h2><div class="data-list"><article class="data-row"><div><strong>Fragen zur Werkstattverwaltung?</strong><p>Unser Team hilft Ihnen gerne weiter.</p></div><a class="button button-secondary" href="tel:+41441234567">044 123 45 67</a></article><article class="data-row"><div><strong>Demo-Hinweis</strong><p>Änderungen werden lokal im Browser gespeichert. Es werden keine E-Mails versendet.</p></div></article><article class="data-row"><div><strong>Termin ablehnen</strong><p>Eine Ablehnung wird erst nach Bestätigung gespeichert. Danach wird eine simulierte Kundenbenachrichtigung vorgemerkt.</p></div></article></div>`;
+      target.innerHTML = `<p class="eyebrow">W15 · Hilfe</p><h2>Hilfe &amp; Kontakt</h2><div class="data-list"><article class="data-row"><div><strong>Fragen zur Werkstattverwaltung?</strong><p>Unser Team hilft Ihnen gerne weiter.</p></div><a class="button button-secondary" href="tel:+41441234567">044 123 45 67</a></article><article class="data-row"><div><strong>Demo-Hinweis &amp; Einzelstandort</strong><p>Aktueller Release: Einzelstandort Werkstrasse 12, 8005 Zürich. Änderungen werden lokal im Browser gespeichert.</p></div></article><article class="data-row"><div><strong>Termin ablehnen</strong><p>Eine Ablehnung wird erst nach Bestätigung gespeichert. Danach wird eine simulierte Kundenbenachrichtigung vorgemerkt.</p></div></article><article class="data-row"><div><strong>Demo-Daten zurücksetzen</strong><p>Stellt die ursprünglichen Beispieltermine (u. a. Marko Lück, Luca Meier, Margrit Keller) für Usability-Tests wieder her.</p></div><button type="button" class="small-button danger" data-staff-action="reset-demo">Demo zurücksetzen</button></article></div>`;
     }
     target.dataset.currentView = view;
   }
@@ -843,6 +1111,23 @@
       if (action.dataset.staffAction === "new") return showNewAppointmentModal();
       if (action.dataset.staffAction === "detail" && item) return renderStaffView("detail", { id: item.id });
       if (action.dataset.staffAction === "edit" && item) return renderStaffView("edit", { id: item.id });
+      if (action.dataset.staffAction === "confirm" && item) {
+        item.status = "Bestätigt";
+        addNotification(`Termin bestätigt: ${item.firstName} ${item.lastName} · ${item.service} (${item.time} Uhr)`, item.id);
+        saveData();
+        showToast(`Termin von ${item.firstName} ${item.lastName} wurde bestätigt.`);
+        const current = $("[data-staff-content]")?.dataset.currentView || "dashboard";
+        return renderStaffView(current === "detail" ? "detail" : current, { id: item.id });
+      }
+      if (action.dataset.staffAction === "reset-demo") {
+        localStorage.removeItem(STORAGE_KEY);
+        const fresh = createInitialData();
+        fresh.session = data.session;
+        Object.assign(data, fresh);
+        saveData();
+        showToast("Demo-Daten wurden zurückgesetzt.");
+        return renderStaffView("dashboard");
+      }
       if (action.dataset.staffAction === "reject" && item) return confirmReject(item);
       if (action.dataset.staffAction === "complete" && item) return confirmComplete(item);
       if (action.dataset.staffAction === "read-notification") {
@@ -867,6 +1152,12 @@
     if (cancelButton) {
       const item = findBooking(cancelButton.dataset.customerCancel);
       if (item) confirmCustomerCancel(item);
+      return;
+    }
+    const rescheduleButton = event.target.closest("[data-customer-reschedule]");
+    if (rescheduleButton) {
+      const item = findBooking(rescheduleButton.dataset.customerReschedule);
+      if (item) openCustomerReschedule(item);
     }
   }
 
@@ -882,10 +1173,14 @@
     setModal(`<p class="eyebrow">Termin verwalten</p><h2>Termin absagen?</h2><p>${escapeHtml(item.service)} am ${escapeHtml(formatDate(item.date))} um ${escapeHtml(item.time)} Uhr. In der Demo wird die Anfrage lokal als abgelehnt markiert; es wird keine E-Mail versendet.</p><div class="detail-actions"><button type="button" class="button button-secondary" data-close-modal>Zurück</button><button type="button" class="button" data-confirm-cancel="${escapeHtml(item.id)}">Absage bestätigen</button></div>`);
   }
 
+  function openCustomerReschedule(item) {
+    setModal(`<p class="eyebrow">K03 · Termin verschieben</p><h2>Termin verschieben</h2><p>Wählen Sie ein neues Datum und eine neue Uhrzeit für <strong>${escapeHtml(item.service)}</strong> (${escapeHtml(item.vehicle)}).</p><form class="staff-form" data-reschedule-booking="${escapeHtml(item.id)}" novalidate><label class="field">Neues Datum <span aria-hidden="true">*</span><input name="date" type="date" min="${localDateString(new Date())}" value="${escapeHtml(item.date)}" required><small class="field-hint">Sonntage sind geschlossen</small><small class="field-error" data-error="date" role="alert"></small></label><label class="field">Neue Uhrzeit <span aria-hidden="true">*</span><select name="time" required>${["08:00", "09:00", "10:30", "13:00", "14:30", "16:00"].map(slot => `<option value="${slot}" ${slot === item.time ? "selected" : ""}>${slot} Uhr</option>`).join("")}</select><small class="field-error" data-error="time" role="alert"></small></label><div class="field-wide detail-actions"><button type="button" class="button button-secondary" data-close-modal>Abbrechen</button><button type="submit" class="button">Neuen Termin speichern</button></div></form>`);
+  }
+
   function showCustomerDetail(item) {
     const panel = $("[data-customer-panel='appointment-detail']");
     if (!panel) return;
-    $("[data-appointment-detail]", panel).innerHTML = `<p class="eyebrow">K08 · Termindetails</p><button class="small-button" type="button" data-customer-view="appointments">← Zurück zu Terminen</button><h2>${escapeHtml(item.service)}</h2><div class="detail-grid"><div class="detail-item"><span>Termin</span><strong>${escapeHtml(formatDate(item.date))} · ${escapeHtml(item.time)} Uhr</strong></div><div class="detail-item"><span>Status</span><strong>${statusPill(item.status || "Offen")}</strong></div><div class="detail-item"><span>Fahrzeug</span><strong>${escapeHtml(item.vehicle)} · ${escapeHtml(item.plate)}</strong></div><div class="detail-item"><span>Kontakt</span><strong>${escapeHtml(item.email)} · ${escapeHtml(item.phone)}</strong></div><div class="detail-item"><span>Bemerkung</span><strong>${escapeHtml(item.note || "Keine Bemerkung")}</strong></div></div>`;
+    $("[data-appointment-detail]", panel).innerHTML = `<p class="eyebrow">K08 · Termindetails</p><button class="small-button" type="button" data-customer-view="appointments">← Zurück zu Terminen</button><h2>${escapeHtml(item.service)}</h2><div class="detail-grid"><div class="detail-item"><span>Termin</span><strong>${escapeHtml(formatDate(item.date))} · ${escapeHtml(item.time)} Uhr</strong></div><div class="detail-item"><span>Status</span><strong>${statusPill(item.status || "Offen")}</strong></div><div class="detail-item"><span>Fahrzeug</span><strong>${escapeHtml(item.vehicle)} · ${escapeHtml(item.plate)}</strong></div><div class="detail-item"><span>Kontakt</span><strong>${escapeHtml(item.email)} · ${escapeHtml(item.phone)}</strong></div><div class="detail-item"><span>Ersatzfahrzeug</span><strong>${item.replacementCar ? "Ja, angefragt" : "Nein"}</strong></div>${item.symptoms?.length ? `<div class="detail-item"><span>Symptome</span><strong>${escapeHtml(item.symptoms.join(", "))}</strong></div>` : ""}<div class="detail-item"><span>Bemerkung</span><strong>${escapeHtml(item.note || "Keine Bemerkung")}</strong></div></div>${!["Abgeschlossen", "Abgelehnt"].includes(item.status) ? `<div class="detail-actions"><button class="button button-secondary" type="button" data-customer-reschedule="${escapeHtml(item.id)}">Termin verschieben</button><button class="small-button danger" type="button" data-customer-cancel="${escapeHtml(item.id)}">Termin absagen</button></div>` : ""}`;
     $$("[data-customer-panel]").forEach(itemPanel => itemPanel.classList.toggle("is-visible", itemPanel === panel));
   }
 
@@ -996,6 +1291,35 @@
       saveData();
       showToast("Werkstattkonto wurde gespeichert.");
       renderStaffView("account");
+    } else if (form.matches("[data-reschedule-booking]")) {
+      event.preventDefault();
+      const item = findBooking(form.dataset.rescheduleBooking);
+      if (!item) return;
+      const newDate = $("[name='date']", form).value;
+      const newTime = $("[name='time']", form).value;
+      const parsed = parseLocalDate(newDate);
+      const err = $("[data-error='date']", form);
+      if (!newDate || !parsed || newDate < localDateString(new Date())) {
+        if (err) err.textContent = "Bitte wählen Sie ein gültiges zukünftiges Datum.";
+        $("[name='date']", form)?.setAttribute("aria-invalid", "true");
+        return;
+      }
+      if (parsed.getDay() === 0) {
+        if (err) err.textContent = "Sonntags ist die Werkstatt geschlossen. Bitte wählen Sie einen anderen Tag.";
+        $("[name='date']", form)?.setAttribute("aria-invalid", "true");
+        return;
+      }
+      item.date = newDate;
+      item.time = newTime;
+      item.startTime = newTime;
+      item.endTime = addMinutesToTime(newTime, serviceMinutes(item.service));
+      item.status = "Offen";
+      addNotification(`Termin verschoben durch Kunde: ${item.firstName} ${item.lastName} auf ${formatDate(newDate, { day: "numeric", month: "short" })}, ${newTime} Uhr`, item.id);
+      saveData();
+      closeModal(form);
+      showToast(`Termin auf ${formatDate(newDate, { day: "numeric", month: "long" })} um ${newTime} Uhr verschoben.`);
+      renderCustomerAppointments();
+      showCustomerView("appointments");
     } else if (form.matches("[data-profile-form]")) {
       event.preventDefault();
       const formData = new FormData(form);
@@ -1066,6 +1390,7 @@
     }
   });
 
+  initAccessibility();
   if (page === "home") initHome();
   if (page === "booking") initBooking();
   if (page === "login") initLogin();

@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aktualisiertes Analyse-Dossier M3 · Studio EngineFans M3</title>
+  <style>
+:root {
+  --ink: #1d1d1f;
+  --muted: #55585f;
+  --green: #185c37;
+  --green-soft: #eef5f1;
+  --blue: #005bb5;
+  --line: #d4d8dd;
+  --diff: #fff2a6;
+  --todo: #fde8e8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: var(--ink);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.page {
+  max-width: 960px;
+  margin: 24px auto;
+  padding: 40px 48px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 6%);
+}
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.top-nav a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.top-nav a.active, .top-nav a:hover { background: var(--green); color: #fff; }
+h1 { margin: 0 0 12px; color: var(--green); font-size: 26px; line-height: 1.2; }
+h2 { margin: 28px 0 10px; padding-bottom: 5px; border-bottom: 2px solid var(--green-soft); color: var(--green); font-size: 19px; }
+h3 { margin: 20px 0 8px; color: var(--ink); font-size: 15.5px; }
+h4 { margin: 16px 0 6px; color: var(--blue); font-size: 14.5px; }
+p { margin: 8px 0 12px; }
+ul, ol { margin: 6px 0 14px; padding-left: 22px; }
+li { margin-bottom: 5px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { padding: 1px 5px; border-radius: 4px; background: #f0f2f5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+pre { padding: 14px 16px; border-radius: 8px; background: #f6f8fa; border: 1px solid var(--line); overflow-x: auto; font-size: 12.5px; line-height: 1.45; }
+pre code { padding: 0; background: none; }
+.table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 8px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--green-soft); color: #123c25; font-weight: 700; }
+tr.row-changed td { background: #fffbe0; }
+li.item-changed { background: #fffbe0; padding: 4px 8px; border-radius: 6px; list-style-position: inside; }
+mark.diff-badge { background: var(--diff); color: #5c4300; padding: 1px 5px; border-radius: 4px; font-weight: 700; font-size: 0.85em; }
+.todo-fill { background: var(--todo); color: #9b1c1c; padding: 1px 5px; border-radius: 4px; font-weight: 600; font-style: normal; }
+.callout { padding: 12px 16px; border-left: 4px solid var(--green); background: var(--green-soft); border-radius: 6px; margin: 14px 0; font-size: 14px; }
+.gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 14px; }
+.gallery figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: #fafbfc; break-inside: avoid; }
+.gallery img { width: 100%; height: 220px; object-fit: contain; background: #fff; border-radius: 4px; }
+.gallery figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); text-align: center; }
+footer.doc-foot { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; }
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .page { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+  .top-nav { display: none; }
+  h2, h3 { break-after: avoid; }
+  tr, figure, .callout { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="page">
+    <nav class="top-nav"><a href="index.html">Übersicht</a><a href="01_D1_Usability-Test_und_Iteration.html">D1: Usability-Test &amp; Iteration</a><a href="02_Analyse-Dossier_M3_Aktualisiert.html" class="active">Aktualisiertes Analyse-Dossier M3</a><a href="03_Spezifikation_Control-Mapping_Formulare_Hilfe.html">Spezifikation: C1, B4 &amp; C2</a><a href="04_HiFi-Grundgeruest_Spike-Liste_und_KI-Notiz.html">HiFi-Grundgerüst, Spike-Liste &amp; KI-Notiz</a></nav>
+    <h1>Aktualisiertes Analyse-Dossier (Stand M3)</h1>
+<p><strong>Studio EngineFans</strong> · Projekt <strong>OnlyCars</strong> (Werkstatt-App für Kunden und Werkstatt)<br><strong>Team und Rollen:</strong> Felix (Moderation) · Gregory (Schreiben) · Demian (Zeit)<br><strong>Abgabe:</strong> Milestone M3, 14. Dezember 2026 <em>(Fortschreibung von Analyse-Dossier M1, 7. Dezember 2026)</em><br><strong>Quellenkürzel:</strong> <code>I1–I3</code> = Interviews (M1) · <code>CS</code> = Card Sorting Kunde/Werkstatt · <code>PP</code> = Paper-Prototypes · <code>UT1</code> = Usability-Test Runde 1 (<code>user test.pdf</code>)<br><strong>Änderungsmarkierung:</strong> Alle seit M1 ergänzten oder geänderten Inhalte sind mit <mark class="diff-badge">[NEU M3]</mark> bzw. <mark class="diff-badge">[GEÄNDERT M3]</mark> gekennzeichnet <em>(im PDF/HTML gelb hervorgehoben)</em>.</p>
+<hr>
+<h2>Änderungsübersicht M1 → M3</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Bereich</th>
+<th>Art der Änderung</th>
+<th>Zusammenfassung</th>
+<th>Quelle</th>
+</tr></thead><tbody>
+<tr class="row-changed">
+<td><strong>1. Auftrags-Canvas (V2 → V3)</strong></td>
+<td><mark class="diff-badge">[GEÄNDERT M3]</mark></td>
+<td>Einzelstandort Zürich als MVP-Scope präzisiert; Kundenprofil-Einstellungen (<code>K14</code>) ergänzt; Werkstatt-Fahrzeugliste klar als Stammdaten statt Hallenbelegung definiert; drei Buchungsvarianten im HiFi-Grundgerüst ergänzt.</td>
+<td><code>UT1</code>, <code>PP</code></td>
+</tr>
+<tr class="row-changed">
+<td><strong>2. Vorgehensentscheid</strong></td>
+<td><mark class="diff-badge">[GEÄNDERT M3]</mark></td>
+<td>Fortschrittsstand im Double Diamond ergänzt (Discover/Define abgeschlossen; Develop/Test mit Card Sorting, Paper-Prototypes, Mid-Fi-Test und HiFi-Iteration aktiv).</td>
+<td><code>CS</code>, <code>PP</code>, <code>UT1</code></td>
+</tr>
+<tr class="row-changed">
+<td><strong>3. Personas (A1)</strong></td>
+<td><mark class="diff-badge">[GEÄNDERT M3]</mark></td>
+<td>Bestehende Personas durch 0 % Abbruchquote bestätigt. Bei <strong>Daniel Berisha</strong> Stammdaten-Nutzung vor dem Termin ergänzt; bei <strong>Luca Meier</strong> Erwartung an Kontoeinstellungen nach Login ergänzt.</td>
+<td><code>UT1</code></td>
+</tr>
+<tr class="row-changed">
+<td><strong>4. User Stories &amp; Backlog (A4)</strong></td>
+<td><mark class="diff-badge">[NEU M3]</mark></td>
+<td>Neue User Story <strong>US9</strong> (Kunden-Kontoeinstellungen <code>K14</code>) ins Backlog (<em>Should</em>, im HiFi umgesetzt) aufgenommen; <strong>Multi-Standort-Verwaltung</strong> bewusst als <em>Won&#x27;t / V2-Roadmap</em> abgegrenzt.</td>
+<td><code>UT1</code></td>
+</tr>
+<tr class="row-changed">
+<td><strong>5. Struktur &amp; IA (A5)</strong></td>
+<td><mark class="diff-badge">[NEU M3]</mark></td>
+<td>Vollständige Informationsarchitektur aus Card Sorting (<code>CardSortingKunde.jpg</code>, <code>CardSortingWerkstatt.jpg</code>), Paper-Prototypes und Wireframes (<code>Designer.jpg</code>) ergänzt sowie nach <code>UT1</code> iteriert (<code>K14</code>, <code>W06</code>).</td>
+<td><code>CS</code>, <code>PP</code>, <code>UT1</code></td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2>1. Auftrags-Canvas (Version 2 M1 → Version 3 M3)</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>Feld</th>
+<th>Version 2 (Stand M1 nach Interviews)</th>
+<th>Version 3 (Stand M3 nach Card Sorting, Prototyping &amp; Usability-Test)</th>
+</tr></thead><tbody>
+<tr class="row-changed">
+<td><strong>User</strong></td>
+<td>Kunden jeden Alters, von Handy-Nutzern bis zu älteren Personen mit Sehschwäche, die lieber telefonieren. Viele wissen nicht, was kaputt ist, und wollen am Anfang einen Menschen als Ansprechperson. Dazu Garagenleitung und Mechaniker.</td>
+<td>Unverändert bestätigt (<code>UT1</code>, 0 % Abbruch). <mark class="diff-badge">[GEÄNDERT M3]</mark> Präzisierung Werkstattrolle: Mitarbeitende nutzen vor Terminbeginn gespeicherte Kundenfahrzeug-Stammdaten (Kontrollschild, Kilometerstand, nächster Termin) zur Vorbereitung (<code>W06</code>).</td>
+</tr>
+<tr class="row-changed">
+<td><strong>Aufgaben</strong></td>
+<td>Freien Termin im Kalender wählen, Problem beschreiben, sofort Bestätigung erhalten. Danach Status, Fertigzeit, Kosten und Abholung an einem Ort verfolgen und ein Ersatzauto anfragen. Die Werkstatt plant den Tag und informiert über Änderungen.</td>
+<td><mark class="diff-badge">[GEÄNDERT M3]</mark> Ergänzt um: Bestehende Termine im Kundenbereich selbstständig verschieben oder absagen (<code>K08</code>/<code>K03</code>), <mark class="diff-badge">[NEU M3]</mark> eigene Profil- &amp; Benachrichtigungseinstellungen verwalten (<code>K14</code>, US9) sowie in der Werkstatt Öffnungszeiten/Schliessungstage (<code>W08</code>), Leistungen (<code>W07</code>) und Kundenfahrzeuge (<code>W06</code>) pflegen.</td>
+</tr>
+<tr class="row-changed">
+<td><strong>Kontext</strong></td>
+<td>Gebucht wird unterwegs am Handy oder zu Hause am iPad, oft unter Zeitdruck. Grösste Ärgernisse: unklare Zeitfenster, Verzögerungen, unklare Abholzeit, Infos verteilt auf mehrere Kanäle. Fehlende Angaben wie die Policennummer dürfen nicht blockieren.</td>
+<td><mark class="diff-badge">[GEÄNDERT M3]</mark> Scope-Präzisierung nach <code>UT1</code>: Der aktuelle MVP ist explizit auf <strong>einen Standort (Werkstrasse 12, 8005 Zürich)</strong> ausgelegt. Multi-Standort-Verwaltung wurde als Wunsch genannt, aber bewusst in die V2-Roadmap verschoben.</td>
+</tr>
+<tr class="row-changed">
+<td><strong>Technologie</strong></td>
+<td>Responsive Web-App ohne Installation mit Kalenderansicht. Schlicht und robust, kein horizontales Scrollen, grosse Schrift, Kontrast und Vorlesefunktion; Telefon bleibt als Kanal.</td>
+<td><mark class="diff-badge">[GEÄNDERT M3]</mark> Konkretisiert als leichtgewichtiges <strong>HiFi-Grundgerüst in Vanilla HTML5, CSS3 &amp; JavaScript</strong> (ohne Build-Zwang, lokale Browser-Persistenz via <code>localStorage</code>), inkl. <mark class="diff-badge">[NEU M3]</mark> drei vergleichbaren Buchungsvarianten (Wizard, One-Page, Schnellbuchung) sowie integrierter Lesehilfe (<code>A/A+/A++</code>, Hoher Kontrast, Web Speech Vorlesen).</td>
+</tr>
+</tbody></table></div>
+<h3>Begründung der M3-Änderungen am Canvas</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Änderung</th>
+<th>Begründung (Quelle)</th>
+</tr></thead><tbody>
+<tr>
+<td>Werkstatt-Stammdaten <code>W06</code> präzisiert</td>
+<td>Testperson im Werkstatt-Flow hielt die Fahrzeugliste für aktuell in der Halle stehende Fahrzeuge (<code>UT1</code>, Schweregrad Mittel).</td>
+</tr>
+<tr>
+<td>Profil &amp; Einstellungen <code>K14</code> ergänzt</td>
+<td>Testperson im Kunden-Flow vermisste aus Gewohnheit allgemeine Kontoeinstellungen unter <em>Mein Profil</em> (<code>UT1</code>, Schweregrad Gering).</td>
+</tr>
+<tr>
+<td>Einzelstandort Zürich als MVP-Grenze</td>
+<td>Wunsch nach mehreren Garagen/Filialen tauchte im Werkstatt-Test auf (<code>UT1</code>), würde aber den MVP-Scope sprengen → klar kommunizierter Einzelstandort.</td>
+</tr>
+<tr>
+<td>3 Buchungsvarianten im HiFi</td>
+<td>Aus den Paper-Prototypes (<code>PapierPrototypBuchungsProzess.jpg</code>) ergaben sich drei valide Konzepte (Schritt-für-Schritt, Einseitig mit Live-Summary, Schnellbuchung), die im HiFi direkt verglichen werden können (<code>PP</code>).</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2>2. Vorgehensentscheid (Status im Double Diamond)</h2>
+<p>Unser Vorgehen nach <strong>User-Centered Design (UCD)</strong> im <strong>Double-Diamond-Modell</strong> aus M1 hat sich in M2 und M3 bewährt:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Phase</th>
+<th>Zeitraum</th>
+<th>Durchgeführte Aktivitäten &amp; Ergebnisse</th>
+<th>Status</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Discover</strong></td>
+<td>M1</td>
+<td>Studio-Gründung, Auftrags-Canvas V1, 3 Interviews (<code>I1–I3</code>), Empathy Maps</td>
+<td>Abgeschlossen</td>
+</tr>
+<tr>
+<td><strong>Define</strong></td>
+<td>M1</td>
+<td>Anforderungen (<code>AF-01</code>–<code>AF-12</code>), Canvas V2, 3 Personas, Szenarien, User Stories (<code>US1–US8</code>), MoSCoW-Backlog</td>
+<td>Abgeschlossen</td>
+</tr>
+<tr class="row-changed">
+<td><strong>Develop</strong></td>
+<td>M2 / M3</td>
+<td><mark class="diff-badge">[NEU M3]</mark> Card Sorting Kunde &amp; Werkstatt (<code>CS</code>), 3 Paper-Prototyp-Serien (<code>PP</code>), Wireframe-Flow (<code>Designer.jpg</code>), klickbarer Mid-Fi-Prototyp (<code>OnlyCars-Prototyp-Farbe.html</code>, 29 Screens)</td>
+<td>Abgeschlossen</td>
+</tr>
+<tr class="row-changed">
+<td><strong>Test &amp; Iterate</strong></td>
+<td>M3</td>
+<td><mark class="diff-badge">[NEU M3]</mark> Usability-Test Runde 1 (Kunden- &amp; Werkstatt-Flow, <code>UT1</code>), Auswertung nach Schweregrad, Iteration ins HiFi-Grundgerüst (<code>index.html</code>, <code>pages/</code>, <code>app.js</code>, <code>styles.css</code>), Spezifikation (<code>C1</code>, <code>B4</code>, <code>C2</code>), Spike-Liste</td>
+<td>Aktiv (HiFi Re-Test ausstehend)</td>
+</tr>
+<tr>
+<td><strong>Deliver</strong></td>
+<td>M4</td>
+<td>HiFi Re-Test auswerten, Feinschliff, Abschlusspräsentation &amp; finale Abgabe</td>
+<td>Geplant</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2>3. Personas (A1 – Aktualisiert nach Usability-Test)</h2>
+<p>Alle drei Personas aus M1 wurden im Usability-Test (<code>UT1</code>) durch eine <strong>Abbruchquote von 0 %</strong> und hohe Zufriedenheit in beiden Hauptflows bestätigt. Gezielte Ergänzungen wurden nach <code>UT1</code> markiert:</p>
+<h3>Persona 1: Luca Meier (29, IT-Projektleiter, Pendler, VW Golf) – <em>der digitale Kunde</em></h3>
+<ul>
+<li><strong>Unverändert aus M1:</strong> Gute digitale Kenntnisse; bucht unterwegs am Smartphone/Laptop in unter 2 Minuten ohne Konto; telefoniert ungern; wünscht klare Zeitfenster, transparente Kosten, Ersatzauto-Abklärung vorab und freiwillige Policennummer (<code>I1–I3</code>).</li>
+<li class="item-changed"><strong><mark class="diff-badge">[GEÄNDERT M3]</mark> Ergänzung nach <code>UT1</code>:</strong> Wenn Luca sich optional ein Kundenkonto anlegt, erwartet er unter <em>Mein Profil</em> gewohnte <strong>Kontoeinstellungen (<code>K14</code>)</strong> zum Bearbeiten von Kontaktdaten, Passwort und Benachrichtigungen (typisches Web-App-Mental-Model). Zudem profitiert er von der Schnellbuchung (Variante 3) mit Kontrollschild-Suche und <em>Nächster freier Termin</em>.</li>
+</ul>
+<h3>Persona 2: Margrit Keller (71, pensioniert, Toyota Yaris) – <em>die vorsichtige Kundin</em></h3>
+<ul>
+<li><strong>Unverändert aus M1:</strong> Geringe digitale Kenntnisse, Sehschwäche (Makuladegeneration), nutzt iPad mit grosser Schrift; sucht zuerst die Telefonnummer; weiss oft nicht, was am Auto kaputt ist; braucht ruhige Oberfläche, grosse Schrift, Vorlesefunktion, wenige Schritte und eine klare Bestätigung (<code>I1–I3</code>).</li>
+<li class="item-changed"><strong><mark class="diff-badge">[GEÄNDERT M3]</mark> Bestätigung &amp; Umsetzung in M3:</strong> Geführter 4-Schritte-Buchungsassistent (Variante 1), Symptom-Auswahl bei <em>Reparatur</em> (US3), sichtbare Telefonnummer &amp; <strong>Rückruf-Formular</strong> (<code>index.html#kontakt</code>, AF-10) sowie global verfügbare <strong>Lesehilfe (<code>A+</code>)</strong> im Header (Schriftgrösse <code>A/A+/A++</code>, Hoher Kontrast, Vorlesen – US8).</li>
+</ul>
+<h3>Persona 3 (Ergänzend): Daniel Berisha (42, Werkstattleiter) – <em>Werkstattplanung</em></h3>
+<ul>
+<li><strong>Unverändert aus M1:</strong> Spricht Deutsch, Albanisch und Englisch; will den Tag ohne Überbuchung planen, vollständige Angaben vor dem Besuch erhalten und Kunden ohne viele Rückfragen informieren.</li>
+<li class="item-changed"><strong><mark class="diff-badge">[GEÄNDERT M3]</mark> Ergänzung nach <code>UT1</code>:</strong> Daniel und sein Team schlagen vor anstehenden Terminen <strong>gespeicherte Kundenfahrzeug-Stammdaten</strong> (Kontrollschild, Kilometerstand, nächster geplanter Termin) nach (<code>W06</code>). Dabei muss die Oberfläche unmissverständlich klarstellen, dass <code>W06</code> eine Stammdaten-Übersicht zur Vorbereitung ist – <strong>keine</strong> Live-Belegungsansicht der physischen Werkstattplätze.</li>
+</ul>
+<hr>
+<h2>4. Szenarien, User Stories (US1–US9) &amp; Priorisiertes Backlog (A4)</h2>
+<h3>4.1 User Stories (Fortschreibung M1 → M3)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>User Story</th>
+<th>Akzeptanzkriterien</th>
+<th>Stand M3</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>US1</strong></td>
+<td>Als Kunde möchte ich freie Termine in einem Kalender sehen, damit ich ohne Anruf selbst wählen kann.</td>
+<td>Frei/belegt durch Farbe &amp; Text unterscheidbar; «Nächster freier Termin» mit einem Klick</td>
+<td>Bestätigt (<code>UT1</code>) · Umgesetzt im HiFi (<code>pages/termin.html</code>)</td>
+</tr>
+<tr>
+<td><strong>US2</strong></td>
+<td>Als Kunde möchte ich einen Termin online buchen, ohne ein Konto anzulegen, damit es unter 2 Minuten dauert.</td>
+<td>Höchstens 4 Schritte; Pflicht nur Fahrzeug, Kennzeichen, Name, Kontakt, AGB</td>
+<td>Bestätigt (<code>UT1</code>) · Umgesetzt im HiFi (3 Varianten)</td>
+</tr>
+<tr class="row-changed">
+<td><strong>US3</strong></td>
+<td>Als Margrit möchte ich beschreiben, was mir auffällt, ohne den Fehler zu kennen, damit die Werkstatt vorab informiert ist.</td>
+<td>Auswahl aus 4 einfachen Symptomen; Freitext &amp; Foto freiwillig, gespeichert</td>
+<td>Bestätigt · <mark class="diff-badge">[GEÄNDERT M3]</mark> Im HiFi bei <em>Reparatur</em> ergänzt</td>
+</tr>
+<tr>
+<td><strong>US4</strong></td>
+<td>Als Margrit möchte ich eine klare, gut lesbare Bestätigung, damit ich sicher bin, dass es geklappt hat.</td>
+<td>Prüfseite vor dem Buchen; Datum, Zeit, Fahrzeug &amp; Telefon klar sichtbar</td>
+<td>Bestätigt (<code>UT1</code>) · Umgesetzt (Schritt 4 + <code>&lt;dialog&gt;</code> Modal)</td>
+</tr>
+<tr>
+<td><strong>US5</strong></td>
+<td>Als Luca möchte ich den Status meines Auftrags sehen, damit ich weiss, wann mein Auto fertig ist.</td>
+<td>Klarer Status-Badge (Offen/Bestätigt/Abgeschlossen/Abgelehnt), Detailansicht, Verschieben/Absagen</td>
+<td>Bestätigt (<code>UT1</code>) · Umgesetzt (<code>K08</code>, <code>pages/termine.html</code>)</td>
+</tr>
+<tr>
+<td><strong>US6</strong></td>
+<td>Als Werkstattleiter möchte ich alle Termine des Tages verwalten, damit ich die Auslastung planen kann.</td>
+<td>Übersicht, Filter/Suche, Termine erfassen, bearbeiten, bestätigen, abschliessen, Öffnungszeiten pflegen</td>
+<td>Bestätigt (<code>UT1</code>) · Umgesetzt (<code>W01–W13</code>)</td>
+</tr>
+<tr>
+<td><strong>US7</strong></td>
+<td>Als Werkstattleiter möchte ich Kunden über Änderungen informieren, damit sie über Verzögerungen oder Fertigstellung Bescheid wissen.</td>
+<td>Statuswechsel, Bestätigung/Ablehnung erzeugen Benachrichtigung; Ablehnung erst nach Sicherheitsabfrage</td>
+<td>Bestätigt (<code>UT1</code>) · Umgesetzt (<code>W09</code>, <code>W12</code>, <code>W13</code>)</td>
+</tr>
+<tr class="row-changed">
+<td><strong>US8</strong></td>
+<td>Als Margrit möchte ich die Schrift vergrössern und mir Texte vorlesen lassen, damit ich die Seite trotz Sehschwäche nutze.</td>
+<td>3 Schriftgrössen (<code>A</code>, <code>A+</code>, <code>A++</code>), Hoher Kontrast, Vorlesen beim Antippen/Fokussieren</td>
+<td><mark class="diff-badge">[GEÄNDERT M3]</mark> Global im Header aller HiFi-Seiten umgesetzt</td>
+</tr>
+<tr class="row-changed">
+<td><strong><mark class="diff-badge">[NEU M3]</mark> US9</strong></td>
+<td><strong>Als registrierter Kunde möchte ich meine Kontoeinstellungen (Passwort, Kontaktdaten, Benachrichtigungen) einsehen und bearbeiten können, damit meine Daten aktuell bleiben.</strong></td>
+<td><strong>Eigene Profil- &amp; Einstellungsseite (<code>K14</code>) im Kundenbereich; E-Mail- und Passwort-Validierung (min. 8 Zeichen); Benachrichtigungs-Checkbox speicherbar.</strong></td>
+<td><mark class="diff-badge">[NEU M3]</mark> Abgeleitet aus <code>UT1</code> · Umgesetzt in <code>pages/termine.html</code> (<code>K14</code>)</td>
+</tr>
+</tbody></table></div>
+<h3>4.2 Aktualisiertes MoSCoW-Backlog (Stand M3)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Story / Funktion</th>
+<th>Priorität</th>
+<th>Status M3</th>
+<th>Begründung</th>
+</tr></thead><tbody>
+<tr>
+<td><code>US1</code> Kalender, <code>US2</code> Buchung, <code>US3</code> Problembeschrieb, <code>US4</code> Bestätigung, <code>US6</code> Terminverwaltung</td>
+<td><strong>Must</strong></td>
+<td>Umgesetzt im HiFi</td>
+<td>Kern des Auftrags; in allen Interviews &amp; in <code>UT1</code> bestätigt.</td>
+</tr>
+<tr>
+<td><code>US5</code> Auftragsstatus &amp; Verschieben, <code>US7</code> Kunden informieren</td>
+<td><strong>Should</strong></td>
+<td>Umgesetzt im HiFi</td>
+<td>Wichtig für Transparenz (<code>I3</code>) &amp; Terminverschiebung (<code>UT1</code> Szenario 1B).</td>
+</tr>
+<tr>
+<td><code>US8</code> Lesehilfe, Telefon &amp; Rückruf (<code>AF-10</code>)</td>
+<td><strong>Should</strong></td>
+<td>Umgesetzt im HiFi</td>
+<td>Entscheidend für ältere Kundschaft (<code>I1</code>, <code>I2</code>); geringer Aufwand, hoher Nutzen.</td>
+</tr>
+<tr>
+<td>Ersatzfahrzeug-Anfrage (<code>AF-06</code>)</td>
+<td><strong>Should</strong></td>
+<td>Umgesetzt im HiFi</td>
+<td>Verbindliche Kundenanforderung (<code>I3</code>), jetzt direkt im Buchungsformular integriert.</td>
+</tr>
+<tr class="row-changed">
+<td><strong><mark class="diff-badge">[NEU M3]</mark> <code>US9</code> Kunden-Einstellungen (<code>K14</code>)</strong></td>
+<td><strong>Should</strong></td>
+<td><strong>Umgesetzt im HiFi</strong></td>
+<td>Erwartungshaltung aus <code>UT1</code> (Mental Model eingeloggter Kunden).</td>
+</tr>
+<tr>
+<td>Erinnerung (E-Mail/SMS), Kostenschätzung, Policennummer nachreichen</td>
+<td><strong>Could</strong></td>
+<td>Teilweise (Policennummer optional, Demo-Notifs)</td>
+<td>Echte Benachrichtigungen erfordern Backend/Gateway (siehe Spike-Liste <code>SP-07</code>).</td>
+</tr>
+<tr class="row-changed">
+<td>Online-Bezahlung, Fahrzeughistorie, Versicherungsintegration, echte SMS, <strong><mark class="diff-badge">[NEU M3]</mark> Multi-Standort-Verwaltung (Mehrere Garagen)</strong></td>
+<td><strong>Won&#x27;t (jetzt / V2)</strong></td>
+<td>Bewusst abgegrenzt</td>
+<td><mark class="diff-badge">[NEU M3]</mark> Multi-Garage als Future-Epic aus <code>UT1</code> festgehalten; MVP bleibt klar auf Einzelstandort Zürich fokussiert.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2>5. Informationsarchitektur &amp; Struktur (A5 – Neu dokumentiert &amp; iteriert in M3)</h2>
+<h3>5.1 Herleitung aus Card Sorting &amp; Paper-Prototyping</h3>
+<p>Die Informationsarchitektur von OnlyCars wurde nicht geraten, sondern in zwei Phasen empirisch erarbeitet:</p>
+<ol>
+<li><strong>Offenes Card Sorting (<code>CardSortingKunde.jpg</code> &amp; <code>CardSortingWerkstatt.jpg</code>):</strong></li>
+</ol>
+<ul>
+<li><strong>Kundenbereich (<code>CardSortingKunde.jpg</code>):</strong> Bildete zwei klare Hauptäste ab:</li>
+<li><em>Startseite &amp; Buchen:</em> Startseite → Benachrichtigungen → Termin buchen → Fahrzeug erfassen → Service wählen (<em>Ölwechsel</em>, <em>Reifenwechsel</em>, <em>Reparatur</em>) + Öffnungszeiten.</li>
+<li><em>Profil &amp; Termine:</em> Profil → Kontaktinformationen / Kontaktdaten ändern → Terminübersicht → Termindetails / Fahrzeugdetails → Termin verschieben / Termin stornieren.</li>
+<li><strong>Werkstattbereich (<code>CardSortingWerkstatt.jpg</code>):</strong> Bildete vier klare Funktionsgruppen ab:</li>
+<li><em>Planung:</em> Dashboard → Alle Termine (Kalender).</li>
+<li><em>Termin-Aktionen:</em> Termin bestätigen, Termin ablehnen, Termin abschliessen, Termine bearbeiten.</li>
+<li><em>Stammdaten:</em> Kundenübersicht / Kundendetails, Fahrzeugübersicht / Fahrzeugdetails.</li>
+<li><em>Administration (weiss gruppiert):</em> Benachrichtigungen, Statistiken, Öffnungszeiten verwalten, Dienstleistungsverwaltung.</li>
+</ul>
+<ol>
+<li><strong>Varianten-Exploration im Paper-Prototyping &amp; Wireframing:</strong></li>
+</ol>
+<ul>
+<li><strong>Landing Page (<code>PapierPrototypLandingPage.jpg</code>):</strong> 4 Layout-Varianten verglichen (Sidebar-Navigation, Hero mit direktem Buchungs-CTA, Standortkarte + Kontaktblock, Service-Kacheln mit Preisen/Dauer). Gewählt wurde eine ruhige Kombination aus klarem Hero-CTA, sichtbarer Telefonnummer, 3 Service-Karten mit Richtpreis/Dauer und Kontakt-/Öffnungszeitenblock.</li>
+<li><strong>Buchungsprozess (<code>PapierPrototypBuchungsProzess.jpg</code>):</strong> 3 Abläufe skizziert – (1) <em>Schnellbuchung</em> mit Kontrollschild-Erkennung &amp; «Nächster freier Termin», (2) <em>4-Schritte-Assistent</em> mit Fortschrittsbalken, (3) <em>Alles auf einer Seite</em> mit Live-Zusammenfassung. Alle drei Varianten wurden im HiFi-Prototyp (<code>pages/termin.html</code>) umschaltbar umgesetzt!</li>
+<li><strong>Werkstatt-Dashboard (<code>PapierPrototypWerkstattOverview.jpg</code>) &amp; Wireframe-Flow (<code>Designer.jpg</code>, Screens 01–08):</strong> KPI-Karten (<em>Offene Anfragen</em>, <em>Termine heute</em>, <em>Bestätigt</em>), Tagesliste und Seitennavigation (<em>Dashboard, Termine, Kunden, Fahrzeuge, Leistungen, Öffnungszeiten, Benachrichtigungen, Statistiken</em>).</li>
+</ul>
+<h3>5.2 Sitemap &amp; Screen-Struktur (inkl. markierter M3-Iterationen)</h3>
+<pre><code>OnlyCars (Einzelstandort Zürich · Werkstrasse 12)
+├── Kundenbereich (öffentlich &amp; optional mit Konto)
+│   ├── K01  Startseite (index.html) – Hero, Leistungen, Kontakt + [NEU M3] Rückruf-Formular, Rechtliches
+│   ├── K02–K06  Termin buchen (pages/termin.html) – [GEÄNDERT M3] 3 umschaltbare Buchungsvarianten
+│   │   ├── K02  Leistung wählen + [NEU M3] bedingte Symptom-Auswahl bei Reparatur (US3)
+│   │   ├── K03  Datum &amp; Zeitslot wählen (Kalender + Nächster freier Termin)
+│   │   ├── K04  Fahrzeug- &amp; Kontaktdaten + [NEU M3] Ersatzfahrzeug-Anfrage (AF-06)
+│   │   ├── K05  Prüfseite / Live-Zusammenfassung
+│   │   └── K06  Buchungsbestätigung (&lt;dialog&gt; Modal)
+│   ├── K07 / K11 / K12  Anmelden / Registrieren / Passwort zurücksetzen (pages/login.html)
+│   └── Kundenportal (pages/termine.html#customer)
+│       ├── K08  Meine Termine – Status, Details, [GEÄNDERT M3] Verschieben-Modal (K03), Absagen
+│       ├── K09  Meine Fahrzeuge – automatisch aus Buchungen abgeleitete Fahrzeugkarten
+│       └── [NEU M3] K14  Profil &amp; Einstellungen (US9) – Kontaktdaten, Passwort, Benachrichtigungen
+│
+└── Werkstattbereich (geschützt via Werkstatt-Login W00 → pages/termine.html#workshop)
+    ├── W00  Werkstatt-Login (pages/login.html?role=staff)
+    ├── W01  Übersicht / Dashboard – KPIs, nächste Termine, [GEÄNDERT M3] Direkt-Bestätigen
+    ├── W02  Termine – Suche, Statusfilter, Aktionen, Neuer Termin (W11)
+    ├── W03 / W04  Termindetails &amp; Bearbeiten (Datum, Zeit, Status, Symptome, Ersatzfahrzeug)
+    ├── W12 / W13  Modale Sicherheitsabfragen (Termin ablehnen / Termin abschliessen)
+    ├── W05  Kunden – Kontaktübersicht aus Buchungen
+    ├── [GEÄNDERT M3] W06  Gespeicherte Kundenfahrzeuge (umbenannt von «Fahrzeuge»,
+    │                      inkl. Erklärungstext &amp; Spalte «Nächster Termin»)
+    ├── W07  Leistungen verwalten (Preis, Dauer, neue Leistung)
+    ├── W08  Öffnungszeiten &amp; Schliessungstage (Mo–So, Start/Ende, Geschlossen)
+    ├── W09  Benachrichtigungen (Buchungen, Rückrufe, Absagen, Gelesen-Status)
+    ├── W10  Statistik (KPIs &amp; Balkendiagramm nach Leistung)
+    ├── W14  Werkstattkonto (Anzeigename, E-Mail)
+    └── W15  Hilfe &amp; Kontakt (Telefon, Einzelstandort-Hinweis, [NEU M3] Demo zurücksetzen)</code></pre>
+<h3>5.3 Begründung der Struktur-Änderungen nach <code>UT1</code></h3>
+<ol>
+<li><strong>Trennung <code>K07</code> (Login) vs. <code>K14</code> (Profil &amp; Einstellungen):</strong> Im Mid-Fi-Prototyp sprang der Menüpunkt <em>Mein Profil</em> auch für angemeldete Kunden immer auf das Login-Formular <code>K07</code>. Im HiFi führt der Kundenbereich direkt auf den Tab <strong><code>K14 · Profil &amp; Einstellungen</code></strong> (Adressierung von Problem <code>P2</code>).</li>
+<li><strong>Präzisierung <code>W06</code> (<em>Gespeicherte Kundenfahrzeuge</em>):</strong> Im Werkstatt-Menü und als Seitentitel wurde das mehrdeutige <em>«Fahrzeuge»</em> durch <strong>«Gespeicherte Kundenfahrzeuge»</strong> inkl. Infobox (<em>«keine Live-Belegungsübersicht physischer Werkstattplätze»</em>) und Spalte <strong>«Nächster Termin»</strong> ersetzt (Adressierung von Problem <code>P1</code>).</li>
+<li><strong>Globale Lesehilfe (<code>A+</code>) im Header:</strong> Auf jeder Seite konsistent oben rechts platziert, damit Persona Margrit Schriftgrösse, Kontrast und Vorlesefunktion jederzeit ohne Umweg anpassen kann (<code>US8</code>).</li>
+</ol>
+<h3>Visuelle Nachweise: Card Sorting, Paper-Prototypes &amp; Wireframes</h3>
+<div class="gallery">
+<figure><img src="img/CardSortingKunde.jpg" alt="Card Sorting Kundenbereich (Startseite/Buchen &amp; Profil/Termine)"><figcaption>Card Sorting Kundenbereich (Startseite/Buchen &amp; Profil/Termine)</figcaption></figure>
+<figure><img src="img/CardSortingWerkstatt.jpg" alt="Card Sorting Werkstattbereich (Planung, Aktionen, Stammdaten, Admin)"><figcaption>Card Sorting Werkstattbereich (Planung, Aktionen, Stammdaten, Admin)</figcaption></figure>
+<figure><img src="img/PapierPrototypLandingPage.jpg" alt="Paper-Prototypes: 4 Layout-Varianten der Startseite (K01)"><figcaption>Paper-Prototypes: 4 Layout-Varianten der Startseite (K01)</figcaption></figure>
+<figure><img src="img/PapierPrototypBuchungsProzess.jpg" alt="Paper-Prototypes: 3 Buchungsvarianten (Schnellbuchung, 4-Schritte-Wizard, One-Page)"><figcaption>Paper-Prototypes: 3 Buchungsvarianten (Schnellbuchung, 4-Schritte-Wizard, One-Page)</figcaption></figure>
+<figure><img src="img/PapierPrototypWerkstattOverview.jpg" alt="Paper-Prototypes: Werkstatt-Dashboard &amp; Tagesübersicht (W01)"><figcaption>Paper-Prototypes: Werkstatt-Dashboard &amp; Tagesübersicht (W01)</figcaption></figure>
+<figure><img src="img/Designer.jpg" alt="Wireframe-Flow (Screens 01–08): Kundenbuchung &amp; Werkstatt-Einstieg"><figcaption>Wireframe-Flow (Screens 01–08): Kundenbuchung &amp; Werkstatt-Einstieg</figcaption></figure>
+</div>
+    <footer class="doc-foot"><span>Studio EngineFans · Projekt OnlyCars · Milestone M3</span><span>14. Dezember 2026</span></footer>
+  </main>
+</body>
+</html>

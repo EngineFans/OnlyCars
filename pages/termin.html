@@ -13,7 +13,10 @@
   <header class="site-header">
     <a class="brand" href="../index.html"><img src="../img/onlycars-mark.svg" width="38" height="38" alt=""><span>OnlyCars</span></a>
     <nav class="main-nav" aria-label="Hauptnavigation"><a href="../index.html">Startseite</a><a href="./termine.html#customer">Meine Termine</a></nav>
-    <a class="button button-small button-secondary" href="./login.html">Anmelden</a>
+    <div class="header-actions">
+      <button type="button" class="a11y-toggle" data-a11y-toggle aria-expanded="false" aria-controls="a11y-panel"><strong aria-hidden="true">A+</strong><span>Lesehilfe</span></button>
+      <a class="button button-small button-secondary" href="./login.html">Anmelden</a>
+    </div>
   </header>
   <main id="main" class="section-wrap booking-page">
     <div class="page-heading">
@@ -50,6 +53,18 @@
             <label class="service-choice card"><input type="radio" name="service" value="Reifenwechsel"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">◌</span><strong>Reifenwechsel</strong><span>ab CHF 60.– · ca. 30 Min.</span></label>
             <label class="service-choice card"><input type="radio" name="service" value="Reparatur"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">⌁</span><strong>Reparatur</strong><span>nach Aufwand</span></label>
           </div>
+          <div class="symptom-panel is-hidden" data-symptom-panel>
+            <fieldset>
+              <legend>Was fällt Ihnen auf? <small class="muted">(optional – hilft uns zur Vorbereitung)</small></legend>
+              <p>Sie müssen nicht wissen, was kaputt ist. Wählen Sie einfach aus, was Sie bemerken.</p>
+              <div class="symptom-grid">
+                <label class="symptom-chip"><input type="checkbox" name="symptoms" value="Komisches Geräusch"><span>Komisches Geräusch</span></label>
+                <label class="symptom-chip"><input type="checkbox" name="symptoms" value="Warnleuchte leuchtet"><span>Warnleuchte leuchtet</span></label>
+                <label class="symptom-chip"><input type="checkbox" name="symptoms" value="Startet schlecht / ruckelt"><span>Startet schlecht / ruckelt</span></label>
+                <label class="symptom-chip"><input type="checkbox" name="symptoms" value="Anderes / unsicher"><span>Anderes / unsicher</span></label>
+              </div>
+            </fieldset>
+          </div>
         </div>
         <div class="wizard-step" data-wizard-step="1">
           <div class="section-heading"><p class="eyebrow">Schritt 2 von 4</p><h2>Wann passt es Ihnen?</h2><p>Sonntage und vergangene Tage sind nicht buchbar.</p></div>
@@ -58,18 +73,21 @@
         </div>
         <div class="wizard-step" data-wizard-step="2">
           <div class="section-heading"><p class="eyebrow">Schritt 3 von 4</p><h2>Fahrzeug und Kontakt</h2><p>Ihre Angaben helfen uns, den Termin vorzubereiten.</p></div>
-          <div class="card form-card"><div class="form-grid">
-            <label class="field">Marke und Modell <span aria-hidden="true">*</span><input name="vehicle" autocomplete="off" placeholder="z. B. Audi A6"><small class="field-error" data-error="vehicle"></small></label>
-            <label class="field">Kontrollschild <span aria-hidden="true">*</span><input name="plate" autocomplete="off" placeholder="ZH 123 456"><small class="field-error" data-error="plate"></small></label>
-            <label class="field">Kilometerstand <small>(optional)</small><input name="mileage" inputmode="numeric" placeholder="z. B. 85 000"><small class="field-error" data-error="mileage"></small></label>
-            <label class="field">Versicherung / Policennummer <small>(optional)</small><input name="insurance" autocomplete="off"></label>
-            <label class="field">Vorname <span aria-hidden="true">*</span><input name="firstName" autocomplete="given-name"><small class="field-error" data-error="firstName"></small></label>
-            <label class="field">Nachname <span aria-hidden="true">*</span><input name="lastName" autocomplete="family-name"><small class="field-error" data-error="lastName"></small></label>
-            <label class="field">E-Mail <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" placeholder="name@beispiel.ch"><small class="field-error" data-error="email"></small></label>
-            <label class="field">Telefon <span aria-hidden="true">*</span><input name="phone" type="tel" autocomplete="tel" placeholder="079 123 45 67"><small class="field-error" data-error="phone"></small></label>
-            <label class="field field-wide">Bemerkung <small>(optional, max. 500 Zeichen)</small><textarea name="note" rows="3" maxlength="501"></textarea><small class="field-error" data-error="note"></small></label>
-            <label class="field field-wide">Foto oder Dokument <small>(optional, JPG, PNG oder PDF bis 10 MB)</small><input name="file" type="file" accept=".jpg,.jpeg,.png,.pdf"><small class="field-error" data-error="file"></small></label>
-            <label class="checkbox-field field-wide"><input name="terms" type="checkbox"><span>Ich akzeptiere die <a href="../index.html#agb">AGB</a> und <a href="../index.html#datenschutz">Datenschutzerklärung</a>. <span aria-hidden="true">*</span></span><small class="field-error" data-error="terms"></small></label>
+          <div class="card form-card">
+            <p class="form-legend">Mit <strong>*</strong> markierte Felder sind Pflichtfelder. Alle weiteren Angaben sind freiwillig.</p>
+            <div class="form-grid">
+            <label class="field">Marke und Modell <span aria-hidden="true">*</span><input name="vehicle" autocomplete="off" placeholder="z. B. Audi A6" required><small class="field-hint">2 bis 60 Zeichen, z. B. VW Golf</small><small class="field-error" data-error="vehicle" role="alert"></small></label>
+            <label class="field">Kontrollschild <span aria-hidden="true">*</span><input name="plate" autocomplete="off" placeholder="z. B. ZH 123 456" required><small class="field-hint">Format: Kantonskürzel + Nummer (z. B. ZH 123 456)</small><small class="field-error" data-error="plate" role="alert"></small></label>
+            <label class="field">Kilometerstand <small>(optional)</small><input name="mileage" inputmode="numeric" placeholder="z. B. 85 000"><small class="field-hint">Nur ganze Zahlen bis 999 999 km</small><small class="field-error" data-error="mileage" role="alert"></small></label>
+            <label class="field">Versicherung / Policennummer <small>(optional)</small><input name="insurance" autocomplete="off" placeholder="Kann später nachgereicht werden"><small class="field-hint">Freiwillig – blockiert die Buchung nicht</small></label>
+            <label class="field">Vorname <span aria-hidden="true">*</span><input name="firstName" autocomplete="given-name" placeholder="z. B. Luca" required><small class="field-error" data-error="firstName" role="alert"></small></label>
+            <label class="field">Nachname <span aria-hidden="true">*</span><input name="lastName" autocomplete="family-name" placeholder="z. B. Meier" required><small class="field-error" data-error="lastName" role="alert"></small></label>
+            <label class="field">E-Mail <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" placeholder="name@beispiel.ch" required><small class="field-hint">Für Ihre Terminbestätigung</small><small class="field-error" data-error="email" role="alert"></small></label>
+            <label class="field">Telefon <span aria-hidden="true">*</span><input name="phone" type="tel" autocomplete="tel" placeholder="z. B. 079 123 45 67" required><small class="field-hint">Schweizer Nummer mit Vorwahl (mind. 10 Ziffern)</small><small class="field-error" data-error="phone" role="alert"></small></label>
+            <label class="checkbox-field replacement-box field-wide"><input name="replacementCar" type="checkbox"><span><strong>Ersatzfahrzeug anfragen</strong> <small class="muted">(optional)</small><small>Wir klären die Verfügbarkeit vor Ihrem Termin ab und geben Ihnen Bescheid.</small></span></label>
+            <label class="field field-wide"><span class="note-meta"><span>Bemerkung <small>(optional, max. 500 Zeichen)</small></span><span class="char-counter" data-note-count>0 / 500</span></span><textarea name="note" rows="3" maxlength="501" placeholder="Optional: Wann möchten Sie das Auto abholen oder gibt es etwas Besonderes?"></textarea><small class="field-error" data-error="note" role="alert"></small></label>
+            <label class="field field-wide">Foto oder Dokument <small>(optional, JPG, PNG oder PDF bis 10 MB)</small><input name="file" type="file" accept=".jpg,.jpeg,.png,.pdf"><small class="field-error" data-error="file" role="alert"></small></label>
+            <label class="checkbox-field field-wide"><input name="terms" type="checkbox"><span>Ich akzeptiere die <a href="../index.html#agb">AGB</a> und <a href="../index.html#datenschutz">Datenschutzerklärung</a>. <span aria-hidden="true">*</span></span><small class="field-error" data-error="terms" role="alert"></small></label>
           </div></div>
         </div>
         <div class="wizard-step" data-wizard-step="3">
@@ -89,21 +107,36 @@
                 <label class="service-choice card"><input type="radio" name="service" value="Reifenwechsel"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">◌</span><strong>Reifenwechsel</strong><span>ab CHF 60.– · ca. 30 Min.</span></label>
                 <label class="service-choice card"><input type="radio" name="service" value="Reparatur"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">⌁</span><strong>Reparatur</strong><span>nach Aufwand</span></label>
               </div>
+              <div class="symptom-panel is-hidden" data-symptom-panel>
+                <fieldset>
+                  <legend>Was fällt Ihnen auf? <small class="muted">(optional)</small></legend>
+                  <p>Sie müssen nicht wissen, was kaputt ist. Wählen Sie einfach aus, was Sie bemerken.</p>
+                  <div class="symptom-grid">
+                    <label class="symptom-chip"><input type="checkbox" name="symptoms" value="Komisches Geräusch"><span>Komisches Geräusch</span></label>
+                    <label class="symptom-chip"><input type="checkbox" name="symptoms" value="Warnleuchte leuchtet"><span>Warnleuchte leuchtet</span></label>
+                    <label class="symptom-chip"><input type="checkbox" name="symptoms" value="Startet schlecht / ruckelt"><span>Startet schlecht / ruckelt</span></label>
+                    <label class="symptom-chip"><input type="checkbox" name="symptoms" value="Anderes / unsicher"><span>Anderes / unsicher</span></label>
+                  </div>
+                </fieldset>
+              </div>
             </section>
             <section class="booking-section"><div class="section-heading"><p class="eyebrow">2 · Datum &amp; Zeit</p><h2>Wunschtermin wählen</h2></div><div class="calendar card" data-calendar="split"></div><div class="slot-area"><h3>Verfügbare Zeiten</h3><div class="slots" data-slots="split"></div></div></section>
             <section class="booking-section"><div class="section-heading"><p class="eyebrow">3 · Fahrzeug &amp; Kontakt</p><h2>Ihre Angaben</h2></div>
-              <div class="card form-card"><div class="form-grid">
-                <label class="field">Marke und Modell <span aria-hidden="true">*</span><input name="vehicle" placeholder="z. B. Audi A6"><small class="field-error" data-error="vehicle"></small></label>
-                <label class="field">Kontrollschild <span aria-hidden="true">*</span><input name="plate" placeholder="ZH 123 456"><small class="field-error" data-error="plate"></small></label>
-                <label class="field">Kilometerstand <small>(optional)</small><input name="mileage" inputmode="numeric"><small class="field-error" data-error="mileage"></small></label>
-                <label class="field">Versicherung / Policennummer <small>(optional)</small><input name="insurance" autocomplete="off"></label>
-                <label class="field">Vorname <span aria-hidden="true">*</span><input name="firstName" autocomplete="given-name"><small class="field-error" data-error="firstName"></small></label>
-                <label class="field">Nachname <span aria-hidden="true">*</span><input name="lastName" autocomplete="family-name"><small class="field-error" data-error="lastName"></small></label>
-                <label class="field">E-Mail <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email"><small class="field-error" data-error="email"></small></label>
-                <label class="field">Telefon <span aria-hidden="true">*</span><input name="phone" type="tel" autocomplete="tel"><small class="field-error" data-error="phone"></small></label>
-                <label class="field field-wide">Bemerkung <small>(optional, max. 500 Zeichen)</small><textarea name="note" rows="3" maxlength="501"></textarea><small class="field-error" data-error="note"></small></label>
-                <label class="field field-wide">Foto oder Dokument <small>(optional, max. 10 MB)</small><input name="file" type="file" accept=".jpg,.jpeg,.png,.pdf"><small class="field-error" data-error="file"></small></label>
-                <label class="checkbox-field field-wide"><input name="terms" type="checkbox"><span>Ich akzeptiere die <a href="../index.html#agb">AGB</a> und <a href="../index.html#datenschutz">Datenschutzerklärung</a>. <span aria-hidden="true">*</span></span><small class="field-error" data-error="terms"></small></label>
+              <div class="card form-card">
+                <p class="form-legend">Mit <strong>*</strong> markierte Felder sind Pflichtfelder. Alle weiteren Angaben sind freiwillig.</p>
+                <div class="form-grid">
+                <label class="field">Marke und Modell <span aria-hidden="true">*</span><input name="vehicle" placeholder="z. B. Audi A6" required><small class="field-hint">2 bis 60 Zeichen</small><small class="field-error" data-error="vehicle" role="alert"></small></label>
+                <label class="field">Kontrollschild <span aria-hidden="true">*</span><input name="plate" placeholder="z. B. ZH 123 456" required><small class="field-hint">Format: ZH 123 456</small><small class="field-error" data-error="plate" role="alert"></small></label>
+                <label class="field">Kilometerstand <small>(optional)</small><input name="mileage" inputmode="numeric" placeholder="z. B. 85 000"><small class="field-hint">Nur ganze Zahlen</small><small class="field-error" data-error="mileage" role="alert"></small></label>
+                <label class="field">Versicherung / Policennummer <small>(optional)</small><input name="insurance" autocomplete="off" placeholder="Kann später nachgereicht werden"></label>
+                <label class="field">Vorname <span aria-hidden="true">*</span><input name="firstName" autocomplete="given-name" placeholder="z. B. Luca" required><small class="field-error" data-error="firstName" role="alert"></small></label>
+                <label class="field">Nachname <span aria-hidden="true">*</span><input name="lastName" autocomplete="family-name" placeholder="z. B. Meier" required><small class="field-error" data-error="lastName" role="alert"></small></label>
+                <label class="field">E-Mail <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" placeholder="name@beispiel.ch" required><small class="field-error" data-error="email" role="alert"></small></label>
+                <label class="field">Telefon <span aria-hidden="true">*</span><input name="phone" type="tel" autocomplete="tel" placeholder="z. B. 079 123 45 67" required><small class="field-hint">Schweizer Nummer mit Vorwahl</small><small class="field-error" data-error="phone" role="alert"></small></label>
+                <label class="checkbox-field replacement-box field-wide"><input name="replacementCar" type="checkbox"><span><strong>Ersatzfahrzeug anfragen</strong> <small class="muted">(optional)</small><small>Wir klären die Verfügbarkeit vor Ihrem Termin ab und geben Ihnen Bescheid.</small></span></label>
+                <label class="field field-wide"><span class="note-meta"><span>Bemerkung <small>(optional, max. 500 Zeichen)</small></span><span class="char-counter" data-note-count>0 / 500</span></span><textarea name="note" rows="3" maxlength="501"></textarea><small class="field-error" data-error="note" role="alert"></small></label>
+                <label class="field field-wide">Foto oder Dokument <small>(optional, max. 10 MB)</small><input name="file" type="file" accept=".jpg,.jpeg,.png,.pdf"><small class="field-error" data-error="file" role="alert"></small></label>
+                <label class="checkbox-field field-wide"><input name="terms" type="checkbox"><span>Ich akzeptiere die <a href="../index.html#agb">AGB</a> und <a href="../index.html#datenschutz">Datenschutzerklärung</a>. <span aria-hidden="true">*</span></span><small class="field-error" data-error="terms" role="alert"></small></label>
               </div></div>
             </section>
           </div>
@@ -119,16 +152,28 @@
             <label class="service-choice card"><input type="radio" name="service" value="Ölwechsel"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">◉</span><strong>Ölwechsel</strong><span>ab CHF 89.–</span></label>
             <label class="service-choice card"><input type="radio" name="service" value="Reifenwechsel"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">◌</span><strong>Reifenwechsel</strong><span>ab CHF 60.–</span></label>
             <label class="service-choice card"><input type="radio" name="service" value="Reparatur"><span class="choice-check" aria-hidden="true">✓</span><span class="service-icon" aria-hidden="true">⌁</span><strong>Reparatur</strong><span>nach Aufwand</span></label>
+          </div>
+          <div class="symptom-panel is-hidden" data-symptom-panel>
+            <fieldset>
+              <legend>Was fällt Ihnen auf? <small class="muted">(optional)</small></legend>
+              <div class="symptom-grid">
+                <label class="symptom-chip"><input type="checkbox" name="symptoms" value="Komisches Geräusch"><span>Komisches Geräusch</span></label>
+                <label class="symptom-chip"><input type="checkbox" name="symptoms" value="Warnleuchte leuchtet"><span>Warnleuchte leuchtet</span></label>
+                <label class="symptom-chip"><input type="checkbox" name="symptoms" value="Startet schlecht / ruckelt"><span>Startet schlecht / ruckelt</span></label>
+                <label class="symptom-chip"><input type="checkbox" name="symptoms" value="Anderes / unsicher"><span>Anderes / unsicher</span></label>
+              </div>
+            </fieldset>
           </div></section>
           <section class="booking-section"><div class="section-heading"><p class="eyebrow">2 · Zeit</p><h2>Oder wählen Sie selbst.</h2></div><div class="calendar card" data-calendar="quick"></div><div class="slots" data-slots="quick"></div></section>
-          <section class="booking-section"><div class="section-heading"><p class="eyebrow">3 · Kontakt</p><h2>Wie erreichen wir Sie?</h2></div><div class="card form-card"><div class="form-grid">
-            <label class="field">Marke und Modell <span aria-hidden="true">*</span><input name="vehicle" placeholder="z. B. VW Golf"><small class="field-error" data-error="vehicle"></small></label>
-            <label class="field">Versicherung / Policennummer <small>(optional)</small><input name="insurance" autocomplete="off"></label>
-            <label class="field">Vorname <span aria-hidden="true">*</span><input name="firstName" autocomplete="given-name"><small class="field-error" data-error="firstName"></small></label>
-            <label class="field">Nachname <span aria-hidden="true">*</span><input name="lastName" autocomplete="family-name"><small class="field-error" data-error="lastName"></small></label>
-            <label class="field">E-Mail <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email"><small class="field-error" data-error="email"></small></label>
-            <label class="field">Telefon <span aria-hidden="true">*</span><input name="phone" type="tel" autocomplete="tel"><small class="field-error" data-error="phone"></small></label>
-            <label class="checkbox-field field-wide"><input name="terms" type="checkbox"><span>Ich akzeptiere die <a href="../index.html#agb">AGB</a> und <a href="../index.html#datenschutz">Datenschutzerklärung</a>. <span aria-hidden="true">*</span></span><small class="field-error" data-error="terms"></small></label>
+          <section class="booking-section"><div class="section-heading"><p class="eyebrow">3 · Kontakt</p><h2>Wie erreichen wir Sie?</h2></div><div class="card form-card"><p class="form-legend">Mit <strong>*</strong> markierte Felder sind Pflichtfelder.</p><div class="form-grid">
+            <label class="field">Marke und Modell <span aria-hidden="true">*</span><input name="vehicle" placeholder="z. B. VW Golf" required><small class="field-hint">2 bis 60 Zeichen</small><small class="field-error" data-error="vehicle" role="alert"></small></label>
+            <label class="field">Versicherung / Policennummer <small>(optional)</small><input name="insurance" autocomplete="off" placeholder="Kann später nachgereicht werden"></label>
+            <label class="field">Vorname <span aria-hidden="true">*</span><input name="firstName" autocomplete="given-name" placeholder="z. B. Luca" required><small class="field-error" data-error="firstName" role="alert"></small></label>
+            <label class="field">Nachname <span aria-hidden="true">*</span><input name="lastName" autocomplete="family-name" placeholder="z. B. Meier" required><small class="field-error" data-error="lastName" role="alert"></small></label>
+            <label class="field">E-Mail <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" placeholder="name@beispiel.ch" required><small class="field-error" data-error="email" role="alert"></small></label>
+            <label class="field">Telefon <span aria-hidden="true">*</span><input name="phone" type="tel" autocomplete="tel" placeholder="z. B. 079 123 45 67" required><small class="field-hint">Schweizer Nummer mit Vorwahl</small><small class="field-error" data-error="phone" role="alert"></small></label>
+            <label class="checkbox-field replacement-box field-wide"><input name="replacementCar" type="checkbox"><span><strong>Ersatzfahrzeug anfragen</strong> <small class="muted">(optional)</small><small>Wir klären die Verfügbarkeit vor Ihrem Termin ab und geben Ihnen Bescheid.</small></span></label>
+            <label class="checkbox-field field-wide"><input name="terms" type="checkbox"><span>Ich akzeptiere die <a href="../index.html#agb">AGB</a> und <a href="../index.html#datenschutz">Datenschutzerklärung</a>. <span aria-hidden="true">*</span></span><small class="field-error" data-error="terms" role="alert"></small></label>
           </div></div></section>
           <div class="quick-submit"><div data-summary="quick"></div><button type="submit" class="button">Termin verbindlich buchen →</button></div>
         </div>

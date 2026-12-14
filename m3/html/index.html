@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Milestone M3 – Studio EngineFans (OnlyCars)</title>
+  <style>
+:root {
+  --ink: #1d1d1f;
+  --muted: #55585f;
+  --green: #185c37;
+  --green-soft: #eef5f1;
+  --blue: #005bb5;
+  --line: #d4d8dd;
+  --diff: #fff2a6;
+  --todo: #fde8e8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: var(--ink);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.page {
+  max-width: 960px;
+  margin: 24px auto;
+  padding: 40px 48px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 6%);
+}
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.top-nav a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.top-nav a.active, .top-nav a:hover { background: var(--green); color: #fff; }
+h1 { margin: 0 0 12px; color: var(--green); font-size: 26px; line-height: 1.2; }
+h2 { margin: 28px 0 10px; padding-bottom: 5px; border-bottom: 2px solid var(--green-soft); color: var(--green); font-size: 19px; }
+h3 { margin: 20px 0 8px; color: var(--ink); font-size: 15.5px; }
+h4 { margin: 16px 0 6px; color: var(--blue); font-size: 14.5px; }
+p { margin: 8px 0 12px; }
+ul, ol { margin: 6px 0 14px; padding-left: 22px; }
+li { margin-bottom: 5px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { padding: 1px 5px; border-radius: 4px; background: #f0f2f5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+pre { padding: 14px 16px; border-radius: 8px; background: #f6f8fa; border: 1px solid var(--line); overflow-x: auto; font-size: 12.5px; line-height: 1.45; }
+pre code { padding: 0; background: none; }
+.table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 8px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--green-soft); color: #123c25; font-weight: 700; }
+tr.row-changed td { background: #fffbe0; }
+li.item-changed { background: #fffbe0; padding: 4px 8px; border-radius: 6px; list-style-position: inside; }
+mark.diff-badge { background: var(--diff); color: #5c4300; padding: 1px 5px; border-radius: 4px; font-weight: 700; font-size: 0.85em; }
+.todo-fill { background: var(--todo); color: #9b1c1c; padding: 1px 5px; border-radius: 4px; font-weight: 600; font-style: normal; }
+.callout { padding: 12px 16px; border-left: 4px solid var(--green); background: var(--green-soft); border-radius: 6px; margin: 14px 0; font-size: 14px; }
+.gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 14px; }
+.gallery figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: #fafbfc; break-inside: avoid; }
+.gallery img { width: 100%; height: 220px; object-fit: contain; background: #fff; border-radius: 4px; }
+.gallery figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); text-align: center; }
+footer.doc-foot { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; }
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .page { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+  .top-nav { display: none; }
+  h2, h3 { break-after: avoid; }
+  tr, figure, .callout { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+  <main class="page">
+    <h1>Milestone M3 – Testprotokoll &amp; Spezifikation</h1>
+    <p><strong>Studio EngineFans</strong> · Projekt <strong>OnlyCars</strong> · Felix (Moderation), Gregory (Schreiben), Demian (Zeit) · 14. Dezember 2026</p>
+    <div class="callout"><strong>Gesamtdossier (PDF):</strong> <a href="../Studio-EngineFans_M3_Gesamtdossier.pdf">Studio-EngineFans_M3_Gesamtdossier.pdf</a> &nbsp;|&nbsp; <strong>HiFi-Prototyp:</strong> <a href="../../index.html">OnlyCars HiFi-Grundgerüst öffnen →</a></div>
+    <h2>Enthaltene Deliverables</h2>
+    <ul><li><strong><a href="01_D1_Usability-Test_und_Iteration.html">D1: Usability-Test &amp; Iteration</a></strong> (<a href="../pdf/01_D1_Usability-Test_und_Iteration.pdf">PDF</a> · <a href="../md/01_D1_Usability-Test_und_Iteration.md">Markdown</a>)</li><li><strong><a href="02_Analyse-Dossier_M3_Aktualisiert.html">Aktualisiertes Analyse-Dossier M3</a></strong> (<a href="../pdf/02_Analyse-Dossier_M3_Aktualisiert.pdf">PDF</a> · <a href="../md/02_Analyse-Dossier_M3_Aktualisiert.md">Markdown</a>)</li><li><strong><a href="03_Spezifikation_Control-Mapping_Formulare_Hilfe.html">Spezifikation: C1, B4 &amp; C2</a></strong> (<a href="../pdf/03_Spezifikation_Control-Mapping_Formulare_Hilfe.pdf">PDF</a> · <a href="../md/03_Spezifikation_Control-Mapping_Formulare_Hilfe.md">Markdown</a>)</li><li><strong><a href="04_HiFi-Grundgeruest_Spike-Liste_und_KI-Notiz.html">HiFi-Grundgerüst, Spike-Liste &amp; KI-Notiz</a></strong> (<a href="../pdf/04_HiFi-Grundgeruest_Spike-Liste_und_KI-Notiz.pdf">PDF</a> · <a href="../md/04_HiFi-Grundgeruest_Spike-Liste_und_KI-Notiz.md">Markdown</a>)</li></ul>
+    <h2>Hinweis vor der finalen Abgabe</h2>
+    <p>In <strong>D1 (Abschnitt 6)</strong> ist die Vorlage für die Wiederholung am HiFi-Prototyp mit <span class="todo-fill">[Eintragen]</span>-Feldern vorbereitet. Nach dem realen Durchlauf mit einer Testperson aus einem Fremdteam einfach die Messwerte ergänzen und das PDF bei Bedarf neu generieren.</p>
+    <footer class="doc-foot"><span>Studio EngineFans · Modul 322</span><span>Repository: github.com/EngineFans/OnlyCars</span></footer>
+  </main>
+</body>
+</html>
