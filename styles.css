@@ -178,6 +178,8 @@ h3 { margin-bottom: 8px; font-size: 1.2rem; }
 .service-choice:has(input:checked) { border: 2px solid var(--blue); background: #fbfdff; box-shadow: 0 0 0 3px var(--blue-tint); }
 .service-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .service-choice:focus-within { outline: 3px solid #005fcc; outline-offset: 3px; }
+.service-icon svg { width: 24px; height: 24px; }
+.service-choice .service-icon svg { width: 21px; height: 21px; }
 .service-choice .service-icon { width: 38px; height: 38px; margin-bottom: 9px; font-size: 1.35rem; }
 .service-choice strong { margin-bottom: 4px; font-size: 1.07rem; }
 .service-choice > span:last-child { color: var(--muted); font-size: .88rem; }
