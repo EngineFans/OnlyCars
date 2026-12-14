@@ -88,8 +88,10 @@ h3 { margin-bottom: 8px; font-size: 1.2rem; }
 .button-small { min-height: 44px; padding: 9px 17px; font-size: .92rem; }
 .button-full { width: 100%; }
 .button:disabled, button:disabled { opacity: .55; cursor: not-allowed; }
-.button.is-loading { position: relative; color: transparent; pointer-events: none; }
-.button.is-loading::after { position: absolute; width: 19px; height: 19px; border: 2px solid rgb(255 255 255 / 55%); border-top-color: #fff; border-radius: 50%; content: ""; animation: spin .7s linear infinite; }
+.button.is-loading, .small-button.is-loading { position: relative; color: transparent !important; pointer-events: none; }
+.button.is-loading::after, .small-button.is-loading::after { position: absolute; width: 17px; height: 17px; border: 2px solid rgb(255 255 255 / 55%); border-top-color: #fff; border-radius: 50%; content: ""; animation: spin .7s linear infinite; }
+.small-button.is-loading::after { border-color: rgb(29 29 31 / 25%); border-top-color: var(--ink); }
+.staff-feedback { margin: 0 0 16px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .button-row { display: flex; flex-wrap: wrap; gap: 12px; }
 .card { border: 1px solid rgb(210 210 215 / 75%); border-radius: var(--radius); background: var(--surface); box-shadow: 0 5px 20px rgb(29 29 31 / 3%); }
