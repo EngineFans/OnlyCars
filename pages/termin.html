@@ -32,11 +32,12 @@
         <div class="stepper card" aria-label="Buchungsfortschritt">
           <div class="stepper-track"><span class="stepper-progress" id="step-progress"></span></div>
           <ol class="step-list">
-            <li class="is-current" data-step-label="0"><span>1</span> Leistung</li>
-            <li data-step-label="1"><span>2</span> Datum &amp; Zeit</li>
-            <li data-step-label="2"><span>3</span> Fahrzeug &amp; Daten</li>
-            <li data-step-label="3"><span>4</span> Bestätigung</li>
+            <li class="is-current" data-step-label="0"><button type="button" class="step-btn" data-jump-step="0"><span>1</span> Leistung</button></li>
+            <li data-step-label="1"><button type="button" class="step-btn" data-jump-step="1" disabled><span>2</span> Datum &amp; Zeit</button></li>
+            <li data-step-label="2"><button type="button" class="step-btn" data-jump-step="2" disabled><span>3</span> Fahrzeug &amp; Daten</button></li>
+            <li data-step-label="3"><button type="button" class="step-btn" data-jump-step="3" disabled><span>4</span> Bestätigung</button></li>
           </ol>
+          <div class="booking-context is-hidden" data-booking-context aria-live="polite"></div>
         </div>
         <div class="wizard-step is-visible" data-wizard-step="0">
           <div class="section-heading"><p class="eyebrow">Schritt 1 von 4</p><h2>Was dürfen wir für Sie tun?</h2><p>Wählen Sie den passenden Service.</p></div>
