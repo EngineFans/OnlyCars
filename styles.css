@@ -565,3 +565,13 @@ html[data-contrast="high"] .callout-dark { background: #000000; border: 2px soli
 /* Löschen-Button (Termin endgültig entfernen) */
 .button.button-danger { background: var(--red, #c4302b); border-color: var(--red, #c4302b); color: #fff; }
 .button.button-danger:hover { background: #a3271f; border-color: #a3271f; }
+
+/* Feedback Tag 5: Konto/Hilfe im Kopf des Werkstattbereichs, Statistik in der Übersicht, Hilfe im Buchungsformular */
+.staff-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.staff-header-actions .small-button[aria-current="page"] { border-color: var(--blue); background: var(--blue-tint); color: #004e9d; }
+.staff-statistics { margin-top: 28px; padding-top: 8px; border-top: 1px solid var(--line); }
+.staff-statistics h4 { margin: 18px 0 10px; font-size: 1rem; }
+.field-help { padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--blue-tint); }
+.field-help summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: #004e9d; font-weight: 650; }
+.field-help ul { margin: 6px 0 4px; padding-left: 20px; }
+.field-help li { margin-bottom: 6px; font-size: .92rem; }
