@@ -2309,6 +2309,7 @@
     staff.classList.toggle("is-hidden", !isStaff);
     $(".portal-welcome")?.classList.toggle("is-hidden", isStaff);
     $("[data-customer-nav]")?.classList.toggle("is-hidden", isStaff);
+    $("[data-staff-nav]")?.classList.toggle("is-hidden", !isStaff);
     $("[data-customer-book]")?.classList.toggle("is-hidden", isStaff);
     const brandLabel = $("[data-brand-label]");
     if (brandLabel)
@@ -2528,7 +2529,7 @@
       const text = options.text ?? staffFilter.text;
       const status = options.status ?? staffFilter.status;
       staffFilter = { text, status };
-      target.innerHTML = `<p class="eyebrow">Terminverwaltung</p><div class="staff-toolbar"><div><h2>Termine</h2></div><button class="button" data-staff-action="new">+ Neuer Termin</button></div><form class="staff-toolbar" data-filter-form><label class="field">Suchen<input name="query" value="${escapeHtml(text)}" placeholder="Kunde, Kontrollschild …"></label><label class="field">Status<select name="status"><option value="">Alle Status</option>${["Offen", "Bestätigt", "Abgeschlossen", "Abgelehnt"].map((item) => `<option ${status === item ? "selected" : ""}>${item}</option>`).join("")}</select></label><button class="button button-secondary" type="submit">Filter anwenden</button>${text || status ? '<button class="small-button" type="button" data-staff-action="reset-filter">Zurücksetzen</button>' : ""}</form>${bookingTable(filteredBookings(text, status), Boolean(text.trim() || status))}`;
+      target.innerHTML = `<p class="eyebrow">Terminverwaltung</p><div class="staff-toolbar"><div><h2>Termine</h2></div><button class="button" data-staff-action="new">+ Neuer Termin</button></div><form class="staff-toolbar" data-filter-form><label class="field">Suchen<input name="query" value="${escapeHtml(text)}" placeholder="Kunde, Kontrollschild …"></label><label class="field">Status<select name="status"><option value="">Alle</option>${["Offen", "Bestätigt", "Abgeschlossen", "Abgelehnt"].map((item) => `<option ${status === item ? "selected" : ""}>${item}</option>`).join("")}</select></label><button class="button button-secondary" type="submit">Filter anwenden</button>${text || status ? '<button class="small-button" type="button" data-staff-action="reset-filter">Zurücksetzen</button>' : ""}</form>${bookingTable(filteredBookings(text, status), Boolean(text.trim() || status))}`;
     } else if (view === "detail") {
       const item = data.bookings.find((record) => record.id === options.id);
       if (!item) return renderStaffView("appointments");
