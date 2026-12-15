@@ -589,6 +589,7 @@ body { overflow-x: clip; }
 .slot-button:focus { outline: 3px solid #005fcc; outline-offset: 3px; }
 a[href^="tel:"] { white-space: nowrap; }
 .note-meta { width: 100%; }
+.main-nav a[aria-current="page"] { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .service-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; gap: 10px; }
 .hours-closed { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: .88rem; }
 .panel-heading > .small-button { white-space: nowrap; flex-shrink: 0; }
