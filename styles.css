@@ -706,3 +706,7 @@ form.staff-toolbar .field:first-child { flex: 1 1 260px; }
 @media (max-width: 420px) {
   .main-nav { padding-top: 0; }
 }
+
+/* Einzelne Tage schliessen (Ausnahmen) */
+.closed-dates { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.closed-dates .staff-form { margin: 16px 0; }

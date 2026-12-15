@@ -64,7 +64,7 @@
           <div class="section-heading"><p class="eyebrow">Schritt 2 von 4</p><h2>Wann passt es Ihnen?</h2><p>Wählen Sie zuerst einen Tag und danach eine freie Uhrzeit.</p></div>
           <div class="date-time-layout">
             <div class="calendar card" data-calendar="wizard"></div>
-            <div class="slot-area"><h3>Verfügbare Zeiten</h3><div class="slots" data-slots="wizard"></div></div>
+            <div class="slot-area"><h3>Verfügbare Zeiten</h3><p class="field-hint">Wir nehmen Fahrzeuge nur zu diesen festen Zeiten an (Auftragsannahme). Andere Uhrzeiten gibt es nicht – bei einem Wunschtermin rufen Sie uns an: <a href="tel:+41441234567">044 123 45 67</a>.</p><div class="slots" data-slots="wizard"></div></div>
           </div>
         </div>
         <div class="wizard-step" data-wizard-step="2">
@@ -73,7 +73,7 @@
             <p class="form-legend">Mit <strong>*</strong> markierte Felder sind Pflichtfelder. Alle weiteren Angaben sind freiwillig.</p>
             <div class="form-grid">
             <label class="field"><span>Marke und Modell <span aria-hidden="true">*</span></span><input name="vehicle" autocomplete="off" placeholder="z. B. Audi A6" required><small class="field-hint">Die genaue Bezeichnung finden Sie im Fahrzeugausweis unter «Marke und Typ». Den Jahrgang brauchen wir für die Buchung nicht. 2 bis 60 Zeichen, z. B. VW Golf</small><small class="field-error" data-error="vehicle" aria-live="polite"></small></label>
-            <label class="field"><span>Kontrollschild <span aria-hidden="true">*</span></span><input name="plate" autocomplete="off" placeholder="z. B. ZH 123 456" required><small class="field-hint">Format: Kantonskürzel + Nummer (z. B. ZH 123 456)</small><small class="field-error" data-error="plate" aria-live="polite"></small></label>
+            <label class="field"><span>Kontrollschild <span aria-hidden="true">*</span></span><input name="plate" autocomplete="off" placeholder="z. B. ZH 123 456" required><small class="field-hint">Kantonskürzel + 1 bis 6 Ziffern, Leerzeichen egal (z. B. ZH 13 oder ZH 123 456)</small><small class="field-error" data-error="plate" aria-live="polite"></small></label>
             <details class="field-help field-wide"><summary>Wo finde ich diese Angaben?</summary><ul><li><strong>Marke und Modell</strong> stehen im Fahrzeugausweis unter «Marke und Typ». «VW Golf» genügt, die genaue Version brauchen wir nicht.</li><li><strong>Jahrgang</strong> müssen Sie nicht angeben. Falls er für Ersatzteile wichtig ist, sehen wir ihn im Fahrzeugausweis.</li><li><strong>Kontrollschild</strong> steht auf dem Nummernschild und im Fahrzeugausweis.</li><li><strong>Unsicher?</strong> Laden Sie unten einfach ein Foto vom Fahrzeugausweis oder vom Auto hoch.</li></ul></details>
             <label class="field"><span>Kilometerstand <small>(optional)</small></span><input name="mileage" inputmode="numeric" placeholder="z. B. 85 000"><small class="field-hint">Nur ganze Zahlen bis 999 999 km</small><small class="field-error" data-error="mileage" aria-live="polite"></small></label>
             <label class="field"><span>Versicherung / Policennummer <small>(optional)</small></span><input name="insurance" autocomplete="off" placeholder="Kann später nachgereicht werden"><small class="field-hint">Freiwillig – blockiert die Buchung nicht</small></label>
