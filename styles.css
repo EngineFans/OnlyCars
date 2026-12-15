@@ -369,9 +369,9 @@ html[data-contrast="high"] .callout-dark { background: #000000; border: 2px soli
 .profile-card .form-grid { margin-bottom: 20px; }
 .profile-card .preference-row { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); }
 .preference-row input { width: 22px; height: 22px; accent-color: var(--blue); }
-.staff-portal { margin-top: 30px; }
+.staff-portal { margin-top: 8px; }
 .staff-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
-.staff-heading h2 { margin-bottom: 5px; font-size: 1.75rem; }
+.staff-heading h1, .staff-heading h2 { margin-bottom: 5px; font-size: 1.75rem; }
 .staff-heading p:last-child { margin-bottom: 0; color: var(--muted); }
 .staff-layout { display: grid; align-items: start; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; }
 .staff-nav { display: grid; gap: 3px; padding: 10px; overflow-x: hidden; }
