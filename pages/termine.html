@@ -1,74 +1,258 @@
 <!doctype html>
 <html lang="de-CH">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f5f7">
-  <title>Meine Termine – OnlyCars</title>
-  <link rel="stylesheet" href="../styles.css">
-  <script src="../app.js" defer></script>
-</head>
-<body data-page="portal">
-  <a class="skip-link" href="#main">Zum Inhalt springen</a>
-  <header class="site-header">
-    <a class="brand" href="../index.html" aria-label="OnlyCars Startseite"><img src="../img/onlycars-mark.svg" width="38" height="38" alt=""><span data-brand-label>OnlyCars</span></a>
-    <nav class="main-nav" aria-label="Hauptnavigation" data-customer-nav><a href="../index.html">Startseite</a><a href="./termine.html#customer" aria-current="page">Meine Termine</a><a href="../index.html#kontakt">Kontakt</a></nav>
-    <nav class="main-nav is-hidden" aria-label="Werkstatt-Kopfnavigation" data-staff-nav><button type="button" class="nav-link-button" data-staff-view="account">Konto</button><button type="button" class="nav-link-button" data-staff-view="help">Hilfe</button><a href="#customer" data-show-customer>Zur Kundenansicht</a></nav>
-    <div class="header-actions">
-      <button type="button" class="a11y-toggle" data-a11y-toggle aria-label="Lesehilfe" aria-expanded="false" aria-controls="a11y-panel"><strong aria-hidden="true">A+</strong><span>Lesehilfe</span></button>
-      <a class="button button-small" href="./termin.html" data-customer-book>Termin buchen</a>
-      <button type="button" class="button button-small button-secondary" data-logout hidden>Abmelden</button>
-      <a class="button button-small button-secondary" href="./login.html" data-login-link>Anmelden</a>
-    </div>
-  </header>
-  <main id="main" class="section-wrap portal-page">
-    <section class="portal-welcome">
-      <p class="eyebrow">OnlyCars Kundenbereich</p>
-      <h1 data-portal-title>Ihre Termine auf einen Blick.</h1>
-      <p data-portal-subtitle>Behalten Sie Termine und Fahrzeugangaben im Blick – oder buchen Sie ohne Konto.</p>
-    </section>
-    <section class="customer-portal" data-customer-portal>
-      <nav class="portal-tabs" aria-label="Kundenbereich">
-        <button type="button" class="portal-tab is-active" data-customer-view="appointments">Meine Termine</button>
-        <button type="button" class="portal-tab" data-customer-view="vehicles">Meine Fahrzeuge</button>
-        <button type="button" class="portal-tab" data-customer-view="profile">Profil &amp; Einstellungen</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <title>Meine Termine – OnlyCars</title>
+    <link rel="stylesheet" href="../styles.css?v=2" />
+    <script src="../app.js?v=2" defer></script>
+  </head>
+  <body data-page="portal">
+    <a class="skip-link" href="#main">Zum Inhalt springen</a>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="OnlyCars Startseite"
+        ><img
+          src="../img/onlycars-mark.svg"
+          width="38"
+          height="38"
+          alt=""
+        /><span data-brand-label>OnlyCars</span></a
+      >
+      <nav class="main-nav" aria-label="Hauptnavigation" data-customer-nav>
+        <a href="./termine.html#customer" aria-current="page">Meine Termine</a
+        ><a href="../index.html#kontakt">Kontakt</a>
       </nav>
-      <section class="portal-panel is-visible" data-customer-panel="appointments">
-        <div class="panel-heading"><div><p class="eyebrow">Übersicht</p><h2>Meine Termine</h2></div><a class="button" href="./termin.html">Termin buchen</a></div>
-        <div data-customer-appointments></div>
-      </section>
-      <section class="portal-panel" data-customer-panel="vehicles">
-        <div class="panel-heading"><div><p class="eyebrow">Fuhrpark</p><h2>Meine Fahrzeuge</h2></div><a class="button button-secondary" href="./termin.html">Fahrzeug hinzufügen</a></div>
-        <div data-customer-vehicles></div>
-      </section>
-      <section class="portal-panel" data-customer-panel="profile">
-        <div class="panel-heading"><div><p class="eyebrow">Konto</p><h2>Profil &amp; Einstellungen</h2><p>Verwalten Sie Kontaktdaten, Passwort und Benachrichtigungen.</p></div></div>
-        <div data-customer-profile></div>
-      </section>
-      <section class="portal-panel" data-customer-panel="appointment-detail"><div data-appointment-detail></div></section>
-      <aside class="callout account-callout"><div><h2>Sie haben noch kein Konto?</h2><p>Sie können auch ohne Konto einen Termin buchen. Mit einem Profil sehen Sie Ihre Termine gesammelt.</p></div><a class="button button-secondary" href="./login.html?mode=register">Konto erstellen</a></aside>
-    </section>
-
-    <section class="staff-portal is-hidden" data-staff-portal>
-      <div class="staff-heading"><div><p class="eyebrow">OnlyCars Werkstatt · Standort Zürich</p><h1>Werkstattbereich</h1><p>Termine und Werkstattdaten verwalten (Einzelstandort Werkstrasse 12, 8005 Zürich)</p></div></div>
-      <div class="staff-layout">
-        <nav class="staff-nav card" aria-label="Werkstattnavigation">
-          <button type="button" class="staff-nav-item is-active" data-staff-view="dashboard">Übersicht</button>
-          <button type="button" class="staff-nav-item" data-staff-view="appointments">Termine</button>
-          <button type="button" class="staff-nav-item" data-staff-view="customers">Kunden</button>
-          <button type="button" class="staff-nav-item" data-staff-view="vehicles">Gespeicherte Fahrzeuge</button>
-          <button type="button" class="staff-nav-item" data-staff-view="services">Leistungen</button>
-          <button type="button" class="staff-nav-item" data-staff-view="hours">Öffnungszeiten</button>
-          <button type="button" class="staff-nav-item" data-staff-view="notifications">Benachrichtigungen <span class="nav-badge is-hidden"></span></button>
-        </nav>
-        <section class="staff-content card" aria-live="polite">
-          <div data-staff-content></div>
-        </section>
+      <nav
+        class="main-nav is-hidden"
+        aria-label="Werkstatt-Kopfnavigation"
+        data-staff-nav
+      >
+        <button type="button" class="nav-link-button" data-staff-view="account">
+          Konto</button
+        ><button type="button" class="nav-link-button" data-staff-view="help">
+          Hilfe</button
+        ><a href="#customer" data-show-customer>Zur Kundenansicht</a>
+      </nav>
+      <div class="header-actions">
+        <button
+          type="button"
+          class="a11y-toggle"
+          data-a11y-toggle
+          aria-label="Lesehilfe"
+          aria-expanded="false"
+          aria-controls="a11y-panel"
+        >
+          <strong aria-hidden="true">A+</strong><span>Lesehilfe</span>
+        </button>
+        <a class="button button-small" href="./termin.html" data-customer-book
+          >Termin buchen</a
+        >
+        <button
+          type="button"
+          class="button button-small button-secondary"
+          data-logout
+          hidden
+        >
+          Abmelden
+        </button>
+        <a
+          class="button button-small button-secondary"
+          href="./login.html"
+          data-login-link
+          >Anmelden</a
+        >
       </div>
-    </section>
-  </main>
-  <footer class="site-footer"><a class="brand brand-footer" href="../index.html"><img src="../img/onlycars-mark.svg" width="30" height="30" alt=""><span>OnlyCars</span></a><p>Werkstrasse 12 · 8005 Zürich · <a href="tel:+41441234567">044 123 45 67</a></p><nav aria-label="Rechtliches"><a href="../index.html#impressum">Impressum</a><a href="../index.html#datenschutz">Datenschutz</a><a href="../index.html#barrierefreiheit">Barrierefreiheit</a></nav></footer>
-  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
-  <dialog id="action-modal" class="modal" aria-labelledby="action-modal-title"><div class="modal-content modal-content-compact"><button type="button" class="modal-close" data-close-modal aria-label="Schliessen">×</button><div data-modal-content></div></div></dialog>
-</body>
+    </header>
+    <main id="main" class="section-wrap portal-page">
+      <section class="portal-welcome">
+        <p class="eyebrow">OnlyCars Kundenbereich</p>
+        <h1 data-portal-title>Ihre Termine auf einen Blick.</h1>
+        <p data-portal-subtitle>
+          Behalten Sie Termine und Fahrzeugangaben im Blick – oder buchen Sie
+          ohne Konto.
+        </p>
+      </section>
+      <section class="customer-portal" data-customer-portal>
+        <nav class="portal-tabs" aria-label="Kundenbereich">
+          <button
+            type="button"
+            class="portal-tab is-active"
+            data-customer-view="appointments"
+          >
+            Meine Termine
+          </button>
+          <button
+            type="button"
+            class="portal-tab"
+            data-customer-view="vehicles"
+          >
+            Meine Fahrzeuge
+          </button>
+          <button type="button" class="portal-tab" data-customer-view="profile">
+            Profil &amp; Einstellungen
+          </button>
+        </nav>
+        <section
+          class="portal-panel is-visible"
+          data-customer-panel="appointments"
+        >
+          <div class="panel-heading">
+            <div>
+              <h2>Meine Termine</h2>
+            </div>
+            <a class="button" href="./termin.html">Termin buchen</a>
+          </div>
+          <div data-customer-appointments></div>
+        </section>
+        <section class="portal-panel" data-customer-panel="vehicles">
+          <div class="panel-heading">
+            <div><h2>Meine Fahrzeuge</h2></div>
+            <a class="button button-secondary" href="./termin.html"
+              >Fahrzeug hinzufügen</a
+            >
+          </div>
+          <div data-customer-vehicles></div>
+        </section>
+        <section class="portal-panel" data-customer-panel="profile">
+          <div class="panel-heading">
+            <div>
+              <h2>Profil &amp; Einstellungen</h2>
+              <p>
+                Verwalten Sie Kontaktdaten, Passwort und Benachrichtigungen.
+              </p>
+            </div>
+          </div>
+          <div data-customer-profile></div>
+        </section>
+        <section class="portal-panel" data-customer-panel="appointment-detail">
+          <div data-appointment-detail></div>
+        </section>
+        <aside class="callout account-callout">
+          <div>
+            <h2>Sie haben noch kein Konto?</h2>
+            <p>
+              Sie können auch ohne Konto einen Termin buchen. Mit einem Profil
+              sehen Sie Ihre Termine gesammelt.
+            </p>
+          </div>
+          <a class="button button-secondary" href="./login.html?mode=register"
+            >Konto erstellen</a
+          >
+        </aside>
+      </section>
+
+      <section class="staff-portal is-hidden" data-staff-portal>
+        <div class="staff-heading">
+          <div>
+            <p class="eyebrow">OnlyCars Werkstatt · Standort Zürich</p>
+            <h1>Werkstattbereich</h1>
+            <p>
+              Termine und Werkstattdaten verwalten (Einzelstandort Werkstrasse
+              12, 8005 Zürich)
+            </p>
+          </div>
+        </div>
+        <div class="staff-layout">
+          <nav class="staff-nav card" aria-label="Werkstattnavigation">
+            <button
+              type="button"
+              class="staff-nav-item is-active"
+              data-staff-view="dashboard"
+            >
+              Übersicht
+            </button>
+            <button
+              type="button"
+              class="staff-nav-item"
+              data-staff-view="appointments"
+            >
+              Termine
+            </button>
+            <button
+              type="button"
+              class="staff-nav-item"
+              data-staff-view="customers"
+            >
+              Kunden
+            </button>
+            <button
+              type="button"
+              class="staff-nav-item"
+              data-staff-view="vehicles"
+            >
+              Gespeicherte Fahrzeuge
+            </button>
+            <button
+              type="button"
+              class="staff-nav-item"
+              data-staff-view="services"
+            >
+              Leistungen
+            </button>
+            <button
+              type="button"
+              class="staff-nav-item"
+              data-staff-view="hours"
+            >
+              Öffnungszeiten
+            </button>
+            <button
+              type="button"
+              class="staff-nav-item"
+              data-staff-view="notifications"
+            >
+              Benachrichtigungen <span class="nav-badge is-hidden"></span>
+            </button>
+          </nav>
+          <section class="staff-content card" aria-live="polite">
+            <div data-staff-content></div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <a class="brand brand-footer" href="../index.html"
+        ><img
+          src="../img/onlycars-mark.svg"
+          width="30"
+          height="30"
+          alt=""
+        /><span>OnlyCars</span></a
+      >
+      <p>
+        Werkstrasse 12 · 8005 Zürich ·
+        <a href="tel:+41441234567">044 123 45 67</a>
+      </p>
+      <nav aria-label="Rechtliches">
+        <a href="../index.html#impressum">Impressum</a
+        ><a href="../index.html#datenschutz">Datenschutz</a
+        ><a href="../index.html#barrierefreiheit">Barrierefreiheit</a
+        ><a href="./login.html?role=staff">Werkstatt-Login</a>
+      </nav>
+    </footer>
+    <div
+      id="toast-region"
+      class="toast-region"
+      role="status"
+      aria-live="polite"
+    ></div>
+    <dialog
+      id="action-modal"
+      class="modal"
+      aria-labelledby="action-modal-title"
+    >
+      <div class="modal-content modal-content-compact">
+        <button
+          type="button"
+          class="modal-close"
+          data-close-modal
+          aria-label="Schliessen"
+        >
+          ×
+        </button>
+        <div data-modal-content></div>
+      </div>
+    </dialog>
+  </body>
 </html>

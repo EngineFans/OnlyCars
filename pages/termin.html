@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f5f7">
   <title>Termin buchen – OnlyCars</title>
-  <link rel="stylesheet" href="../styles.css">
-  <script src="../app.js" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=2">
+  <script src="../app.js?v=2" defer></script>
 </head>
 <body data-page="booking">
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
   <header class="site-header">
     <a class="brand" href="../index.html" aria-label="OnlyCars Startseite"><img src="../img/onlycars-mark.svg" width="38" height="38" alt=""><span>OnlyCars</span></a>
-    <nav class="main-nav" aria-label="Hauptnavigation"><a href="../index.html">Startseite</a><a href="./termine.html#customer">Meine Termine</a><a href="../index.html#kontakt">Kontakt</a></nav>
+    <nav class="main-nav" aria-label="Hauptnavigation"><a href="./termine.html#customer">Meine Termine</a><a href="../index.html#kontakt">Kontakt</a></nav>
     <div class="header-actions">
       <button type="button" class="a11y-toggle" data-a11y-toggle aria-label="Lesehilfe" aria-expanded="false" aria-controls="a11y-panel"><strong aria-hidden="true">A+</strong><span>Lesehilfe</span></button>
       <a class="button button-small" href="./termin.html" aria-current="page">Termin buchen</a>
@@ -61,9 +61,11 @@
           </div>
         </div>
         <div class="wizard-step" data-wizard-step="1">
-          <div class="section-heading"><p class="eyebrow">Schritt 2 von 4</p><h2>Wann passt es Ihnen?</h2><p>Vergangene Tage und geschlossene Tage sind nicht buchbar.</p></div>
-          <div class="calendar card" data-calendar="wizard"></div>
-          <div class="slot-area"><h3>Verfügbare Zeiten</h3><div class="slots" data-slots="wizard"></div></div>
+          <div class="section-heading"><p class="eyebrow">Schritt 2 von 4</p><h2>Wann passt es Ihnen?</h2><p>Wählen Sie zuerst einen Tag und danach eine freie Uhrzeit.</p></div>
+          <div class="date-time-layout">
+            <div class="calendar card" data-calendar="wizard"></div>
+            <div class="slot-area"><h3>Verfügbare Zeiten</h3><div class="slots" data-slots="wizard"></div></div>
+          </div>
         </div>
         <div class="wizard-step" data-wizard-step="2">
           <div class="section-heading"><p class="eyebrow">Schritt 3 von 4</p><h2>Fahrzeug und Kontakt</h2><p>Ihre Angaben helfen uns, den Termin vorzubereiten.</p></div>
@@ -94,7 +96,7 @@
     </form>
     <div class="info-card booking-info"><strong>Gut zu wissen</strong><p>Bis 24 Stunden vor Ihrem Termin können Sie kostenlos umbuchen oder absagen. Wir helfen Ihnen gerne unter <a href="tel:+41441234567">044 123 45 67</a>.</p></div>
   </main>
-  <footer class="site-footer"><a class="brand brand-footer" href="../index.html"><img src="../img/onlycars-mark.svg" width="30" height="30" alt=""><span>OnlyCars</span></a><p>Werkstrasse 12 · 8005 Zürich · <a href="tel:+41441234567">044 123 45 67</a></p><nav aria-label="Rechtliches"><a href="../index.html#impressum">Impressum</a><a href="../index.html#datenschutz">Datenschutz</a><a href="../index.html#barrierefreiheit">Barrierefreiheit</a></nav></footer>
+  <footer class="site-footer"><a class="brand brand-footer" href="../index.html"><img src="../img/onlycars-mark.svg" width="30" height="30" alt=""><span>OnlyCars</span></a><p>Werkstrasse 12 · 8005 Zürich · <a href="tel:+41441234567">044 123 45 67</a></p><nav aria-label="Rechtliches"><a href="../index.html#impressum">Impressum</a><a href="../index.html#datenschutz">Datenschutz</a><a href="../index.html#barrierefreiheit">Barrierefreiheit</a><a href="./login.html?role=staff">Werkstatt-Login</a></nav></footer>
   <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
   <dialog id="confirmation-modal" class="modal" aria-modal="true" aria-labelledby="confirmation-title"><div class="modal-content"><button type="button" class="modal-close" data-close-modal aria-label="Schliessen">×</button><span class="modal-success" aria-hidden="true">✓</span><p class="eyebrow">Anfrage eingegangen · noch nicht bestätigt</p><h2 id="confirmation-title">Danke für Ihr Vertrauen.</h2><p data-confirmation-message></p><div data-confirmation-summary></div><button type="button" class="button" data-close-modal>Fertig</button></div></dialog>
 </body>
