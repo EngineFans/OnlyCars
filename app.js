@@ -958,10 +958,17 @@
           toMinutes(time) >= opening &&
           toMinutes(time) + serviceMinutes(booking.service) <= closing,
       )
-      .map((time, index) => ({
-        time,
-        available: (date.getDate() + index) % 4 !== 0,
-      }));
+      .map((time, index) => {
+        const now = new Date();
+        const past =
+          dateKey === localDateString(now) &&
+          toMinutes(time) <= now.getHours() * 60 + now.getMinutes();
+        return {
+          time,
+          past,
+          available: !past && (date.getDate() + index) % 4 !== 0,
+        };
+      });
   }
 
   function renderSlots(group) {
@@ -982,7 +989,7 @@
     container.innerHTML = times
       .map(
         (slot) =>
-          `<button type="button" class="slot-button ${booking.time === slot.time ? "is-selected" : ""}" data-slot-time="${slot.time}" aria-pressed="${booking.time === slot.time}" aria-label="${slot.time} Uhr, ${slot.available ? (booking.time === slot.time ? "ausgewählt" : "frei") : "belegt"}" ${slot.available ? "" : "disabled"}>${booking.time === slot.time ? '<span aria-hidden="true">✓ </span>' : ""}${slot.time}${slot.available ? (booking.time === slot.time ? " · Gewählt" : " · Frei") : " · Belegt"}</button>`,
+          `<button type="button" class="slot-button ${booking.time === slot.time ? "is-selected" : ""}" data-slot-time="${slot.time}" aria-pressed="${booking.time === slot.time}" aria-label="${slot.time} Uhr, ${slot.available ? (booking.time === slot.time ? "ausgewählt" : "frei") : slot.past ? "vorbei" : "belegt"}" ${slot.available ? "" : "disabled"}>${booking.time === slot.time ? '<span aria-hidden="true">✓ </span>' : ""}${slot.time}${slot.available ? (booking.time === slot.time ? " · Gewählt" : " · Frei") : slot.past ? " · Vorbei" : " · Belegt"}</button>`,
       )
       .join("");
   }
