@@ -20,7 +20,7 @@
         /><span data-brand-label>OnlyCars</span></a
       >
       <nav class="main-nav" aria-label="Hauptnavigation" data-customer-nav>
-        <a href="./termine.html#customer" aria-current="page">Meine Termine</a
+        <a href="./termine.html" aria-current="page">Meine Termine</a
         ><a href="../index.html#kontakt">Kontakt</a>
       </nav>
       <nav
@@ -32,7 +32,9 @@
           Konto</button
         ><button type="button" class="nav-link-button" data-staff-view="help">
           Hilfe</button
-        ><a href="#customer" data-show-customer>Zur Kundenansicht</a>
+        ><button type="button" class="nav-link-button" data-show-customer>
+          Zur Kundenansicht</button
+        >
       </nav>
       <div class="header-actions">
         <button
@@ -108,7 +110,7 @@
         <section class="portal-panel" data-customer-panel="vehicles">
           <div class="panel-heading">
             <div><h2>Meine Fahrzeuge</h2></div>
-            <a class="button button-secondary" href="./termin.html"
+            <a class="button button-secondary" href="./termin.html?fahrzeug=neu"
               >Fahrzeug hinzufügen</a
             >
           </div>
@@ -240,7 +242,7 @@
     <dialog
       id="action-modal"
       class="modal"
-      aria-labelledby="action-modal-title"
+      aria-label="Bestätigung"
     >
       <div class="modal-content modal-content-compact">
         <button

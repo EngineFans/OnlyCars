@@ -312,7 +312,11 @@
     if (!modal || !target) return;
     target.innerHTML = content;
     const title = $("h2", target);
-    if (title) title.id = "action-modal-title";
+    // E2/B1: Dialog nur dann über aria-labelledby benennen, wenn der Titel wirklich existiert.
+    if (title) {
+      title.id = "action-modal-title";
+      modal.setAttribute("aria-labelledby", "action-modal-title");
+    } else modal.removeAttribute("aria-labelledby");
     modal.showModal();
   }
 
@@ -1685,7 +1689,10 @@
       ["firstName", "lastName", "email", "phone"].forEach((k) => {
         if (!booking[k] && data.profile[k]) booking[k] = data.profile[k];
       });
-      const lastVehicle = bookingsForCustomer()[0];
+      // E2/B3: «Fahrzeug hinzufügen» (?fahrzeug=neu) startet die Buchung ohne das letzte Fahrzeug.
+      const newVehicle =
+        new URLSearchParams(location.search).get("fahrzeug") === "neu";
+      const lastVehicle = newVehicle ? null : bookingsForCustomer()[0];
       if (lastVehicle) {
         if (!booking.vehicle) booking.vehicle = lastVehicle.vehicle;
         if (!booking.plate) booking.plate = lastVehicle.plate;
