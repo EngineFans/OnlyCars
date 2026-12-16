@@ -12,9 +12,9 @@ Re-Test nach den Anpassungen aus dem Usability-Test (Tag 5). Gemessen: Zeit bis 
 
 Im Test war das Sicherheitsgefühl eingeschränkt, weil die Testpersonen nicht sicher waren, was bestimmte Buttons bewirken. Beispiel: Der frühere Button «Abschliessen» war unklar. Er heisst jetzt «Arbeit erledigt» und zeigt vor dem Abschluss einen Bestätigungsdialog (Screenshots 05, 06). Auch das Schliessen einzelner Tage zeigt jetzt eine Bestätigung für genau diesen Tag (Screenshot 07).
 
-## Screenreader-Kurzcheck
+## Vorlesefunktion (Lesehilfe)
 
-Die eingebaute Vorlesefunktion funktioniert überall dort, wo sie vorgesehen ist.
+Die eingebaute Vorlesefunktion der Website funktioniert überall dort, wo sie vorgesehen ist (geprüft 16.12.). Ein Test mit einem echten Screenreader (NVDA/Narrator) ist noch offen (M8).
 
 ## B3 Klickpfade
 
