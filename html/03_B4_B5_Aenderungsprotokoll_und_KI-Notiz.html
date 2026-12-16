@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>B4/B5 · Änderungsprotokoll &amp; KI-Notiz – Studio EngineFans (M4)</title>
+  <style>
+:root {
+  --ink: #1d1d1f;
+  --muted: #55585f;
+  --green: #185c37;
+  --green-soft: #eef5f1;
+  --blue: #005bb5;
+  --line: #d4d8dd;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: var(--ink);
+  font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.page {
+  max-width: 980px;
+  margin: 24px auto;
+  padding: 40px 48px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 6%);
+}
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.top-nav a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.top-nav a.active, .top-nav a:hover { background: var(--green); color: #fff; }
+h1 { margin: 0 0 12px; color: var(--green); font-size: 26px; line-height: 1.2; }
+h2 { margin: 28px 0 10px; padding-bottom: 5px; border-bottom: 2px solid var(--green-soft); color: var(--green); font-size: 19px; }
+h3 { margin: 20px 0 8px; color: var(--ink); font-size: 15.5px; }
+p { margin: 8px 0 12px; }
+ul, ol { margin: 6px 0 14px; padding-left: 22px; }
+li { margin-bottom: 5px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { padding: 1px 5px; border-radius: 4px; background: #f0f2f5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 13.5px; }
+th, td { padding: 9px 11px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--green-soft); color: var(--green); font-weight: 650; }
+tr:nth-child(even) td { background: #fafbfc; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 18px 0; }
+.doc-card { display: block; padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: #fafcfb; text-decoration: none; color: inherit; }
+.doc-card:hover { border-color: var(--green); background: var(--green-soft); }
+.doc-card strong { display: block; color: var(--green); margin-bottom: 6px; font-size: 15px; }
+.doc-card span { color: var(--muted); font-size: 13.5px; }
+@media print {
+  body { background: #fff; }
+  .page { margin: 0; padding: 0; box-shadow: none; }
+  .top-nav { display: none; }
+}
+</style>
+</head>
+<body>
+  <main class="page">
+    <nav class="top-nav" aria-label="M4 Navigation"><a href="index.html">Übersicht M4</a><a href="01_C2_Release-Iteration_und_Spike-Liste.html">C2 · Release-Iteration &amp; Spike-Liste</a><a href="02_E1_Barrierefreiheit_und_Massnahmen.html">E1 · Barrierefreie Umsetzung &amp; Massnahmen</a><a href="03_B4_B5_Aenderungsprotokoll_und_KI-Notiz.html" class="active">B4/B5 · Änderungsprotokoll &amp; KI-Notiz</a></nav>
+    <h1>Änderungsprotokoll (B4 Formulare &amp; B5 Hilfe/Feedback) &amp; KI-Notiz (M4)</h1>
+<p><strong>Studio EngineFans</strong> · Projekt <strong>OnlyCars</strong> · <strong>Milestone M4</strong>, 14. Dezember 2026</p>
+<hr />
+<h2>1. Kurzes Änderungsprotokoll seit M3 (B4 &amp; B5)</h2>
+<h3>1.1 Formular-Spezifikation (B4 – Eingabeformate kennzeichnen)</h3>
+<table>
+<thead>
+<tr>
+<th>Bereich / Datei</th>
+<th>Was seit M3 umgesetzt wurde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Alle Formulare (<code>app.js</code>: <code>initFieldEnhancer</code>)</strong></td>
+<td>Automatische Verknüpfung aller <code>.field-hint</code>-, <code>[data-note-count]</code>- und <code>.field-error</code>-Elemente per <code>aria-describedby</code> mit dem zugehörigen Eingabefeld; <code>aria-required=&quot;true&quot;</code> auf Pflichtfeldern; sauberes <code>aria-label</code> ohne Vermischung mit Hinweistexten.</td>
+</tr>
+<tr>
+<td><strong>Buchungsformular (<code>pages/termin.html</code>, <code>app.js</code>)</strong></td>
+<td>Zentrale <strong>Error Summary</strong> (<code>.error-summary</code>, <code>role=&quot;alert&quot;</code>) oberhalb des Formulars mit klickbaren Sprunglinks zu jedem fehlerhaften Feld (aktualisiert sich live bei Korrektur); persistente <strong>Gruppenfehler</strong> (<code>setGroupError</code>) direkt unter Service-Auswahl und Zeitslots; automatische Grossschreibung beim Kontrollschild (<code>plate</code>); sichtbarer Erfolgszustand (<code>.is-valid</code> mit grünem Rahmen) nach Verlassen korrekt ausgefüllter Formatfelder.</td>
+</tr>
+<tr>
+<td><strong>Login-Maske (<code>pages/login.html</code>, <code>app.js</code>)</strong></td>
+<td><code>*</code>-Pflichtfeld-Legende, Format-Hinweise (<code>name@beispiel.ch</code>, <em>Mindestens 8 Zeichen</em>), <strong>Passwort-Anzeigen/Verbergen</strong>-Toggle (<code>.password-toggle</code>), sauberes Zurücksetzen alter Fehlerzustände beim Tab-Wechsel, simulierter Ladezustand beim Submit.</td>
+</tr>
+<tr>
+<td><strong>Portal &amp; Werkstatt (<code>pages/termine.html</code>, <code>app.js</code>)</strong></td>
+<td>Einheitliche Inline-Feldfehler (<code>setFieldError</code>) auch in <strong>Profil &amp; Einstellungen (<code>K14</code>)</strong>, <strong>Werkstattkonto (<code>W14</code>)</strong>, <strong>Leistungen (<code>W07</code> inkl. neuer Leistung)</strong>, <strong>Neuer Termin (<code>W11</code>)</strong> und <strong>Öffnungszeiten (<code>W08</code>)</strong> ergänzt; <code>&lt;small class=&quot;field-error&quot;&gt;</code> nutzt durchgängig <code>aria-live=&quot;polite&quot;</code>, während die Error Summary als primäres <code>role=&quot;alert&quot;</code> dient.</td>
+</tr>
+</tbody>
+</table>
+<h3>1.2 Hilfe- &amp; Feedback-Konzept (B5 – Hilfe und Feedback integrieren)</h3>
+<table>
+<thead>
+<tr>
+<th>Bereich / Datei</th>
+<th>Was seit M3 umgesetzt wurde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Verwaltungs-Flow (<code>pages/termine.html#workshop</code>, <code>app.js</code>)</strong></td>
+<td>Tabelle &amp; Detailansicht mit <strong>Bestätigen</strong>, <strong>Absagen/Ablehnen</strong> (Rückfrage-Modal), <strong>Abschliessen</strong> (Rückfrage-Modal) und <strong>Löschen</strong> (Rückfrage-Modal); simulierter Ladezustand (<code>withSimulatedLoad</code>, 350 ms Spinner); sichtbares <strong>Feedback-Banner</strong> (<code>.staff-feedback</code>, <code>role=&quot;status&quot;</code>) + Toast + <code>announce()</code> auch bei Benachrichtigungen (<em>Gelesen</em> / <em>Alle gelesen</em>) und <em>Demo zurücksetzen</em>; <code>saveData()</code> mit <code>try/catch</code> und Fehler-Toast abgesichert; Empty-State-CTAs; alle internen <code>W</code>/<code>K</code>-Codes aus der UI entfernt; responsive Detail- &amp; Tabellen-Darstellung (≤ 900 px / ≤ 680 px).</td>
+</tr>
+<tr>
+<td><strong>Toasts (<code>app.js</code>: <code>showToast</code>, <code>styles.css</code>)</strong></td>
+<td>Anzeigedauer auf <strong>6 s</strong> (Erfolg) bzw. <strong>10 s</strong> (Fehler) erhöht; Pausieren bei Maus-Hover und Tastaturfokus; manueller Schliessen-Button (<code>×</code>).</td>
+</tr>
+<tr>
+<td><strong>Inline-Formularstatus (<code>app.js</code>: <code>setFormStatus</code>)</strong></td>
+<td>Nach dem Absenden von <strong>Rückruf (<code>index.html</code>)</strong>, <strong>Kundenprofil (<code>K14</code>)</strong>, <strong>Öffnungszeiten (<code>W08</code>)</strong> und <strong>Werkstattkonto (<code>W14</code>)</strong> bleibt eine grüne Statusbox direkt am Formular sichtbar.</td>
+</tr>
+<tr>
+<td><strong>Bestätigungs-Modal (<code>app.js</code>: <code>showConfirmation</code>)</strong></td>
+<td>Ergänzt um den Block <strong>«So geht es weiter»</strong> (3 klare Schritte: aktueller Status <em>Offen</em> → Prüfung innert 1 Arbeitstag → Link zu <em>Meine Termine</em> &amp; Telefonnummer) sowie automatischen Fokus auf den Modaltitel.</td>
+</tr>
+<tr>
+<td><strong>Hilfe aus Test Tag 3 (<code>W06</code>, <code>K14</code>) &amp; Lesehilfe</strong></td>
+<td>Klares Erklärungsbanner in <code>W06</code> (<em>Gespeicherte Kundenfahrzeuge</em>, keine Live-Hallenbelegung) und Tab <code>K14</code> (<em>Profil &amp; Einstellungen</em>); neue Lesehilfe-Option <strong>«Mehr Abstand &amp; unterstrichene Links»</strong>; Screenreader-Ansagen (<code>announce()</code>) und dynamischer <code>document.title</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>2. Geprüfte Zustände in beiden Flows (B5-Checkliste)</h2>
+<p>Alle geforderten Zustände sind im Kunden- und Verwaltungs-Flow sichtbar und geprüft:</p>
+<ul>
+<li><strong>Leer (<code>empty-state</code>):</strong> Vor Datumswahl / bei ausgebuchtem Tag (<em>«Nächsten freien Tag wählen»</em>), leere Kundenlisten (<code>K08</code>/<code>K09</code>), leere/gefilterte Werkstatttabelle (<em>«Filter zurücksetzen»</em> / <em>«Demo-Daten laden»</em>).</li>
+<li><strong>Laden (simuliert):</strong> <code>.is-loading</code>-Spinner (<code>aria-busy=&quot;true&quot;</code>) bei Buchung, Login, Kundenabsage sowie Werkstatt-Aktionen (Bestätigen, Absagen, Abschliessen, Löschen).</li>
+<li><strong>Fehler:</strong> Error Summary mit Sprunglinks, rote Inline-Feldfehler (<code>.field-error</code>), Gruppenfehler (<code>.group-error</code>), Login-Feedback.</li>
+<li><strong>Erfolg / Feedback:</strong> Bestätigungs-Modal (<code>K06</code>) mit «So geht es weiter», <code>.is-valid</code>-Rahmen, <code>.form-status.is-success</code>, <code>.staff-feedback</code>-Banner, aktualisierte Status-Pills und Toast mit Pause &amp; <code>×</code>.</li>
+<li><strong>Rückfrage vor kritischen Aktionen:</strong> Modale Sicherheitsabfragen vor <em>Termin absagen (<code>K08</code>)</em>, <em>Termin ablehnen/absagen (<code>W12</code>)</em>, <em>Termin abschliessen (<code>W13</code>)</em> und <em>Termin löschen</em>.</li>
+</ul>
+<hr />
+<h2>3. KI-Notiz (M1 bis M4 vollständig nachgeführt)</h2>
+<p>Alle Inhalte, Konzepte und Code-Bausteine wurden vom Team <strong>Studio EngineFans</strong> (Felix, Gregory, Demian) fachlich geprüft, an den eigenen Projektkontext angepasst und verantwortet.</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Was</th>
+<th>Womit</th>
+<th>Was übernommen &amp; wie vom Team geprüft</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M1</strong></td>
+<td>Struktur des Dossiers, erste Personas &amp; Empathy Maps, User Stories, sprachliche Überarbeitung</td>
+<td>Microsoft Copilot, ChatGPT</td>
+<td>Als Entwurf genutzt, vom Team überprüft und auf Basis der Interviews (<code>I1–I3</code>) angepasst.</td>
+</tr>
+<tr>
+<td><strong>M1</strong></td>
+<td>Zusammenführung der Versionen, Canvas V2, Vorgehensvergleich, Persona-Belege, Anforderungen <code>AF-09</code>–<code>AF-12</code>, Diagramme</td>
+<td>Claude</td>
+<td>Formuliert auf Basis eigener Notizen, Protokolle und Empathy Maps; vom Team geprüft.</td>
+</tr>
+<tr>
+<td><strong>M1 / M2</strong></td>
+<td>Früher Klick-Prototyp (<code>OnlyCars-Prototyp(1).html</code>) &amp; farbiger Mid-Fi-Prototyp (<code>OnlyCars-Prototyp-Farbe.html</code>) sowie HiFi-Basiscode</td>
+<td>Claude / KI-Coding-Assistent</td>
+<td>Code übernommen und angepasst; Inhalte, Screen-Struktur (<code>K01–K13</code>, <code>W00–W15</code>) und Varianten-Ideen vom Team aus Card Sorting &amp; Paper-Prototypes vorgegeben.</td>
+</tr>
+<tr>
+<td><strong>M1 / M2 / M3</strong></td>
+<td>Interviews (<code>I1–I3</code>), Card Sorting (<code>CardSortingKunde.jpg</code>, <code>CardSortingWerkstatt.jpg</code>), Paper-Prototypes, Wireframes (<code>Designer.jpg</code>), Usability-Test Runde 1 (<code>user test.pdf</code>)</td>
+<td><strong>Team (ohne KI)</strong></td>
+<td>Vollständig selbst durchgeführt, fotografiert, getestet und protokolliert.</td>
+</tr>
+<tr>
+<td><strong>M3</strong></td>
+<td>Aufbereitung der M3-Dokumente (D1, Analyse-Dossier, C1/B4/C2-Spezifikation, Spike-Liste) sowie HiFi-Erweiterungen (Lesehilfe <code>US8</code>, Symptome <code>US3</code>, Ersatzfahrzeug <code>AF-06</code>, Rückruf <code>AF-10</code>, Verschieben/Bestätigen)</td>
+<td>Antigravity (Gemini)</td>
+<td>Auf Basis der bestehenden Repository-Dateien erstellt und vom Team geprüft.</td>
+</tr>
+<tr>
+<td><strong>M4</strong></td>
+<td>Release-Iteration des HiFi-Prototyps (Kontrast-Optimierung, <code>aria-describedby</code>-Verknüpfung, Error Summary, Gruppenfehler, Fokus-Management, Tastatur-Navigation Kalender/Tabs, Abstandsmodus, Passwort-Toggle, Toast-Timing, Bestätigungs-Timeline, Verwaltungs-Flow mit Löschen/Rückfrage/simuliertem Laden/Feedback-Banner/Empty-State-CTAs) sowie M4-Dokumentation (Spike-Liste mit Bauen/Vereinfachen/Weglassen, Massnahmen-Tabelle Barrierefreiheit inkl. Überschriften-Hierarchie, Änderungsprotokoll, HTML/ZIP-Paket)</td>
+<td>Antigravity (Claude Opus / Gemini)</td>
+<td>Änderungen direkt in <code>app.js</code> und <code>styles.css</code> umgesetzt; Syntax-Check (<code>node --check app.js</code>), Überschriften-Hierarchie-/Alt-Text-Check und WCAG-Kontrastprüfung (15 Paare) durchgeführt; Ergebnisse vom Team abgenommen.</td>
+</tr>
+</tbody>
+</table>
+
+  </main>
+</body>
+</html>

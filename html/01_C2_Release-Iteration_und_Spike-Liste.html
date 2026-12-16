@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C2 · Release-Iteration &amp; Spike-Liste – Studio EngineFans (M4)</title>
+  <style>
+:root {
+  --ink: #1d1d1f;
+  --muted: #55585f;
+  --green: #185c37;
+  --green-soft: #eef5f1;
+  --blue: #005bb5;
+  --line: #d4d8dd;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: var(--ink);
+  font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.page {
+  max-width: 980px;
+  margin: 24px auto;
+  padding: 40px 48px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 6%);
+}
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.top-nav a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.top-nav a.active, .top-nav a:hover { background: var(--green); color: #fff; }
+h1 { margin: 0 0 12px; color: var(--green); font-size: 26px; line-height: 1.2; }
+h2 { margin: 28px 0 10px; padding-bottom: 5px; border-bottom: 2px solid var(--green-soft); color: var(--green); font-size: 19px; }
+h3 { margin: 20px 0 8px; color: var(--ink); font-size: 15.5px; }
+p { margin: 8px 0 12px; }
+ul, ol { margin: 6px 0 14px; padding-left: 22px; }
+li { margin-bottom: 5px; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+code { padding: 1px 5px; border-radius: 4px; background: #f0f2f5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 13.5px; }
+th, td { padding: 9px 11px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--green-soft); color: var(--green); font-weight: 650; }
+tr:nth-child(even) td { background: #fafbfc; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 18px 0; }
+.doc-card { display: block; padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: #fafcfb; text-decoration: none; color: inherit; }
+.doc-card:hover { border-color: var(--green); background: var(--green-soft); }
+.doc-card strong { display: block; color: var(--green); margin-bottom: 6px; font-size: 15px; }
+.doc-card span { color: var(--muted); font-size: 13.5px; }
+@media print {
+  body { background: #fff; }
+  .page { margin: 0; padding: 0; box-shadow: none; }
+  .top-nav { display: none; }
+}
+</style>
+</head>
+<body>
+  <main class="page">
+    <nav class="top-nav" aria-label="M4 Navigation"><a href="index.html">Übersicht M4</a><a href="01_C2_Release-Iteration_und_Spike-Liste.html" class="active">C2 · Release-Iteration &amp; Spike-Liste</a><a href="02_E1_Barrierefreiheit_und_Massnahmen.html">E1 · Barrierefreie Umsetzung &amp; Massnahmen</a><a href="03_B4_B5_Aenderungsprotokoll_und_KI-Notiz.html">B4/B5 · Änderungsprotokoll &amp; KI-Notiz</a></nav>
+    <h1>Deliverable C2: HiFi-Prototyp, Release-Iteration &amp; Spike-Liste (M4)</h1>
+<p><strong>Studio EngineFans</strong> (Felix, Gregory, Demian) · Projekt <strong>OnlyCars</strong> · <strong>Milestone M4</strong>, 14. Dezember 2026<br />
+<strong>Repository-Link:</strong> <code>https://github.com/EngineFans/OnlyCars</code><br />
+<strong>Abgabe-ZIP:</strong> <code>Studio-EngineFans_M4.zip</code> (enthält den lauffähigen HiFi-Prototyp unter <code>hifi-prototyp/</code> ohne <code>node_modules</code>, direkt lokal im Browser ausführbar)</p>
+<hr />
+<h2>1. Übersicht aller Pflichtbausteine im HiFi-Prototyp</h2>
+<p>Der HiFi-Prototyp bildet alle Pflichtbausteine aus den Skizzen und dem Analyse-Dossier (<code>K01–K14</code>, <code>W00–W15</code>) klickbar in <strong>HTML5, CSS3 und Vanilla JavaScript</strong> ab – ohne Build-Step, ohne <code>node_modules</code> und ohne Serverabhängigkeit:</p>
+<ul>
+<li><strong>Landingpage (<code>index.html</code>):</strong> Hero mit direktem Einstieg (<em>Termin vereinbaren</em>) und Telefon-CTA (<code>044 123 45 67</code>), 3 Leistungen mit Richtpreisen/Dauer, Ablauf-Callout, Kontaktbereich mit <strong>Rückruf-Formular (<code>AF-10</code>)</strong>, rechtliche <code>&lt;details&gt;</code>-Sektionen und Einzelstandort-Hinweis Zürich.</li>
+<li><strong>Navigation &amp; globale Lesehilfe:</strong> Sticky-Header mit Skip-Link (<em>«Zum Inhalt springen»</em>), Hauptnavigation, globaler <strong>Lesehilfe (<code>A+</code>)</strong> und Footer mit Werkstatt-Login.</li>
+<li><strong>Kunden-Flow (<code>pages/termin.html</code>, <code>pages/termine.html#customer</code>):</strong> Terminbuchung ohne Konto im <strong>geführten 4-Schritt-Assistenten</strong> (konsolidiert auf eine klare Variante: 1. Leistung + bedingte Symptom-Auswahl bei <em>Reparatur</em> <code>US3</code>, 2. Datum &amp; Zeit im Kalender, 3. Fahrzeug &amp; Kontaktdaten inkl. Ersatzfahrzeug-Option <code>AF-06</code> &amp; Inline-Validierung, 4. Prüfübersicht &amp; Bestätigungs-Modal <code>K06</code>); im Kundenportal <em>Meine Termine</em> (inkl. Verschieben <code>K03</code>, Absagen &amp; Löschen), <em>Meine Fahrzeuge</em> und <em>Profil &amp; Einstellungen (<code>K14</code>)</em>.</li>
+<li><strong>Login-Maske (<code>pages/login.html</code>):</strong> Kunden-Login, Konto erstellen, Passwort-Reset (Demo) und Werkstatt-Login (<code>?role=staff</code>) mit Pflichtfeldern (<code>*</code>), Inline-Fehlermeldungen, <strong>Passwort-Anzeigen/Verbergen-Toggle</strong> und simuliertem Ladezustand.</li>
+<li><strong>Verwaltungs-Flow (<code>pages/termine.html#workshop</code>):</strong> Übersicht &amp; Terminverwaltung (<code>W01–W04</code>, <code>W11–W13</code>) als filterbare Tabelle mit <strong>Bestätigen</strong>, <strong>Absagen/Ablehnen</strong> (mit Rückfrage-Modal), <strong>Abschliessen</strong> (mit Rückfrage-Modal) und <strong>Löschen</strong> (mit Rückfrage-Modal für abgeschlossene/abgelehnte Termine), simuliertem Ladezustand und Feedback-Banner + Toast; dazu Kunden (<code>W05</code>), Gespeicherte Kundenfahrzeuge (<code>W06</code>), Leistungen (<code>W07</code>), Öffnungszeiten (<code>W08</code>), Benachrichtigungen (<code>W09</code>), Statistik (<code>W10</code>), Konto (<code>W14</code>) und Hilfe (<code>W15</code>).</li>
+</ul>
+<hr />
+<h2>2. Zustände in beiden Flows &amp; Hilfe aus Test Tag 3</h2>
+<p>Alle vier geforderten Systemzustände sind sowohl im <strong>Kunden-Flow</strong> als auch im <strong>Verwaltungs-Flow</strong> sichtbar umgesetzt:</p>
+<table>
+<thead>
+<tr>
+<th>Zustand</th>
+<th>Kunden-Flow (<code>termin.html</code>, <code>login.html</code>, <code>termine.html#customer</code>)</th>
+<th>Verwaltungs-Flow (<code>termine.html#workshop</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Leer (<code>empty-state</code>)</strong></td>
+<td>Hinweis im Slot-Bereich vor Datumswahl / bei ausgebuchtem Tag (<em>«Nächsten freien Tag wählen»</em>); Leerzustand unter <em>Meine Termine</em> &amp; <em>Meine Fahrzeuge</em> mit direktem CTA.</td>
+<td>Leerzustand in der Termintabelle mit <strong>«Filter zurücksetzen»</strong> (bei aktivem Filter) bzw. <strong>«+ Neuer Termin»</strong> &amp; <strong>«Demo-Daten laden»</strong>; Leerzustände in Kunden, Fahrzeugen &amp; Benachrichtigungen.</td>
+</tr>
+<tr>
+<td><strong>Laden (simuliert)</strong></td>
+<td>Spinner (<code>.is-loading</code>, <code>aria-busy=&quot;true&quot;</code>) + Deaktivierung beim Buchungs-Submit (650 ms), beim Login (400 ms) sowie beim Absagen/Löschen (350 ms).</td>
+<td><code>withSimulatedLoad()</code> (350 ms Spinner + <code>aria-busy=&quot;true&quot;</code>) bei <strong>Bestätigen</strong>, <strong>Absagen/Ablehnen</strong>, <strong>Abschliessen</strong> und <strong>Löschen</strong> im Werkstattbereich.</td>
+</tr>
+<tr>
+<td><strong>Fehler</strong></td>
+<td>Zentrale <strong>Error Summary</strong> (<code>role=&quot;alert&quot;</code>) mit Sprunglinks, rote Inline-Feldfehler (<code>.field-error</code>), Gruppenfehler unter Service-Auswahl/Slots, Login-Fehlermeldungen.</td>
+<td>Inline-Feldfehler in Termin bearbeiten (<code>W04</code>), Neuer Termin (<code>W11</code>), Öffnungszeiten (<code>W08</code>) und Werkstattkonto (<code>W14</code>) inkl. Fokus-Sprung auf das erste fehlerhafte Feld.</td>
+</tr>
+<tr>
+<td><strong>Erfolg / Feedback</strong></td>
+<td>Bestätigungs-Modal (<code>K06</code>) mit <strong>«So geht es weiter»</strong>-Timeline, grüner Rahmen (<code>.is-valid</code>), <code>.form-status.is-success</code> (Rückruf, Profil), Toast mit Pause &amp; <code>×</code>.</td>
+<td>Sichtbares <strong>Feedback-Banner</strong> (<code>.staff-feedback</code>, <code>role=&quot;status&quot;</code>) oberhalb der Ansicht + aktualisierte Status-Pill in der Tabelle + Toast-Meldung.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gezielte Hilfe dort, wo der Usability-Test von Tag 3 Fragen ausgelöst hat:</strong></p>
+<ul>
+<li><strong>Problem <code>P1</code> (<code>W06</code> Gespeicherte Kundenfahrzeuge):</strong> Testperson hielt <code>W06</code> irrtümlich für eine Live-Hallenbelegung. → <strong>Umgesetzte Hilfe:</strong> Klarer Titel <em>«Gespeicherte Kundenfahrzeuge»</em>, permanenter Erklärungstext (<em>«keine Live-Belegungsübersicht physischer Werkstattplätze»</em>) und Spalte <em>Nächster Termin</em>.</li>
+<li><strong>Problem <code>P2</code> (<code>K14</code> Profil &amp; Einstellungen):</strong> Testperson erwartete im Kundenbereich eine Einstellungsseite. → <strong>Umgesetzte Hilfe:</strong> Eigener Tab <strong>«Profil &amp; Einstellungen» (<code>K14 · US9</code>)</strong> direkt im Kundenportal inkl. Benachrichtigungs-Checkbox und Inline-Validierung.</li>
+</ul>
+<hr />
+<h2>3. Release-Iteration (M3 → M4): Analysierte Probleme &amp; Verbesserungen</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Analysiertes Problem (Ist-Zustand M3)</th>
+<th>Auswirkung für Nutzende</th>
+<th>Umgesetzte Verbesserung in M4 (<code>app.js</code> / <code>styles.css</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>I-01</strong></td>
+<td><strong>Kontrastwerte einzelner UI-Tokens knapp:</strong> <code>--blue</code> (<code>#0071e3</code>, 4.49:1) und <code>--muted</code> (<code>#6e6e73</code> auf <code>--soft</code>, 4.42:1) lagen minimal unter 4.5:1.</td>
+<td>Erschwerte Lesbarkeit bei Sehschwäche oder hellem Display.</td>
+<td><code>--blue</code> auf <code>#0062c4</code> (5.93:1) und <code>--muted</code> auf <code>#59595e</code> (6.12:1–6.96:1) angepasst; alle 15 geprüften Farbkombinationen erreichen mindestens <strong>WCAG AA</strong>.</td>
+</tr>
+<tr>
+<td><strong>I-02</strong></td>
+<td><strong>Fokusverlust nach Kalender-/Slot-Klick &amp; Schrittwechsel:</strong> Beim Neu-Rendern ging der Tastaturfokus verloren.</td>
+<td>Tastatur- und Screenreader-Nutzende mussten sich neu durch die Seite tabben.</td>
+<td><code>restoreFocus()</code> nach Kalender-/Monats-/Slot-Klick, Pfeiltasten-Navigation im Kalender (<code>ArrowLeft/Right/Up/Down</code>), Fokus auf neue Schritt-Überschrift und dynamischer <code>document.title</code>.</td>
+</tr>
+<tr>
+<td><strong>I-03</strong></td>
+<td><strong>Fehlende <code>aria-describedby</code>-Verknüpfung &amp; Mehrfach-Alarme:</strong> Hinweise/Fehler waren nicht mit Feldern verknüpft.</td>
+<td>Screenreader lasen Hinweise/Fehler beim Fokussieren nicht zuverlässig vor.</td>
+<td><code>initFieldEnhancer()</code> verknüpft Hinweise, Zeichenzähler und Fehler per <code>aria-describedby</code>, setzt <code>aria-required=&quot;true&quot;</code> und nutzt <code>aria-live=&quot;polite&quot;</code> pro Feld plus zentrale <strong>Error Summary</strong>.</td>
+</tr>
+<tr>
+<td><strong>I-04</strong></td>
+<td><strong>Leistungs-/Terminwahl-Fehler nur als Toast:</strong> Fehlte Leistung oder Datum/Zeit, war der Fehler nach 4 s weg.</td>
+<td>Fehlerursache war nicht mehr am Element sichtbar.</td>
+<td><code>setGroupError()</code> zeigt persistente Inline-Fehler unter Leistungsgrid bzw. Zeitslots; Wizard springt automatisch zum fehlenden Schritt.</td>
+</tr>
+<tr>
+<td><strong>I-05</strong></td>
+<td><strong>Verwaltungs-Flow ohne simulierten Ladezustand &amp; ohne Empty-CTAs:</strong> Aktionen wirkten zu abrupt; leere Tabelle bot keine Rückkehr.</td>
+<td>Kein sichtbarer Ladezustand im Verwaltungs-Flow; Sackgasse nach Löschen/Filtern.</td>
+<td><code>withSimulatedLoad()</code> (350 ms) + sichtbares <code>.staff-feedback</code>-Banner bei Bestätigen/Absagen/Abschliessen/Löschen; Empty-State-Buttons <em>«Filter zurücksetzen»</em> und <em>«Demo-Daten laden»</em>.</td>
+</tr>
+<tr>
+<td><strong>I-06</strong></td>
+<td><strong>Toasts verschwanden nach 4.2 s ohne Pause:</strong> Für ältere Nutzende oft zu schnell.</td>
+<td>Bestätigungen oder Fehlermeldungen konnten verpasst werden.</td>
+<td>Toasts bleiben <strong>6 s</strong> (Erfolg) bzw. <strong>10 s</strong> (Fehler), pausieren bei Hover/Fokus und haben einen Schliessen-Button (<code>×</code>) (WCAG 2.2.1).</td>
+</tr>
+<tr>
+<td><strong>I-07</strong></td>
+<td><strong>Fehlende «Wie geht es weiter?»-Info &amp; Passwort-Sichtbarkeit:</strong> Unklarheit nach Buchung; Passwort-Tippfehler im Login.</td>
+<td>Unsicherheit nach dem Klick; unnötige Fehler beim Login.</td>
+<td>Bestätigungs-Modal um <em>«So geht es weiter»</em>-Timeline ergänzt; Passwort-Anzeigen/Verbergen-Toggle im Login ergänzt.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4. Spike-Liste mit Entscheiden und Ergebnissen (M4)</h2>
+<p>Jeder Spike wurde abgearbeitet und mit <strong>Entscheid (Bauen / Vereinfachen / Weglassen)</strong> sowie <strong>Ergebnis</strong> dokumentiert:</p>
+<table>
+<thead>
+<tr>
+<th>Spike-ID</th>
+<th>Thema / Technische Frage</th>
+<th>Risiko</th>
+<th>Entscheid</th>
+<th>Ergebnis &amp; Nachweis im Prototyp</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SP-01</strong></td>
+<td><strong>Lokale Lauffähigkeit ohne Server &amp; Build (<code>file://</code> vs. Static Host)</strong></td>
+<td>Hoch</td>
+<td><strong>Bauen</strong> (Vanilla HTML5/CSS3/JS ohne Bundler oder <code>node_modules</code>).</td>
+<td>Alle 4 HTML-Seiten laufen direkt über <code>file://</code> und jeden Static-Host; <code>node --check app.js</code> fehlerfrei.</td>
+<td><strong>Gelöst</strong></td>
+</tr>
+<tr>
+<td><strong>SP-02</strong></td>
+<td><strong>Zustands-Sync über 3 Buchungsvarianten</strong></td>
+<td>Mittel</td>
+<td><strong>Bauen</strong> (zentrales <code>booking</code>-Objekt + <code>syncBookingInputs()</code>).</td>
+<td>Leistung, Symptome, Datum, Slot, Ersatzfahrzeug und Felder bleiben beim Variantenwechsel erhalten.</td>
+<td><strong>Gelöst</strong></td>
+</tr>
+<tr>
+<td><strong>SP-03</strong></td>
+<td><strong>Dynamische Slot-Berechnung gegen Öffnungszeiten (<code>W08</code>)</strong></td>
+<td>Mittel</td>
+<td><strong>Vereinfachen</strong> (clientseitige Berechnung gegen <code>data.hours</code> &amp; Leistungsdauer statt Backend-Kalender-Engine).</td>
+<td>Geschlossene Tage (z. B. Freitag in <code>W08</code> geschlossen) sperren sofort alle Slots im Buchungskalender.</td>
+<td><strong>Gelöst</strong></td>
+</tr>
+<tr>
+<td><strong>SP-04</strong></td>
+<td><strong>Barrierefreiheits-Overlay (<code>US8</code>) &amp; OS-Präferenzen</strong></td>
+<td>Mittel</td>
+<td><strong>Bauen</strong> (CSS-Tokens + <code>localStorage</code> + Web Speech API <code>de-CH</code> mit Fallback).</td>
+<td>3 Schriftgrössen (<code>A/A+/A++</code>), Hoher Kontrast (inkl. <code>prefers-contrast: more</code>), Abstandsmodus, <code>prefers-reduced-motion</code> und Vorlesen umgesetzt; 15 Kontrastpaare ≥ 4.90:1.</td>
+<td><strong>Gelöst</strong></td>
+</tr>
+<tr>
+<td><strong>SP-05</strong></td>
+<td><strong>Tastaturbedienung &amp; Screenreader-Semantik</strong></td>
+<td>Hoch</td>
+<td><strong>Bauen</strong> (WAI-ARIA-Pattern + <code>initFieldEnhancer()</code> + <code>restoreFocus()</code>).</td>
+<td>Pfeiltasten in Kalender &amp; Login-Tabs, <code>aria-describedby</code> auf allen Feldern, Error Summary mit Sprunglinks, natives <code>&lt;dialog&gt;</code>.</td>
+<td><strong>Gelöst</strong></td>
+</tr>
+<tr>
+<td><strong>SP-06</strong></td>
+<td><strong>Datei-Upload (Foto/Dokument ≤ 10 MB)</strong></td>
+<td>Mittel</td>
+<td><strong>Vereinfachen</strong> (Client-Validierung bauen; binäre Speicherung im Prototyp weglassen).</td>
+<td><code>.jpg/.png/.pdf</code> ≤ 10 MB werden bei <code>change</code> geprüft; im Browser wird nur der Dateiname gespeichert (<code>localStorage</code>-Limit). Produktiv: Object-Storage.</td>
+<td><strong>Gelöst (Demo-Scope)</strong></td>
+</tr>
+<tr>
+<td><strong>SP-07</strong></td>
+<td><strong>Echte Authentifizierung &amp; RBAC-Schutz</strong></td>
+<td>Hoch</td>
+<td><strong>Vereinfachen</strong> (Demo-Session &amp; Rollen-Weiterleitung bauen; echte Krypto-Auth für Backend vorsehen).</td>
+<td>Ungeschützter Aufruf von <code>#workshop</code> leitet zu <code>login.html?role=staff</code>; Passwörter werden im Prototyp nicht gespeichert (transparent markiert).</td>
+<td><strong>Gelöst (Demo-Scope)</strong></td>
+</tr>
+<tr>
+<td><strong>SP-08</strong></td>
+<td><strong>Externe E-Mail-/SMS-Benachrichtigungen &amp; CH-Kontrollschild-API</strong></td>
+<td>Gering</td>
+<td><strong>Weglassen</strong> (externe APIs weglassen; durch lokale Benachrichtigungsliste <code>W09</code> &amp; lokalen Fahrzeug-Lookup ersetzen).</td>
+<td>Rückrufe, Bestätigungen und Absagen erscheinen in <code>W09</code>; Kontrollschild-Lookup nutzt lokale Buchungen (CH-Ämter bieten keine offene Gratis-API).</td>
+<td><strong>Entschieden</strong></td>
+</tr>
+</tbody>
+</table>
+
+  </main>
+</body>
+</html>
