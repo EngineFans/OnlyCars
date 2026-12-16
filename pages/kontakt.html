@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>Öffnungszeiten & Kontakt – OnlyCars</title>
+  <link rel="icon" href="../img/onlycars-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../app.js" defer></script>
+</head>
+<body data-page="contact">
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+  <header class="top">
+    <div class="in">
+      <a href="../index.html" class="logo" aria-label="OnlyCars Startseite">OnlyCars</a>
+      <nav class="nav" aria-label="Hauptnavigation">
+        <a href="./termine.html">Meine Termine</a>
+        <a href="./termine.html#vehicles">Meine Fahrzeuge</a>
+        <a href="./kontakt.html" aria-current="page">Öffnungszeiten</a>
+        <a href="./kontakt.html#kontakt">Kontakt</a>
+      </nav>
+      <div class="act">
+        <a href="./termin.html" class="btn pri">Termin buchen</a>
+        <a href="./login.html" class="btn sec" data-profile-link><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 19c0-5 4-7 8-7s8 2 8 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="lbl">Mein Profil</span></a>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <nav class="bc" aria-label="Brotkrumen"><a href="../index.html">Start</a><span aria-hidden="true">›</span><b>Öffnungszeiten &amp; Kontakt</b></nav>
+    <h1>Öffnungszeiten &amp; Kontakt</h1>
+    <p class="lead">So erreichen Sie uns.</p>
+    <div class="two">
+      <section class="card" aria-labelledby="c-hours"><h2 id="c-hours" style="margin:0 0 12px;font-size:19px">Öffnungszeiten</h2><dl class="kv" data-hours-list><dt>Montag – Freitag</dt><dd>08:00 – 18:00</dd><dt>Samstag – Sonntag</dt><dd>geschlossen</dd></dl></section>
+      <section class="card" id="kontakt" aria-labelledby="c-contact"><h2 id="c-contact" style="margin:0 0 12px;font-size:19px">Kontakt</h2><p>OnlyCars, Werkstrasse 12, 8005 Zürich</p><p><a class="strong" href="tel:+41441234567">044 123 45 67</a><br><a class="strong" href="mailto:info@onlycars.ch">info@onlycars.ch</a></p><a href="./termin.html" class="btn pri sm">Termin buchen</a></section>
+    </div>
+    <h2 id="anfahrt">Anfahrt</h2>
+    <div class="split">
+      <div class="map" role="img" aria-label="Kartenskizze: OnlyCars an der Werkstrasse 12 in Zürich"><svg viewBox="0 0 600 260" preserveAspectRatio="none" aria-hidden="true"><path d="M0 180C120 150 200 210 320 170S520 120 600 140" stroke="#C7D7EE" stroke-width="18" fill="none"/><path d="M180 0L240 260M420 0L380 260" stroke="#E1E4EA" stroke-width="12"/></svg><span class="pin"></span></div>
+      <div><p>5 Min. ab Bahnhof Hardbrücke.<br>Parkplätze direkt vor der Werkstatt.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Werkstrasse+12+8005+Z%C3%BCrich" class="strong" target="_blank" rel="noopener">In Karten-App öffnen ›<span class="sr-only"> (öffnet in neuem Fenster)</span></a></div>
+    </div>
+  </main>
+  <footer class="foot">
+    <div class="wrap fgrid">
+      <div><h2>Öffnungszeiten</h2><p data-hours-short>Mo–Fr 08:00–18:00<br>Sa–So geschlossen</p></div>
+      <div><h2>Kontakt</h2><p>Werkstrasse 12, 8005 Zürich<br><a href="tel:+41441234567">044 123 45 67</a><br><a href="mailto:info@onlycars.ch">info@onlycars.ch</a></p></div>
+      <div><h2>Service</h2><p><a href="./termin.html">Termin buchen</a><br><a href="./termine.html">Meine Termine</a><br><a href="./kontakt.html#anfahrt">Anfahrt</a></p></div>
+      <div><h2>Rechtliches</h2><p><a href="./rechtliches.html#impressum">Impressum</a> · <a href="./rechtliches.html#datenschutz">Datenschutz</a><br><a href="./rechtliches.html#agb">AGB</a> · <a href="./rechtliches.html#barrierefreiheit">Barrierefreiheit</a><br><a href="./login.html?role=staff" class="strong">Login Werkstatt</a></p></div>
+    </div>
+  </footer>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+</body>
+</html>

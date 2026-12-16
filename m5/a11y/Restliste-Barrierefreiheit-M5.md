@@ -77,23 +77,27 @@ Nachtest am 16.12.2026 mit axe-core 4.10.3 (WCAG 2.0/2.1 A + AA) und einem DOM-P
 
 | Prüfpunkt | Vorher | Nachher |
 |---|---|---|
+| **WAVE Werkstatt** (03 → 16) | 1 Fehler, 2 Warnungen, AIM 9.7 | **0 Fehler, 0 Kontrastfehler, 0 Warnungen, AIM 10 / 10** |
+| **WAVE Kontrast Buchung Schritt 2** (17) | – | **0 Kontrastfehler** |
 | Defekte ARIA-Referenz (Werkstatt) | 1 (`action-modal-title`) | **0** – Dialog geschlossen: `aria-label="Bestätigung"`; geöffnet: `aria-labelledby` → «Termin wirklich ablehnen?» |
 | Seiteninterne Links ohne Ziel | 2 (`#customer`) | **0** |
 | Benachbarte Links mit gleichem Ziel | 1 (`termin.html`) | **0** |
 | Kontrast «Belegt»-Zeiten | 2.35 : 1 | **6.12 : 1** (#59595e auf #f0f0f3) |
 | Kontrast geschlossene/vergangene Tage | 2.79 : 1 | **5.34 : 1** (#636369 auf #f2f2f5) |
 | axe: Startseite, Buchung Schritt 1 und 2, Kundenbereich, Werkstatt | 0 | **0** |
-| Kontrastverlust-Simulation Buchung | «Belegt» und vergangene Tage fast unsichtbar (12) | lesbar (14) |
+| Kontrastverlust-Simulation Buchung (Firefox) | «Belegt» und vergangene Tage fast unsichtbar (12) | «Belegt»/«Vorbei»-Zeiten und vergangene Tage deutlich lesbar (18) |
 | Funktion «Zur Kundenansicht» | – | wechselt weiterhin in die Kundenansicht (geprüft) |
 
-**Noch von euch zu machen:** WAVE ist eine Browser-Erweiterung und lief hier nicht. Bitte WAVE auf `termine.html#workshop` nach dem Push nochmals laufen lassen und den Screenshot als «Nachher» einfügen (Erwartung: 0 Fehler, 0 Warnungen).
+WAVE-Nachtest am 16.12.2026 durch Felix auf der Live-Version: Werkstatt 0 Fehler / 0 Warnungen / AIM 10 (16), Buchung 0 Kontrastfehler (17), Kontrastverlust-Simulation in Firefox (18).
 
 ## 7. Restliste – was noch offen ist
 
 ### Nachtest (Screenshots für das Dokument)
-- [ ] Änderungen pushen (GitHub Pages), dann WAVE erneut auf Werkstatt **und** Buchung (`termin.html`, bisher nur axe) – Screenshots «Nachher»
-- [ ] axe erneut auf `termin.html` und `termine.html#workshop` im eigenen Browser – Screenshots
-- [ ] Kontrastverlust-Simulation mit derselben Erweiterung wie Aufnahme 12 wiederholen (14 ist mit CSS-Filter simuliert)
+- [x] Änderungen gepusht, WAVE erneut auf Werkstatt und Buchung (16, 17)
+- [x] Kontrastverlust-Simulation in Firefox wiederholt (18)
+- [x] Kontrastverlust-Simulation mit gewähltem Tag (16. Dez.) wiederholt, direkter Vergleich 12 ↔ 18
+- [ ] Optional: WAVE-Kontrast-Screenshot 17 nach Neuladen (Ctrl+Shift+R) neu aufnehmen – 17 zeigt noch die alten Farben aus dem Browser-Cache (Ergebnis 0 Kontrastfehler bleibt gleich)
+- [ ] Optional: axe erneut im eigenen Browser (lokal schon 0 Issues)
 - [ ] Optional: kurzer Screenreader-Test (NVDA oder Narrator): Termin ablehnen → wird der Dialog-Titel vorgelesen? (B1)
 
 ### Bleibt bewusst offen (verbleibende Restliste)
@@ -106,7 +110,7 @@ Nachtest am 16.12.2026 mit axe-core 4.10.3 (WCAG 2.0/2.1 A + AA) und einem DOM-P
 - [ ] Kapitel Prüfmittel (Checkliste, Tools, Screenreader, Simulation) erläutern → 1 Punkt
 - [ ] Zwei Szenarien + Tool-Reports + Screenshots + Befunde → 2 Punkte
 - [ ] Vorher/Nachher-Tabelle (Kapitel 6) + verbleibende Restliste → 3 Punkte
-- [ ] Bilder einfügen: Vorher 01, 03, 03b, 05, 06, 07, 09, 10, 11, 12 · Nachher 13, 14, 15 (+ neue WAVE/axe-Screenshots)
+- [ ] Bilder einfügen: Vorher 01, 03, 03b, 05, 06, 07, 09, 10, 11, 12 · Nachher 16, 17, 18 (+ 13–15)
 
 ### Übrige M5-Abgabe (nicht Teil von E2)
 - [ ] D2: SUS mit zwei spezifischen Fragen auswerten + HEART-Skizze
@@ -139,3 +143,6 @@ Nachtest am 16.12.2026 mit axe-core 4.10.3 (WCAG 2.0/2.1 A + AA) und einem DOM-P
 | 13-nachher-buchung-kalender.png | Nachher: Kalender + Uhrzeiten mit erhöhtem Kontrast |
 | 14-nachher-buchung-kontrastverlust.png | Nachher: Kontrastverlust (CSS-Filter), «Belegt» und vergangene Tage lesbar |
 | 15-nachher-werkstatt.png | Nachher: Werkstatt, «Zur Kundenansicht» als Button |
+| 16-nachher-wave-werkstatt.png | Nachher: WAVE Werkstatt 0 Fehler, 0 Warnungen, AIM 10/10 |
+| 17-nachher-wave-buchung-kontrast.png | Nachher: WAVE Kontrast Buchung Schritt 2, 0 Kontrastfehler |
+| 18-nachher-sim-kontrastverlust-buchung.png | Nachher: Kontrastverlust-Simulation (Firefox) Buchung Schritt 2, 16. Dez. gewählt |
